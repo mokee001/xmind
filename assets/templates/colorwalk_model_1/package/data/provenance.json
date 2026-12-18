@@ -1,0 +1,11 @@
+{
+  "source": "https://github.com/bconglet/Pantoner",
+  "commit": "gh-pages; exact downloaded content pinned by data_sha256",
+  "license": "MIT",
+  "license_file": "Pantoner-LICENSE.md",
+  "series": "Coated C",
+  "records": 1341,
+  "data_sha256": "cf82dbae3f466a29d06ff24e6816041249da8e52fbba4cc1e8f529a4d341b8d8",
+  "official_pantone_library": false,
+  "purpose": "Third-party reference palette for offline matching; no photos, APIs or prior HEX cache"
+}

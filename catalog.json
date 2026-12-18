@@ -1,0 +1,43 @@
+{
+  "verifiedThrough": "2026-12-18",
+  "device": "E590",
+  "appRevision": "f36b1a5a7c58a60d1b5158674501c88e407ec701",
+  "templates": [
+    {
+      "id": "template_1",
+      "name": "宝丽来拍立得",
+      "entry": "polaroid",
+      "version": "1.0.0",
+      "canvas": [2000, 2668],
+      "descriptor": "assets/templates/template_1/template.json",
+      "displayAckDate": "2026-10-29"
+    },
+    {
+      "id": "pets.five_pet_collage",
+      "name": "五宠拼贴",
+      "entry": "dogs",
+      "version": "0.3.0",
+      "canvas": [1800, 2400],
+      "descriptor": "assets/templates/five_pet/layout.json",
+      "displayAckDate": "2026-11-11"
+    },
+    {
+      "id": "colorwalk_model_1",
+      "name": "色彩漫步",
+      "entry": "colorwalk_model_1",
+      "version": "0.8.1-no-cutout",
+      "canvas": [1800, 2400],
+      "descriptor": "assets/templates/colorwalk_model_1/template.json",
+      "displayAckDate": "2026-12-18"
+    },
+    {
+      "id": "cool_model_1",
+      "name": "6767",
+      "entry": "cool_model_1",
+      "version": "1.0.0-ios.1",
+      "canvas": [1800, 2400],
+      "descriptor": "assets/templates/cool_model_1/template.json",
+      "displayAckDate": "2026-12-18"
+    }
+  ]
+}

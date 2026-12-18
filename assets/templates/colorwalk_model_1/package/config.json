@@ -1,0 +1,26 @@
+{
+  "profile": "colorwalk-6078-no-cutout-0.8-experimental",
+  "experimental": true,
+  "max_crop_zoom": 1.12,
+  "saturation_factor": 1.1,
+  "hue_ranges": {
+    "blue": [
+      195,
+      250
+    ],
+    "yellow": [
+      35,
+      58
+    ]
+  },
+  "saturation_min": 0.3,
+  "value_min": 0.15,
+  "min_visible_theme_fraction": 0.15,
+  "minimum_photo_coverage": 0.999,
+  "max_upscale": 2,
+  "reuse_max_occurrences": 2,
+  "reuse_overlap_max": 0.3,
+  "input_has_pending": false,
+  "run_id": null,
+  "foreground_segmentation_enabled": false
+}

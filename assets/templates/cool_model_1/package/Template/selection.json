@@ -1,0 +1,61 @@
+{
+  "template": "cool_model_1",
+  "version": "1.0.0-rc9",
+  "model": "qwen3.8-flash",
+  "endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+  "workers": 3,
+  "preview_side": 960,
+  "max_completion_tokens": 2400,
+  "kinds": {
+    "1": [
+      "object",
+      "person"
+    ],
+    "2": [
+      "object",
+      "person"
+    ],
+    "3": [
+      "plant"
+    ],
+    "4": [
+      "scene"
+    ],
+    "5": [
+      "food"
+    ],
+    "6": [
+      "pet",
+      "person"
+    ],
+    "7": [
+      "cloth"
+    ],
+    "8": [
+      "shoe"
+    ],
+    "9": [
+      "head"
+    ],
+    "10": [
+      "cloth"
+    ]
+  },
+  "minimum_roi_short_side": {
+    "1": 64,
+    "2": 64,
+    "3": 160,
+    "4": 180,
+    "5": 140,
+    "6": 100,
+    "7": 80,
+    "8": 160,
+    "9": 200,
+    "10": 80
+  },
+  "max_processing_candidates_per_slot": 5,
+  "fallback": "missing-qualified-or-extraction-exhausted: hide only that photo and its runtime outline, retain fixed layout; 01/02 object then person; 06 pet then person; no old/sample photo; 08 with other selected photos: render Apple Color Emoji U+1F45F if no qualified shoe",
+  "score": "category tier -> complete -> real-region effective pixels -> known fit/quality; 09 front first. 01/02 jointly prefer different regions when primary category/complete equal. Tie: content SHA256 and region index. Reuse permitted.",
+  "date_timezone": "Asia/Shanghai",
+  "batch_size": 4
+}

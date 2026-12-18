@@ -1,0 +1,202 @@
+import copy
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import shutil
+from tempfile import TemporaryDirectory
+import unittest
+
+from PIL import Image
+
+from verify_daily_displays import EXPECTED, STAGES, timestamp, verify
+
+
+def base36(value):
+    digits = ""
+    while value:
+        value, index = divmod(value, 36)
+        digits = "0123456789abcdefghijklmnopqrstuvwxyz"[index] + digits
+    return digits
+
+
+class DisplayProofTests(unittest.TestCase):
+    device = "PHOTOWALL-E590"
+    since = timestamp("2026-12-18T15:41:00+08:00")
+
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.directory = Path(tmp.name) / "echo-display-1234-abc"
+        self.directory.mkdir()
+        self.history = {"records": []}
+        self.events = []
+        self.images = []
+        self.automation = None
+        for n, (template, (_, title)) in enumerate(EXPECTED.items()):
+            start = self.since + 1000 * (n + 1)
+            task = "echo-" + base36(start) + "-xyz"
+            revision = str(9007199254740992 + n)
+            for i, stage in enumerate(STAGES):
+                row = dict(id=task, event=stage, atMs=start + i * 10)
+                if stage == "preview_download":
+                    row["outcome"] = "ok"
+                if stage in ("publish_accepted", "display_ack_observed"):
+                    row["revision"] = revision
+                self.events.append(row)
+            path = self.directory / f"{start + 15}-sample.png"
+            self.images.append(path)
+            with Image.new("RGB", (1800, 2400), ("#78bbff", "#a3cf13")[n]) as image:
+                image.paste("#ffffff", (20, 40, 300, 800))
+                image.save(path)
+            date = datetime.fromtimestamp((start + 49) / 1000, tz=timezone.utc)
+            self.history["records"].append(dict(
+                id=self.device + ":" + revision, revision=revision, title=title,
+                taskId=task, templateId=template, date=date.isoformat(timespec="milliseconds"),
+                image={"uri": f"file:///app/Documents/{self.directory.name}/{path.name}"}))
+
+    def check(self):
+        for name, value in (("history", self.history), ("display-timings", self.events),
+                            ("automation", self.automation)):
+            if value is not None:
+                (self.directory / (name + ".json")).write_text(json.dumps(value))
+        return verify(self.directory, self.device, self.since)
+
+    def test_two_exact_receipts_and_untouched_old_rows(self):
+        self.assertEqual(timestamp(str(self.since)), self.since)
+        with self.assertRaises(ValueError):
+            timestamp("2026-12-18T15:41:00")
+        old = {**self.history["records"][0], "date": "2025-01-01T00:00:00Z",
+               "taskId": "old-task", "id": "old:1", "image": {}}
+        self.history["records"].append(old)
+        self.events.insert(0, dict(id="old-task", event="attempt_failed", atMs=1))
+        self.automation = {"task": {"id": "old-task", "mode": "color", "startedAt": 1, "state": "failed"}}
+        before = copy.deepcopy(self.history)
+        result = self.check()
+        self.assertEqual(set(result), set(EXPECTED))
+        self.assertEqual(result["cool_model_1"]["revision"], "9007199254740993")
+        self.assertEqual(json.loads((self.directory / "history.json").read_text()), before)
+
+    def test_optional_automation_matches_one_completed_task(self):
+        current = self.history["records"][1]
+        self.automation = {"task": {"id": current["taskId"], "mode": "abstract",
+                                    "state": "succeeded", "templateId": current["templateId"]}}
+        self.assertEqual(len(self.check()), 2)
+        self.automation["task"]["state"] = "failed"
+        with self.assertRaisesRegex(ValueError, "contradicts"):
+            self.check()
+        self.automation["task"].update(id="newer", startedAt=self.since + 5000)
+        with self.assertRaisesRegex(ValueError, "newer task"):
+            self.check()
+
+    def test_old_receipt_or_pre_release_start_never_counts(self):
+        self.since += 1001
+        with self.assertRaisesRegex(ValueError, "before this release"):
+            self.check()
+        self.since += 50
+        with self.assertRaisesRegex(ValueError, "missing post-release"):
+            self.check()
+
+    def test_catalog_generation_or_publish_alone_is_not_display(self):
+        full = self.events
+        for i, stage in enumerate(STAGES):
+            with self.subTest(stage=stage), self.assertRaises(ValueError):
+                self.events = full[:i] + full[i + 1:]
+                self.check()
+
+    def test_cannot_join_other_tasks_or_revisions(self):
+        for key, value in (("id", "other"), ("revision", "9007199254740993"),
+                           ("revision", 9007199254740992), ("templateId", "template_1"),
+                           ("atMs", 1)):
+            original = self.events[5]
+            self.events[5] = {**original, key: value}
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                self.check()
+            self.events[5] = original
+        self.history["records"][0]["id"] = "other:9007199254740992"
+        with self.assertRaisesRegex(ValueError, "device"):
+            self.check()
+
+    def test_failed_or_incomplete_attempt_cannot_borrow_old_evidence(self):
+        self.events.insert(3, {**self.events[2], "event": "attempt_failed"})
+        with self.assertRaisesRegex(ValueError, "failed attempt"):
+            self.check()
+        self.events.insert(4, {**self.events[0], "atMs": self.events[2]["atMs"]})
+        with self.assertRaisesRegex(ValueError, "stages"):
+            self.check()
+
+    def test_missing_or_reused_images_fail(self):
+        shutil.copyfile(self.images[1], self.images[0])
+        with self.assertRaisesRegex(ValueError, "identical"):
+            self.check()
+        for data in (b"not a png", self.images[0].read_bytes()[:128], None):
+            if data is None:
+                self.images[0].unlink()
+            else:
+                self.images[0].write_bytes(data)
+            with self.assertRaises(ValueError):
+                self.check()
+        self.images[0].symlink_to(self.images[1])
+        with self.assertRaisesRegex(ValueError, "unsafe"):
+            self.check()
+
+    def test_wrong_dimensions_and_blank_output_fail(self):
+        for size in ((180, 240), (1800, 2400)):
+            Image.new("RGB", size, "black").save(self.images[0])
+            with self.assertRaises(ValueError):
+                self.check()
+
+    def test_6767_shifted_down_236_pixels_fails_even_with_display_receipt(self):
+        # Reproduce a displaced snapshot with the bottom cropped off.
+        with Image.open(self.images[1]) as poster:
+            shifted = Image.new("RGBA", poster.size)
+            shifted.paste(poster, (0, 236))
+        self.assertEqual(shifted.getbbox(), (0, 236, 1800, 2400))
+        shifted.save(self.images[1])
+        with self.assertRaisesRegex(ValueError, "cool_model_1: transparent top edge"):
+            self.check()
+
+    def test_6767_each_transparent_edge_is_rejected_independently(self):
+        with Image.open(self.images[1]) as source:
+            original = source.convert("RGBA")
+        for edge, rect in (("top", (0, 0, 1800, 1)), ("bottom", (0, 2399, 1800, 2400)),
+                           ("left", (0, 0, 1, 2400)), ("right", (1799, 0, 1800, 2400))):
+            with self.subTest(edge=edge):
+                image = original.copy()
+                image.paste((255, 255, 255, 0), rect)
+                image.save(self.images[1])
+                with self.assertRaisesRegex(ValueError, "transparent " + edge + " edge"):
+                    self.check()
+
+    def test_6767_tolerates_antialiasing_but_a_stray_pixel_cannot_hide_a_clear_row(self):
+        with Image.open(self.images[1]) as source:
+            image = source.convert("RGBA")
+        image.paste((0, 0, 0, 128), (0, 0, 1800, 1))
+        image.paste((0, 0, 0, 0), (0, 0, 3, 3))
+        image.paste((0, 0, 0, 255), (0, 2399, 1800, 2400))
+        image.save(self.images[1])
+        self.assertEqual(len(self.check()), 2)
+        image.paste((0, 0, 0, 0), (0, 0, 1799, 1))
+        image.save(self.images[1])
+        with self.assertRaisesRegex(ValueError, "transparent top edge"):
+            self.check()
+
+    def test_6767_edge_rule_does_not_apply_to_colorwalk(self):
+        with Image.open(self.images[0]) as source:
+            image = source.convert("RGBA")
+        image.paste((0, 0, 0, 0), (0, 0, 1800, 1))
+        image.save(self.images[0])
+        self.assertEqual(len(self.check()), 2)
+
+    def test_no_external_image_or_unconfirmed_task(self):
+        record = self.history["records"][0]
+        self.history["pending"] = {"timingId": record["taskId"]}
+        with self.assertRaisesRegex(ValueError, "pending"):
+            self.check()
+        self.history.pop("pending")
+        record["image"]["uri"] = "https://example.invalid/preview.png"
+        with self.assertRaisesRegex(ValueError, "URI"):
+            self.check()
+
+
+if __name__ == "__main__":
+    unittest.main()

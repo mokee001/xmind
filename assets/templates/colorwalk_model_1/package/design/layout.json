@@ -1,0 +1,443 @@
+{
+  "canvas": {
+    "width": 1800,
+    "height": 2400,
+    "clipsContent": true
+  },
+  "slots": [
+    {
+      "id": "967:6274",
+      "name": "photo01",
+      "normalizedName": "photo1",
+      "paintOrder": 0,
+      "x": 0,
+      "y": 0,
+      "width": 876,
+      "height": 876,
+      "rotation": 0,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "shape": "rectangle",
+      "cornerRadius": 0,
+      "clipsContent": true,
+      "hasVisibleStroke": false,
+      "canvasIntersection": {
+        "x": 0,
+        "y": 0,
+        "width": 876,
+        "height": 876
+      },
+      "canvasIntersectionExcludesCenterOcclusion": false,
+      "exampleImageFillCount": 1,
+      "role": "photo"
+    },
+    {
+      "id": "967:6275",
+      "name": "photo02",
+      "normalizedName": "photo2",
+      "paintOrder": 1,
+      "x": 876,
+      "y": 0,
+      "width": 470,
+      "height": 470,
+      "rotation": 0,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          876
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "shape": "rectangle",
+      "cornerRadius": 0,
+      "clipsContent": true,
+      "hasVisibleStroke": false,
+      "canvasIntersection": {
+        "x": 876,
+        "y": 0,
+        "width": 470,
+        "height": 470
+      },
+      "canvasIntersectionExcludesCenterOcclusion": false,
+      "exampleImageFillCount": 1,
+      "role": "photo"
+    },
+    {
+      "id": "967:6276",
+      "name": "photo03",
+      "normalizedName": "photo3",
+      "paintOrder": 2,
+      "x": 876,
+      "y": 470,
+      "width": 924,
+      "height": 931,
+      "rotation": 0,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          876
+        ],
+        [
+          0,
+          1,
+          470
+        ]
+      ],
+      "shape": "rectangle",
+      "cornerRadius": 0,
+      "clipsContent": true,
+      "hasVisibleStroke": false,
+      "canvasIntersection": {
+        "x": 876,
+        "y": 470,
+        "width": 924,
+        "height": 931
+      },
+      "canvasIntersectionExcludesCenterOcclusion": false,
+      "exampleImageFillCount": 1,
+      "role": "photo"
+    },
+    {
+      "id": "967:6278",
+      "name": "photo04",
+      "normalizedName": "photo4",
+      "paintOrder": 3,
+      "x": 869,
+      "y": 1401,
+      "width": 669,
+      "height": 669,
+      "rotation": 0,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          869
+        ],
+        [
+          0,
+          1,
+          1401
+        ]
+      ],
+      "shape": "rectangle",
+      "cornerRadius": 0,
+      "clipsContent": true,
+      "hasVisibleStroke": false,
+      "canvasIntersection": {
+        "x": 869,
+        "y": 1401,
+        "width": 669,
+        "height": 669
+      },
+      "canvasIntersectionExcludesCenterOcclusion": false,
+      "exampleImageFillCount": 1,
+      "role": "photo"
+    },
+    {
+      "id": "967:6282",
+      "name": "photo05",
+      "normalizedName": "photo5",
+      "paintOrder": 4,
+      "x": 0,
+      "y": 877,
+      "width": 869,
+      "height": 869,
+      "rotation": 0,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          877
+        ]
+      ],
+      "shape": "rectangle",
+      "cornerRadius": 0,
+      "clipsContent": true,
+      "hasVisibleStroke": false,
+      "canvasIntersection": {
+        "x": 0,
+        "y": 877,
+        "width": 869,
+        "height": 869
+      },
+      "canvasIntersectionExcludesCenterOcclusion": false,
+      "exampleImageFillCount": 1,
+      "role": "photo"
+    },
+    {
+      "id": "967:6285",
+      "name": "photo06",
+      "normalizedName": "photo6",
+      "paintOrder": 5,
+      "x": 0,
+      "y": 1746,
+      "width": 869,
+      "height": 869,
+      "rotation": 0,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1746
+        ]
+      ],
+      "shape": "rectangle",
+      "cornerRadius": 0,
+      "clipsContent": true,
+      "hasVisibleStroke": false,
+      "canvasIntersection": {
+        "x": 0,
+        "y": 1746,
+        "width": 869,
+        "height": 654
+      },
+      "canvasIntersectionExcludesCenterOcclusion": false,
+      "exampleImageFillCount": 2,
+      "role": "photo"
+    },
+    {
+      "id": "967:6277",
+      "name": "photo07",
+      "normalizedName": "photo7",
+      "paintOrder": 6,
+      "x": 1346,
+      "y": 0,
+      "width": 470,
+      "height": 470,
+      "rotation": 0,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          1346
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "shape": "rectangle",
+      "cornerRadius": 0,
+      "clipsContent": true,
+      "hasVisibleStroke": false,
+      "canvasIntersection": {
+        "x": 1346,
+        "y": 0,
+        "width": 454,
+        "height": 470
+      },
+      "canvasIntersectionExcludesCenterOcclusion": false,
+      "exampleImageFillCount": 1,
+      "role": "photo"
+    },
+    {
+      "id": "967:6279",
+      "name": "photo08",
+      "normalizedName": "photo8",
+      "paintOrder": 7,
+      "x": 865,
+      "y": 2070,
+      "width": 470,
+      "height": 470,
+      "rotation": 0,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          865
+        ],
+        [
+          0,
+          1,
+          2070
+        ]
+      ],
+      "shape": "rectangle",
+      "cornerRadius": 0,
+      "clipsContent": true,
+      "hasVisibleStroke": false,
+      "canvasIntersection": {
+        "x": 865,
+        "y": 2070,
+        "width": 470,
+        "height": 330
+      },
+      "canvasIntersectionExcludesCenterOcclusion": false,
+      "exampleImageFillCount": 1,
+      "role": "photo"
+    },
+    {
+      "id": "967:6281",
+      "name": "photo09",
+      "normalizedName": "photo9",
+      "paintOrder": 8,
+      "x": 1335,
+      "y": 2070,
+      "width": 470,
+      "height": 470,
+      "rotation": 0,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          1335
+        ],
+        [
+          0,
+          1,
+          2070
+        ]
+      ],
+      "shape": "rectangle",
+      "cornerRadius": 0,
+      "clipsContent": true,
+      "hasVisibleStroke": false,
+      "canvasIntersection": {
+        "x": 1335,
+        "y": 2070,
+        "width": 465,
+        "height": 330
+      },
+      "canvasIntersectionExcludesCenterOcclusion": false,
+      "exampleImageFillCount": 1,
+      "role": "photo"
+    },
+    {
+      "id": "967:6283",
+      "name": "photo10",
+      "normalizedName": "photo10",
+      "paintOrder": 9,
+      "x": 1538,
+      "y": 1401,
+      "width": 669,
+      "height": 669,
+      "rotation": 0,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          1538
+        ],
+        [
+          0,
+          1,
+          1401
+        ]
+      ],
+      "shape": "rectangle",
+      "cornerRadius": 0,
+      "clipsContent": true,
+      "hasVisibleStroke": false,
+      "canvasIntersection": {
+        "x": 1538,
+        "y": 1401,
+        "width": 262,
+        "height": 669
+      },
+      "canvasIntersectionExcludesCenterOcclusion": false,
+      "exampleImageFillCount": 1,
+      "role": "photo"
+    }
+  ],
+  "card": {
+    "nodeId": "967:6297",
+    "x": 593,
+    "y": 819,
+    "width": 615,
+    "height": 827,
+    "cornerRadius": 12,
+    "backgroundHex": "#FFFFFF",
+    "paintOrder": 10,
+    "hasVisibleStroke": false,
+    "sampleColor": {
+      "nodeId": "967:6298",
+      "x": 609,
+      "y": 835,
+      "width": 583,
+      "height": 583,
+      "cornerRadius": 12,
+      "hex": "#2E89E9",
+      "isComputedFromTestPhotos": false
+    },
+    "texts": [
+      {
+        "nodeId": "967:6299",
+        "text": "PANTONE",
+        "fontFamily": "PingFang SC",
+        "fontStyle": "Medium",
+        "fontSize": 60
+      },
+      {
+        "nodeId": "967:6300",
+        "text": "PMS 2347 C",
+        "fontFamily": "PingFang SC",
+        "fontStyle": "Regular",
+        "fontSize": 40
+      },
+      {
+        "nodeId": "967:6301",
+        "text": "# 10600",
+        "fontFamily": "PingFang SC",
+        "fontStyle": "Regular",
+        "fontSize": 40
+      }
+    ],
+    "dynamicTextProductRulesConfirmed": false,
+    "title_asset": "assets/967-6299.png",
+    "title_position": [
+      613,
+      1451
+    ],
+    "label_position": [
+      609,
+      1519
+    ],
+    "hex_position": [
+      609,
+      1575
+    ],
+    "title_node_position": [
+      609,
+      1443
+    ],
+    "title_asset_origin_policy": "rounded_absolute_render_bounds_of_tight_export_not_text_node_origin"
+  },
+  "source": {
+    "figma_file": "J7QDx4EVReW4zfGsPvpoZv",
+    "figma_node": "967:6078",
+    "frame_name": "colorwalk_model_1",
+    "read_at": "2026-11-24T18:41:52.809154+08:00",
+    "snapshot_sha256": "852342494aa4e16dad8a34fa72db649c5c548625be47727e8559be739d721857",
+    "geometry_is_design_fact": true,
+    "cutout_required": false,
+    "cutout_policy_source": "user_explicit_no_cutout"
+  },
+  "decorations": []
+}

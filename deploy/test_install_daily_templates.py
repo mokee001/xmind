@@ -1,0 +1,236 @@
+"""Offline tests. All service checks and restarts are simulated in a temporary tree."""
+
+from contextlib import redirect_stdout
+from copy import deepcopy
+import hashlib
+import io
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+if __package__:
+    from . import install_daily_templates as deploy
+else:
+    import install_daily_templates as deploy
+
+
+class InstallerTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name).resolve()
+        self.app = root / "app"
+        self.gateway = self.app / "backend/selection_gateway.py"
+        self.gateway.parent.mkdir(parents=True)
+        self.gateway.write_text("import sys\n")
+        self.old = self.app / "backend/daily_abstract.py"
+        self.old.write_text("# previous release\n")
+        self.old.chmod(0o640)
+        self.bundle = root / "bundle"
+        self.source = Path(__file__).resolve().parents[1]
+        metadata = []
+        for template in deploy.TEMPLATES:
+            relative = Path("assets/templates") / template
+            shutil.copytree(self.source / relative, self.bundle / relative,
+                            ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
+            info = json.loads((self.bundle / relative / "template.json").read_bytes())
+            metadata.append(dict(info, readiness="ready", qualified=True, width=1800, height=2400))
+        self.catalog = {"contract": deploy.CONTRACT, "templates": metadata}
+        self.expected = {row["id"]: deepcopy(row) for row in metadata}
+        (self.bundle / "backend").mkdir()
+        for module in deploy.MODULES:
+            shutil.copyfile(self.source / module, self.bundle / module)
+        self.manifest = self.bundle / "daily-template-files.json"
+        self.refresh_manifest()
+        self.service = self.mock(deploy.subprocess, "run")
+        self.mock(deploy.time, "sleep")
+        self.deps = self.mock(deploy, "check_dependencies")
+        self.probe = self.mock(deploy, "check_live_model")
+        self.http = self.mock(deploy.urllib.request, "urlopen", side_effect=self.respond)
+        self.logs = io.StringIO()
+        stream = redirect_stdout(self.logs)
+        stream.__enter__()
+        self.addCleanup(stream.__exit__, None, None, None)
+
+    def mock(self, module, name, **opts):
+        replacement = patch.object(module, name, **opts)
+        self.addCleanup(replacement.stop)
+        return replacement.start()
+
+    def refresh_manifest(self):
+        data = {str(p.relative_to(self.bundle)): hashlib.sha256(p.read_bytes()).hexdigest()
+                for p in self.bundle.rglob("*") if p.is_file() and p != self.manifest}
+        self.manifest.write_text(json.dumps(data))
+
+    def respond(self, url, timeout):
+        self.assertGreater(timeout, 0)
+        if url == deploy.SELECTION + "/healthz":
+            value = {"status": "ok"}
+        elif url == deploy.SELECTION + "/api/selection/daily-template/catalog":
+            value = self.catalog
+        else:
+            self.fail("unexpected HTTP request")
+        stream = io.BytesIO(json.dumps(value).encode())
+        stream.status = 200
+        stream.geturl = lambda: url
+        return stream
+
+    def test_two_matching_versions_are_only_catalog_ready(self):
+        backup = deploy.install(self.bundle, self.app)
+        self.assertEqual((backup / "backend/daily_abstract.py").read_bytes(), b"# previous release\n")
+        self.assertEqual(self.gateway.read_bytes().count(deploy.REGISTRATION), 1)
+        self.assertEqual(self.old.stat().st_mode & 0o777, 0o640)
+        self.assertIn("backend/daily_model.py", json.loads((backup / "new-files.json").read_bytes()))
+        self.service.assert_called_once_with(["systemctl", "restart", "photowall-selection"],
+                                             check=True, timeout=90)
+        self.probe.assert_called_once_with(self.app)
+        self.assertIn("DISPLAY_ACCEPTANCE_PENDING", self.logs.getvalue())
+        self.assertIn("verify_daily_displays.py", self.logs.getvalue())
+        deploy.install(self.bundle, self.app)
+        self.assertEqual(self.gateway.read_bytes().count(deploy.REGISTRATION), 1)
+
+    def test_pinned_workspace_migrates_once_and_retains_original_for_rollback(self):
+        legacy = b'os.environ["ECHOO_QWEN_BASE_URL"]="https://old.example.invalid/v1"'
+        digest = patch.object(deploy, "LEGACY_BASE_SHA256", hashlib.sha256(legacy).hexdigest())
+        digest.start()
+        self.addCleanup(digest.stop)
+        old = b"import os, sys\n" + legacy + b"\n" + deploy.REGISTRATION
+        self.gateway.write_bytes(old)
+        backup = deploy.install(self.bundle, self.app)
+        self.assertEqual((backup / "backend/selection_gateway.py").read_bytes(), old)
+        first = self.gateway.read_bytes()
+        self.assertNotIn(legacy, first)
+        self.assertEqual(first.count(deploy.CONFIGURED_BASE), 1)
+        deploy.install(self.bundle, self.app)
+        self.assertEqual(first, self.gateway.read_bytes())
+
+    def test_ids_alone_incomplete_old_or_unavailable_catalogs_do_not_pass(self):
+        rows = self.catalog["templates"]
+        for invalid in (None, {"templates": rows}, {"contract": deploy.CONTRACT},
+                        {**self.catalog, "templates": [rows[0]]},
+                        {**self.catalog, "templates": [rows[1], rows[1]]},
+                        {**self.catalog, "templates": [{"id": r["id"]} for r in rows]}):
+            with self.assertRaises(ValueError):
+                deploy.check_catalog(invalid, self.expected)
+        for field, value in (("qualified", False), ("qualified", 1), ("readiness", None),
+                             ("readiness", "unavailable"), ("available", False),
+                             ("packageVersion", "stale"), ("sha256", "0" * 64),
+                             ("renderer", "other"), ("width", 1), ("contract", "old")):
+            for index in (0, 1):
+                with self.subTest(field=field, value=value, index=index):
+                    invalid = deepcopy(self.catalog)
+                    invalid["templates"][index][field] = value
+                    with self.assertRaises(ValueError):
+                        deploy.check_catalog(invalid, self.expected)
+
+    def test_source_version_is_checked_before_restart(self):
+        for template in deploy.TEMPLATES:
+            path = self.bundle / "assets/templates" / template / "template.json"
+            original = path.read_bytes()
+            path.write_text(json.dumps({**json.loads(original), "packageVersion": "wrong"}))
+            self.refresh_manifest()
+            with self.assertRaisesRegex(ValueError, "source_package_mismatch"):
+                deploy.install(self.bundle, self.app)
+            path.write_bytes(original)
+        self.service.assert_not_called()
+        self.http.assert_not_called()
+        self.assertEqual(self.gateway.read_text(), "import sys\n")
+
+    def test_missing_modules_tampered_assets_and_unrelated_targets_fail_closed(self):
+        name = "backend/daily_model.py"
+        path = self.bundle / name
+        path.write_text("# changed\n")
+        with self.assertRaisesRegex(ValueError, "bundle_hash_mismatch"):
+            deploy.install(self.bundle, self.app)
+        path.unlink()
+        self.refresh_manifest()
+        with self.assertRaisesRegex(ValueError, "missing_daily_module"):
+            deploy.install(self.bundle, self.app)
+        path.write_text("# restored\n")
+        unrelated = self.bundle / "backend/server.py"
+        unrelated.write_text("# unrelated\n")
+        self.refresh_manifest()
+        with self.assertRaisesRegex(ValueError, "invalid_bundle_path"):
+            deploy.install(self.bundle, self.app)
+        unrelated.unlink()
+        asset = self.bundle / "assets/templates" / deploy.COLOR / "package/engine.py"
+        asset.write_text("# wrong engine\n")
+        self.refresh_manifest()
+        with self.assertRaisesRegex(ValueError, "color_file_mismatch"):
+            deploy.install(self.bundle, self.app)
+        self.service.assert_not_called()
+        self.http.assert_not_called()
+
+    def test_broken_dependency_or_baseline_leaves_existing_files_alone(self):
+        self.deps.side_effect = ImportError("missing renderer")
+        with self.assertRaises(ImportError):
+            deploy.install(self.bundle, self.app)
+        self.deps.side_effect = None
+        self.http.side_effect = OSError("not running")
+        with self.assertRaises(OSError):
+            deploy.install(self.bundle, self.app)
+        self.assertEqual(self.old.read_bytes(), b"# previous release\n")
+        self.service.assert_not_called()
+
+    def assert_rolled_back(self):
+        self.assertEqual(self.service.call_count, 2)
+        self.assertEqual(self.gateway.read_text(), "import sys\n")
+        self.assertEqual(self.old.read_text(), "# previous release\n")
+        self.assertEqual(self.old.stat().st_mode & 0o777, 0o640)
+        self.assertFalse((self.app / "backend/daily_model.py").exists())
+        self.assertFalse(list((self.app / "assets").rglob("*.*")))
+        self.assertEqual(self.http.call_args.args[0], deploy.SELECTION + "/healthz")
+        self.assertNotIn("CATALOG_READY", self.logs.getvalue())
+
+    def test_not_ready_rolls_back_files_and_rechecks_health(self):
+        self.catalog["templates"][1]["readiness"] = "unavailable"
+        with self.assertRaisesRegex(ValueError, "template_not_ready"):
+            deploy.install(self.bundle, self.app)
+        self.assert_rolled_back()
+
+    def test_model_access_denied_after_healthy_catalog_rolls_back(self):
+        self.probe.side_effect = ValueError("template_model_call_failed")
+        with self.assertRaisesRegex(ValueError, "template_model_call_failed"):
+            deploy.install(self.bundle, self.app)
+        self.probe.assert_called_once_with(self.app)
+        self.assert_rolled_back()
+
+    def test_failed_restart_restores_previous_release(self):
+        self.service.side_effect = [subprocess.CalledProcessError(1, "systemctl"), None]
+        with self.assertRaises(subprocess.CalledProcessError):
+            deploy.install(self.bundle, self.app)
+        self.assert_rolled_back()
+
+
+class LiveCheckTests(unittest.TestCase):
+    def test_list_access_is_not_enough_and_no_photos_are_read(self):
+        compile(deploy.MODEL_PROBE, "template_check", "exec")
+        response = subprocess.CompletedProcess([], 0, stdout=(
+            "/etc/photowall-staging.env (ignore_errors=no) "
+            "/etc/photowall-selection-model.env (ignore_errors=no)"))
+        denied = subprocess.CompletedProcess([], 1, stdout="MODEL_PROBE_FAILED qwen_http_403")
+        accepted = subprocess.CompletedProcess([], 0, stdout="MODEL_PROBE_OK\n")
+        with patch.object(deploy.subprocess, "run", side_effect=[response, denied, response, accepted]) as run:
+            with self.assertRaisesRegex(ValueError, "template_model_call_failed"):
+                deploy.check_live_model(Path("/opt/photowall/app"))
+            deploy.check_live_model(Path("/opt/photowall/app"))
+            cmd = run.call_args.args[0]
+            self.assertIn("User=photowall", cmd)
+            self.assertIn("Image.new(", cmd[-1])
+            self.assertNotIn("job.json", cmd[-1])
+            self.assertNotIn("candidate_pool", cmd[-1])
+
+    def test_unknown_configuration_stops_before_model_call(self):
+        changed = subprocess.CompletedProcess([], 0, stdout="/etc/unknown.env (ignore_errors=no)")
+        with patch.object(deploy.subprocess, "run", return_value=changed) as run:
+            with self.assertRaisesRegex(ValueError, "unexpected_selection_environment"):
+                deploy.check_live_model(Path("/opt/photowall/app"))
+            self.assertEqual(run.call_count, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

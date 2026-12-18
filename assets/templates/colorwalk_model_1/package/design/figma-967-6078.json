@@ -1,0 +1,1326 @@
+{
+  "fileKey": "J7QDx4EVReW4zfGsPvpoZv",
+  "nodeId": "967:6078",
+  "nodeCount": 18,
+  "nodes": [
+    {
+      "id": "967:6078",
+      "name": "colorwalk_model_1",
+      "type": "FRAME",
+      "parentId": "0:1",
+      "x": 21461,
+      "y": 21157,
+      "width": 1800,
+      "height": 2400,
+      "rotation": 0,
+      "visible": true,
+      "opacity": 1,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          21461
+        ],
+        [
+          0,
+          1,
+          21157
+        ]
+      ],
+      "absoluteTransform": [
+        [
+          1,
+          0,
+          21461
+        ],
+        [
+          0,
+          1,
+          21157
+        ]
+      ],
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:30bb58606bc9e7f86c27cc487bb6cff3bd99519d/14400:954"
+            }
+          }
+        }
+      ],
+      "strokes": [],
+      "strokeWeight": 1,
+      "cornerRadius": 0,
+      "clipsContent": true,
+      "isMask": false,
+      "maskType": "ALPHA",
+      "absoluteRenderBounds": {
+        "x": 21461,
+        "y": 21157,
+        "width": 1800,
+        "height": 2400
+      },
+      "children": [
+        {
+          "id": "967:6274",
+          "name": "photo01",
+          "type": "FRAME"
+        },
+        {
+          "id": "967:6275",
+          "name": "photo02",
+          "type": "FRAME"
+        },
+        {
+          "id": "967:6276",
+          "name": "photo03",
+          "type": "FRAME"
+        },
+        {
+          "id": "967:6278",
+          "name": "photo04",
+          "type": "FRAME"
+        },
+        {
+          "id": "967:6282",
+          "name": "photo05",
+          "type": "FRAME"
+        },
+        {
+          "id": "967:6285",
+          "name": "photo06",
+          "type": "FRAME"
+        },
+        {
+          "id": "967:6277",
+          "name": "photo07",
+          "type": "FRAME"
+        },
+        {
+          "id": "967:6279",
+          "name": "photo08",
+          "type": "FRAME"
+        },
+        {
+          "id": "967:6281",
+          "name": "photo09",
+          "type": "FRAME"
+        },
+        {
+          "id": "967:6283",
+          "name": "photo10",
+          "type": "FRAME"
+        },
+        {
+          "id": "967:6297",
+          "name": "center",
+          "type": "FRAME"
+        }
+      ]
+    },
+    {
+      "id": "967:6274",
+      "name": "photo01",
+      "type": "FRAME",
+      "parentId": "967:6078",
+      "x": 0,
+      "y": 0,
+      "width": 876,
+      "height": 876,
+      "rotation": 0,
+      "visible": true,
+      "opacity": 1,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "absoluteTransform": [
+        [
+          1,
+          0,
+          21461
+        ],
+        [
+          0,
+          1,
+          21157
+        ]
+      ],
+      "fills": [
+        {
+          "type": "IMAGE",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "scaleMode": "FILL",
+          "scalingFactor": 0.5,
+          "rotation": 0,
+          "filters": {
+            "exposure": 0,
+            "contrast": 0,
+            "saturation": 0,
+            "temperature": 0,
+            "tint": 0,
+            "highlights": 0,
+            "shadows": 0
+          },
+          "imageTransform": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0.75,
+              0.125
+            ]
+          ],
+          "imageHash": "c92489c373bdf33f68a9ac61aa77e57e7c413966"
+        }
+      ],
+      "strokes": [],
+      "strokeWeight": 1,
+      "cornerRadius": 0,
+      "clipsContent": true,
+      "isMask": false,
+      "maskType": "ALPHA",
+      "absoluteRenderBounds": {
+        "x": 21461,
+        "y": 21157,
+        "width": 876,
+        "height": 876
+      },
+      "children": []
+    },
+    {
+      "id": "967:6275",
+      "name": "photo02",
+      "type": "FRAME",
+      "parentId": "967:6078",
+      "x": 876,
+      "y": 0,
+      "width": 470,
+      "height": 470,
+      "rotation": 0,
+      "visible": true,
+      "opacity": 1,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          876
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "absoluteTransform": [
+        [
+          1,
+          0,
+          22337
+        ],
+        [
+          0,
+          1,
+          21157
+        ]
+      ],
+      "fills": [
+        {
+          "type": "IMAGE",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "scaleMode": "FILL",
+          "scalingFactor": 0.5,
+          "rotation": 0,
+          "filters": {
+            "exposure": 0,
+            "contrast": 0,
+            "saturation": 0,
+            "temperature": 0,
+            "tint": 0,
+            "highlights": 0,
+            "shadows": 0
+          },
+          "imageTransform": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0.750521183013916,
+              0.1247394010424614
+            ]
+          ],
+          "imageHash": "226cad60e47f65e8087f884fcf6412815323431e"
+        }
+      ],
+      "strokes": [],
+      "strokeWeight": 1,
+      "cornerRadius": 0,
+      "clipsContent": true,
+      "isMask": false,
+      "maskType": "ALPHA",
+      "absoluteRenderBounds": {
+        "x": 22337,
+        "y": 21157,
+        "width": 470,
+        "height": 470
+      },
+      "children": []
+    },
+    {
+      "id": "967:6276",
+      "name": "photo03",
+      "type": "FRAME",
+      "parentId": "967:6078",
+      "x": 876,
+      "y": 470,
+      "width": 924,
+      "height": 931,
+      "rotation": 0,
+      "visible": true,
+      "opacity": 1,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          876
+        ],
+        [
+          0,
+          1,
+          470
+        ]
+      ],
+      "absoluteTransform": [
+        [
+          1,
+          0,
+          22337
+        ],
+        [
+          0,
+          1,
+          21627
+        ]
+      ],
+      "fills": [
+        {
+          "type": "IMAGE",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "scaleMode": "CROP",
+          "scalingFactor": 0.5,
+          "filters": {
+            "exposure": 0,
+            "contrast": 0,
+            "saturation": 0,
+            "temperature": 0,
+            "tint": 0,
+            "highlights": 0,
+            "shadows": 0
+          },
+          "imageTransform": [
+            [
+              0.9924812316894531,
+              0,
+              0.007518797181546688
+            ],
+            [
+              0,
+              0.75,
+              0.125
+            ]
+          ],
+          "imageHash": "3feb2102c4a449b5ac12f408b1774f09fb52c789"
+        }
+      ],
+      "strokes": [],
+      "strokeWeight": 1,
+      "cornerRadius": 0,
+      "clipsContent": true,
+      "isMask": false,
+      "maskType": "ALPHA",
+      "absoluteRenderBounds": {
+        "x": 22337,
+        "y": 21627,
+        "width": 924,
+        "height": 931
+      },
+      "children": []
+    },
+    {
+      "id": "967:6278",
+      "name": "photo04",
+      "type": "FRAME",
+      "parentId": "967:6078",
+      "x": 869,
+      "y": 1401,
+      "width": 669,
+      "height": 669,
+      "rotation": 0,
+      "visible": true,
+      "opacity": 1,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          869
+        ],
+        [
+          0,
+          1,
+          1401
+        ]
+      ],
+      "absoluteTransform": [
+        [
+          1,
+          0,
+          22330
+        ],
+        [
+          0,
+          1,
+          22558
+        ]
+      ],
+      "fills": [
+        {
+          "type": "IMAGE",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "scaleMode": "FILL",
+          "scalingFactor": 0.5,
+          "rotation": 0,
+          "filters": {
+            "exposure": 0,
+            "contrast": 0,
+            "saturation": 0,
+            "temperature": 0,
+            "tint": 0,
+            "highlights": 0,
+            "shadows": 0
+          },
+          "imageTransform": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0.75,
+              0.125
+            ]
+          ],
+          "imageHash": "44906c443e601064f2eadc938652d3186ce877a5"
+        }
+      ],
+      "strokes": [],
+      "strokeWeight": 1,
+      "cornerRadius": 0,
+      "clipsContent": true,
+      "isMask": false,
+      "maskType": "ALPHA",
+      "absoluteRenderBounds": {
+        "x": 22330,
+        "y": 22558,
+        "width": 669,
+        "height": 669
+      },
+      "children": []
+    },
+    {
+      "id": "967:6282",
+      "name": "photo05",
+      "type": "FRAME",
+      "parentId": "967:6078",
+      "x": 0,
+      "y": 877,
+      "width": 869,
+      "height": 869,
+      "rotation": 0,
+      "visible": true,
+      "opacity": 1,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          877
+        ]
+      ],
+      "absoluteTransform": [
+        [
+          1,
+          0,
+          21461
+        ],
+        [
+          0,
+          1,
+          22034
+        ]
+      ],
+      "fills": [
+        {
+          "type": "IMAGE",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "scaleMode": "FILL",
+          "scalingFactor": 0.5,
+          "rotation": 0,
+          "filters": {
+            "exposure": 0,
+            "contrast": 0,
+            "saturation": 0,
+            "temperature": 0,
+            "tint": 0,
+            "highlights": 0,
+            "shadows": 0
+          },
+          "imageTransform": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0.75,
+              0.125
+            ]
+          ],
+          "imageHash": "31cfda23d6180b813e509baade3fd3ce4312096c"
+        }
+      ],
+      "strokes": [],
+      "strokeWeight": 1,
+      "cornerRadius": 0,
+      "clipsContent": true,
+      "isMask": false,
+      "maskType": "ALPHA",
+      "absoluteRenderBounds": {
+        "x": 21461,
+        "y": 22034,
+        "width": 869,
+        "height": 869
+      },
+      "children": []
+    },
+    {
+      "id": "967:6285",
+      "name": "photo06",
+      "type": "FRAME",
+      "parentId": "967:6078",
+      "x": 0,
+      "y": 1746,
+      "width": 869,
+      "height": 869,
+      "rotation": 0,
+      "visible": true,
+      "opacity": 1,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1746
+        ]
+      ],
+      "absoluteTransform": [
+        [
+          1,
+          0,
+          21461
+        ],
+        [
+          0,
+          1,
+          22903
+        ]
+      ],
+      "fills": [
+        {
+          "type": "IMAGE",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "scaleMode": "FILL",
+          "scalingFactor": 0.5,
+          "rotation": 0,
+          "filters": {
+            "exposure": 0,
+            "contrast": 0,
+            "saturation": 0,
+            "temperature": 0,
+            "tint": 0,
+            "highlights": 0,
+            "shadows": 0
+          },
+          "imageTransform": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0.75,
+              0.125
+            ]
+          ],
+          "imageHash": "31cfda23d6180b813e509baade3fd3ce4312096c"
+        },
+        {
+          "type": "IMAGE",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "scaleMode": "FILL",
+          "scalingFactor": 0.5,
+          "rotation": 0,
+          "filters": {
+            "exposure": 0,
+            "contrast": 0,
+            "saturation": 0,
+            "temperature": 0,
+            "tint": 0,
+            "highlights": 0,
+            "shadows": 0
+          },
+          "imageTransform": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "imageHash": "36710ab75c7d2d8d2013fcf77c4e22d4ae537f64"
+        }
+      ],
+      "strokes": [],
+      "strokeWeight": 1,
+      "cornerRadius": 0,
+      "clipsContent": true,
+      "isMask": false,
+      "maskType": "ALPHA",
+      "absoluteRenderBounds": {
+        "x": 21461,
+        "y": 22903,
+        "width": 869,
+        "height": 654
+      },
+      "children": []
+    },
+    {
+      "id": "967:6277",
+      "name": "photo07",
+      "type": "FRAME",
+      "parentId": "967:6078",
+      "x": 1346,
+      "y": 0,
+      "width": 470,
+      "height": 470,
+      "rotation": 0,
+      "visible": true,
+      "opacity": 1,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          1346
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "absoluteTransform": [
+        [
+          1,
+          0,
+          22807
+        ],
+        [
+          0,
+          1,
+          21157
+        ]
+      ],
+      "fills": [
+        {
+          "type": "IMAGE",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "scaleMode": "FILL",
+          "scalingFactor": 0.5,
+          "rotation": 0,
+          "filters": {
+            "exposure": 0,
+            "contrast": 0,
+            "saturation": 0,
+            "temperature": 0,
+            "tint": 0,
+            "highlights": 0,
+            "shadows": 0
+          },
+          "imageTransform": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0.75,
+              0.125
+            ]
+          ],
+          "imageHash": "64364a87a99898e0292f023cd6d4ffbacf1e0112"
+        }
+      ],
+      "strokes": [],
+      "strokeWeight": 1,
+      "cornerRadius": 0,
+      "clipsContent": true,
+      "isMask": false,
+      "maskType": "ALPHA",
+      "absoluteRenderBounds": {
+        "x": 22807,
+        "y": 21157,
+        "width": 454,
+        "height": 470
+      },
+      "children": []
+    },
+    {
+      "id": "967:6279",
+      "name": "photo08",
+      "type": "FRAME",
+      "parentId": "967:6078",
+      "x": 865,
+      "y": 2070,
+      "width": 470,
+      "height": 470,
+      "rotation": 0,
+      "visible": true,
+      "opacity": 1,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          865
+        ],
+        [
+          0,
+          1,
+          2070
+        ]
+      ],
+      "absoluteTransform": [
+        [
+          1,
+          0,
+          22326
+        ],
+        [
+          0,
+          1,
+          23227
+        ]
+      ],
+      "fills": [
+        {
+          "type": "IMAGE",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "scaleMode": "FILL",
+          "scalingFactor": 0.5,
+          "rotation": 0,
+          "filters": {
+            "exposure": 0,
+            "contrast": 0,
+            "saturation": 0,
+            "temperature": 0,
+            "tint": 0,
+            "highlights": 0,
+            "shadows": 0
+          },
+          "imageTransform": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0.75,
+              0.125
+            ]
+          ],
+          "imageHash": "f68d1ec42b5d572b241e39c923a5038e41a6af78"
+        }
+      ],
+      "strokes": [],
+      "strokeWeight": 1,
+      "cornerRadius": 0,
+      "clipsContent": true,
+      "isMask": false,
+      "maskType": "ALPHA",
+      "absoluteRenderBounds": {
+        "x": 22326,
+        "y": 23227,
+        "width": 470,
+        "height": 330
+      },
+      "children": []
+    },
+    {
+      "id": "967:6281",
+      "name": "photo09",
+      "type": "FRAME",
+      "parentId": "967:6078",
+      "x": 1335,
+      "y": 2070,
+      "width": 470,
+      "height": 470,
+      "rotation": 0,
+      "visible": true,
+      "opacity": 1,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          1335
+        ],
+        [
+          0,
+          1,
+          2070
+        ]
+      ],
+      "absoluteTransform": [
+        [
+          1,
+          0,
+          22796
+        ],
+        [
+          0,
+          1,
+          23227
+        ]
+      ],
+      "fills": [
+        {
+          "type": "IMAGE",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "scaleMode": "FILL",
+          "scalingFactor": 0.5,
+          "rotation": 0,
+          "filters": {
+            "exposure": 0,
+            "contrast": 0,
+            "saturation": 0,
+            "temperature": 0,
+            "tint": 0,
+            "highlights": 0,
+            "shadows": 0
+          },
+          "imageTransform": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0.75,
+              0.125
+            ]
+          ],
+          "imageHash": "c2c4021f4db18af385d9dc0103054db3ca8f49f3"
+        }
+      ],
+      "strokes": [],
+      "strokeWeight": 1,
+      "cornerRadius": 0,
+      "clipsContent": true,
+      "isMask": false,
+      "maskType": "ALPHA",
+      "absoluteRenderBounds": {
+        "x": 22796,
+        "y": 23227,
+        "width": 465,
+        "height": 330
+      },
+      "children": []
+    },
+    {
+      "id": "967:6283",
+      "name": "photo10",
+      "type": "FRAME",
+      "parentId": "967:6078",
+      "x": 1538,
+      "y": 1401,
+      "width": 669,
+      "height": 669,
+      "rotation": 0,
+      "visible": true,
+      "opacity": 1,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          1538
+        ],
+        [
+          0,
+          1,
+          1401
+        ]
+      ],
+      "absoluteTransform": [
+        [
+          1,
+          0,
+          22999
+        ],
+        [
+          0,
+          1,
+          22558
+        ]
+      ],
+      "fills": [
+        {
+          "type": "IMAGE",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "scaleMode": "FILL",
+          "scalingFactor": 0.5,
+          "rotation": 0,
+          "filters": {
+            "exposure": 0,
+            "contrast": 0,
+            "saturation": 0,
+            "temperature": 0,
+            "tint": 0,
+            "highlights": 0,
+            "shadows": 0
+          },
+          "imageTransform": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0.75,
+              0.125
+            ]
+          ],
+          "imageHash": "7eda4a727aaecd1bf207afb6e2636a7eb1211625"
+        }
+      ],
+      "strokes": [],
+      "strokeWeight": 1,
+      "cornerRadius": 0,
+      "clipsContent": true,
+      "isMask": false,
+      "maskType": "ALPHA",
+      "absoluteRenderBounds": {
+        "x": 22999,
+        "y": 22558,
+        "width": 262,
+        "height": 669
+      },
+      "children": []
+    },
+    {
+      "id": "967:6297",
+      "name": "center",
+      "type": "FRAME",
+      "parentId": "967:6078",
+      "x": 593,
+      "y": 819,
+      "width": 615,
+      "height": 827,
+      "rotation": 0,
+      "visible": true,
+      "opacity": 1,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          593
+        ],
+        [
+          0,
+          1,
+          819
+        ]
+      ],
+      "absoluteTransform": [
+        [
+          1,
+          0,
+          22054
+        ],
+        [
+          0,
+          1,
+          21976
+        ]
+      ],
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          },
+          "boundVariables": {}
+        }
+      ],
+      "strokes": [],
+      "strokeWeight": 1,
+      "cornerRadius": 12,
+      "clipsContent": true,
+      "isMask": false,
+      "maskType": "ALPHA",
+      "absoluteRenderBounds": {
+        "x": 22054,
+        "y": 21976,
+        "width": 615,
+        "height": 827
+      },
+      "children": [
+        {
+          "id": "967:6298",
+          "name": "color",
+          "type": "RECTANGLE"
+        },
+        {
+          "id": "967:6304",
+          "name": "text",
+          "type": "FRAME"
+        }
+      ]
+    },
+    {
+      "id": "967:6298",
+      "name": "color",
+      "type": "RECTANGLE",
+      "parentId": "967:6297",
+      "x": 16,
+      "y": 16,
+      "width": 583,
+      "height": 583,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          16
+        ],
+        [
+          0,
+          1,
+          16
+        ]
+      ],
+      "absoluteTransform": [
+        [
+          1,
+          0,
+          22070
+        ],
+        [
+          0,
+          1,
+          21992
+        ]
+      ],
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.18039214611053467,
+            "g": 0.5372551679611206,
+            "b": 0.9137254953384399
+          },
+          "boundVariables": {}
+        }
+      ],
+      "cornerRadius": 12,
+      "absoluteRenderBounds": {
+        "x": 22070,
+        "y": 21992,
+        "width": 583,
+        "height": 583
+      }
+    },
+    {
+      "id": "967:6304",
+      "name": "text",
+      "type": "FRAME",
+      "parentId": "967:6297",
+      "x": 16,
+      "y": 624,
+      "width": 289,
+      "height": 172,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          16
+        ],
+        [
+          0,
+          1,
+          624
+        ]
+      ],
+      "absoluteTransform": [
+        [
+          1,
+          0,
+          22070
+        ],
+        [
+          0,
+          1,
+          22600
+        ]
+      ],
+      "fills": [],
+      "cornerRadius": 0,
+      "clipsContent": false,
+      "absoluteRenderBounds": {
+        "x": 22070,
+        "y": 22600,
+        "width": 289,
+        "height": 172
+      }
+    },
+    {
+      "id": "967:6299",
+      "name": "PANTONE",
+      "type": "TEXT",
+      "parentId": "967:6304",
+      "x": 0,
+      "y": 0,
+      "width": 289,
+      "height": 60,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "absoluteTransform": [
+        [
+          1,
+          0,
+          22070
+        ],
+        [
+          0,
+          1,
+          22600
+        ]
+      ],
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0,
+            "g": 0,
+            "b": 0
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "PANTONE",
+      "fontName": {
+        "family": "PingFang SC",
+        "style": "Medium"
+      },
+      "fontSize": 60,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "absoluteRenderBounds": {
+        "x": 22074.19921875,
+        "y": 22608.3203125,
+        "width": 282.171875,
+        "height": 44.51953125
+      }
+    },
+    {
+      "id": "967:6303",
+      "name": "text",
+      "type": "FRAME",
+      "parentId": "967:6304",
+      "x": 0,
+      "y": 76,
+      "width": 236,
+      "height": 96,
+      "relativeTransform": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          76
+        ]
+      ],
+      "absoluteTransform": [
+        [
+          1,
+          0,
+          22070
+        ],
+        [
+          0,
+          1,
+          22676
+        ]
+      ],
+      "fills": [],
+      "cornerRadius": 0,
+      "clipsContent": false,
+      "absoluteRenderBounds": {
+        "x": 22070,
+        "y": 22676,
+        "width": 236,
+        "height": 96
+      }
+    },
+    {
+      "id": "967:6300",
+      "name": "PMS 2347 C",
+      "type": "TEXT",
+      "parentId": "967:6303",
+      "x": 0,
+      "y": 0,
+      "width": 236,
+      "height": 40,
+      "absoluteTransform": [
+        [
+          1,
+          0,
+          22070
+        ],
+        [
+          0,
+          1,
+          22676
+        ]
+      ],
+      "characters": "PMS 2347 C",
+      "fontName": {
+        "family": "PingFang SC",
+        "style": "Regular"
+      },
+      "fontSize": 40
+    },
+    {
+      "id": "967:6301",
+      "name": "# 10600",
+      "type": "TEXT",
+      "parentId": "967:6303",
+      "x": 0,
+      "y": 56,
+      "width": 236,
+      "height": 40,
+      "absoluteTransform": [
+        [
+          1,
+          0,
+          22070
+        ],
+        [
+          0,
+          1,
+          22732
+        ]
+      ],
+      "characters": "# 10600",
+      "fontName": {
+        "family": "PingFang SC",
+        "style": "Regular"
+      },
+      "fontSize": 40
+    }
+  ]
+}

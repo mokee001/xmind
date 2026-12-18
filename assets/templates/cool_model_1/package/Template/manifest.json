@@ -1,0 +1,32 @@
+{
+  "id": "cool_model_1",
+  "version": "1.0.0-ios.1",
+  "theme": "daily",
+  "canvas": [
+    1800,
+    2400
+  ],
+  "layout": "layout.svg",
+  "geometry": "geometry.json",
+  "selection": "selection.json",
+  "analysisPrompt": "analyze.txt",
+  "refinementPrompt": "refine.txt",
+  "dateArt": "date-art.json",
+  "shoeFallback": "shoe.png",
+  "visionSlots": [
+    1,
+    2,
+    3,
+    6,
+    8,
+    9
+  ],
+  "rectangularSlots": [
+    4,
+    5,
+    7,
+    10
+  ],
+  "minimumIOS": "17.0",
+  "cloudProcessingRules": "processing.md"
+}

@@ -1,0 +1,132 @@
+{
+  "format": "colorwalk-portable-mac-v1",
+  "template": "colorwalk_model_1",
+  "version": "0.8.1-no-cutout",
+  "minimum_macos": 13,
+  "figma_node": "967:6078",
+  "foreground_segmentation_enabled": false,
+  "runtime_mode": "fresh_local_Apple_Vision_analysis_then_opaque_crop",
+  "files": [
+    {
+      "path": "启动模板.command",
+      "sha256": "ab76001e637f2a2c254f0453383f8a3d0d01515b04c6b1eb9d833997a1ae1b63",
+      "executable": true
+    },
+    {
+      "path": "run.py",
+      "sha256": "67f3dd031acc558efcdac50e4eb913b6cf946a9dbae41f8cdfcf938afd59103c",
+      "executable": false
+    },
+    {
+      "path": "engine.py",
+      "sha256": "fcb372f6eac9ac23079291f2603631275fcd85380e15b7739897507e4dfcfda3",
+      "executable": false
+    },
+    {
+      "path": "photo_engine.py",
+      "sha256": "411eeff5fd6203490c6e9fcc87bd4220d630b2a69c32ca5186a5597bdbe0d55f",
+      "executable": false
+    },
+    {
+      "path": "photo_fallback.py",
+      "sha256": "c0589bf0f7edd81a222d312796b68bb2c681d685dbf7aeca2a787bde609dbc76",
+      "executable": false
+    },
+    {
+      "path": "color_reference.py",
+      "sha256": "892f40992081710f8102a4c7aea71dbb534709f61af244015f367cc01c856910",
+      "executable": false
+    },
+    {
+      "path": "verify_package.py",
+      "sha256": "4e783cde11a1a0a522684a663be054600bd67950609b201605c8535238fad5fb",
+      "executable": false
+    },
+    {
+      "path": "config.json",
+      "sha256": "6cba1a7fcf7321637712b110757c72c0b07e88e195331849cf0a693b6b426cbb",
+      "executable": false
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "15d58a4b6efda2dab96ab027b42d9bb0878bb136a3f7ecb35f5e13d28b0ccd05",
+      "executable": false
+    },
+    {
+      "path": "使用说明.md",
+      "sha256": "f4cb34926a60e3512c3270a36282eea95aa98beb8071fc397b09abfd58f4517d",
+      "executable": false
+    },
+    {
+      "path": "模板说明.md",
+      "sha256": "baeffd7c5065fa91fec0f8a68ea0665ea43b507ce0f3c2a09e71a7654df4d413",
+      "executable": false
+    },
+    {
+      "path": "设计来源.md",
+      "sha256": "22975f3bbc4a68ad2d6117f0bba70e3909f70580e31e9edeefd67565cd14b36e",
+      "executable": false
+    },
+    {
+      "path": "接入说明.md",
+      "sha256": "acba7c2161f29fdfdfa0520d7c693b374685af1abcaf5cab320772fe71438cf6",
+      "executable": false
+    },
+    {
+      "path": "test_photo_engine.py",
+      "sha256": "aedf36fa90925805617f3c1e6c6bd67edd1ae891de617eaf028be8f348e22f3a",
+      "executable": false
+    },
+    {
+      "path": "test_photo_fallback.py",
+      "sha256": "7bc29ea5b5e414632bad0b52604cba564d77f81872c5ad5073019378a1a163fe",
+      "executable": false
+    },
+    {
+      "path": "test_inventory.py",
+      "sha256": "7dec8795cb472f5bf731934062427da347ed740781822dcae33def284c5f3976",
+      "executable": false
+    },
+    {
+      "path": "native/vision_preflight.swift",
+      "sha256": "f3764ef96eb10f3986f70a227fc62629518c5e76e0feb0af1449aee36ae09caa",
+      "executable": false
+    },
+    {
+      "path": "design/layout.json",
+      "sha256": "27e34958aa8983f0907b3b0f087d1af5fc832830323636e393c36eee2e40b66a",
+      "executable": false
+    },
+    {
+      "path": "design/figma-967-6078.json",
+      "sha256": "852342494aa4e16dad8a34fa72db649c5c548625be47727e8559be739d721857",
+      "executable": false
+    },
+    {
+      "path": "assets/967-6299.png",
+      "sha256": "79d5a7544e794840209d60dfff73e75567c72219cc66cd0cb41dae9a1927dbe2",
+      "executable": false
+    },
+    {
+      "path": "data/pantone-coated.json",
+      "sha256": "cf82dbae3f466a29d06ff24e6816041249da8e52fbba4cc1e8f529a4d341b8d8",
+      "executable": false
+    },
+    {
+      "path": "data/Pantoner-LICENSE.md",
+      "sha256": "64cc02569ba17663073cee5a053c40163b2c292637f5e4cf159f3e061e8e0b15",
+      "executable": false
+    },
+    {
+      "path": "data/provenance.json",
+      "sha256": "a0213ac70971f3de15da82a22199918ba3bfaa1db43591c5214cfe09aeee9cdf",
+      "executable": false
+    },
+    {
+      "path": "test_transparency.py",
+      "sha256": "9b911557fdc4201f5cce2390649feb9214e569aa6d9311a0df041d77f9419bbc",
+      "executable": false
+    }
+  ],
+  "input_transparency_policy": "exclude_actual_transparent_pixels_before_RGB_normalization_and_Vision"
+}

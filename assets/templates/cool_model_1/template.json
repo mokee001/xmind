@@ -1,0 +1,18 @@
+{
+  "id": "cool_model_1",
+  "theme": "daily",
+  "category": "abstract",
+  "title": "6767",
+  "packageVersion": "1.0.0-ios.1",
+  "archive": "exports/ios/cool_model_1.zip",
+  "sha256": "462bbc9e99b51b86f519d7c17cb3e8163a1abe8e5f0c0f00878d19a6c952e096",
+  "canvas": [
+    1800,
+    2400
+  ],
+  "minimumIOS": "17.0",
+  "renderer": "ios-svg",
+  "contract": "daily-template-v1",
+  "themeLabel": "日常",
+  "categoryLabel": "抽象"
+}

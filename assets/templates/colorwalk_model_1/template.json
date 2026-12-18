@@ -1,0 +1,18 @@
+{
+  "id": "colorwalk_model_1",
+  "theme": "daily",
+  "category": "color",
+  "title": "色彩漫步",
+  "packageVersion": "0.8.1-no-cutout",
+  "archive": "exports/colorwalk_model_1.zip",
+  "sha256": "363db44a2095445fe81b27c7a318fffc3556b283b3a6e7f2adc61715ddeb9a3c",
+  "canvas": [
+    1800,
+    2400
+  ],
+  "minimumIOS": "17.0",
+  "renderer": "cloud-png",
+  "contract": "daily-template-v1",
+  "themeLabel": "日常",
+  "categoryLabel": "颜色"
+}
