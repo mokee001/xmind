@@ -62,7 +62,7 @@ function maskLiteralsAndComments(text) {
 function definition(text, signature, path) {
   const code = maskLiteralsAndComments(text);
   const name = signature.match(/([\w:]+)\($/)[1];
-  const starts = [...code.matchAll(new RegExp(`^(?:\\[\\[noreturn\\]\\]\\s+)?(?:bool|void)\\s+${name}\\s*\\([^)]*\\)\\s*\\{`, 'gm'))];
+  const starts = [...code.matchAll(new RegExp(`^(?:\\[\\[noreturn\\]\\]\\s+)?(?:bool|void)\\s+${name}\\s*\\([^)]*\\)\\s*(?:const\\s*)?\\{`, 'gm'))];
   if (starts.length !== 1) throw new Error(`Expected one definition: ${name}`);
   const start = starts[0].index;
   const open = code.indexOf('{', start);
@@ -99,7 +99,7 @@ for (const fixture of [
 
 const code = maskLiteralsAndComments(source);
 const bleSuite = sourcePath.endsWith('/ble_provisioning.cpp');
-const names = bleSuite ? ['kProofButton', 'kFrameVersion', 'kAdvertisingRestartDelayMs', 'kWifiConnectTimeoutMs', 'kRestartDelayMs'] :
+const names = bleSuite ? ['kProofButton', 'kFrameVersion', 'kAdvertisingRestartDelayMs', 'kWifiConnectTimeoutMs', 'kRestartDelayMs', 'kMaximumNetworks'] :
   ['kFirmwareVersion', 'kBootButton', 'kDefaultPollIntervalMs', 'kWifiConnectTimeoutMs'];
 const constants = names.map(name => {
   const matches = [...code.matchAll(new RegExp(`^constexpr [^\n]*\\b${name}[^\n]*;`, 'gm'))];
@@ -112,10 +112,12 @@ function insert(marker, bodies) {
   harness = harness.replace(marker, () => `${bodies}\n#line 1 ${JSON.stringify(harnessPath)}`);
 }
 if (bleSuite) {
-  const names = ['handleClientConnected', 'handleClientDisconnected', 'resetCommandFrame', 'handleCommandWrite',
-    'confirmExternalClick', 'processCommand', 'startWifiConnection', 'processWifiConnection', 'completeCloudBootstrap', 'loop'];
+  const names = ['refreshInfo', 'noteCloudContact', 'noteWifiDisconnected', 'handleClientConnected', 'handleClientDisconnected', 'resetCommandFrame', 'handleCommandWrite',
+    'confirmExternalClick', 'processCommand', 'scanNetworks', 'startWifiConnection', 'handleWifiFailure', 'armWifiAttempt', 'processWifiConnection', 'completeCloudBootstrap', 'loop',
+    'startAdvertisingRecovery', 'advertisingRecoveryTask', 'recoverAdvertising', 'stop'];
   insert('// PHOTOWALL_BLE_BODIES', constants.join('\n') + '\n' + names.map(name =>
-    definition(source, `void BleProvisioningService::${name}(`, sourcePath)).join('\n'));
+    definition(source, `void BleProvisioningService::${name}(`, sourcePath)).join('\n') +
+    '\n' + definition(source, 'bool BleProvisioningService::busyForControls(', sourcePath));
   console.log(`Native BLE: executing ${names.length} production function bodies`);
 } else {
   const bodies = `${constants.join('\n')}\n${functions.map(signature => definition(source, signature, sourcePath)).join('\n')}`;

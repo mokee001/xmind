@@ -9,6 +9,8 @@
 #include <BLESecurity.h>
 #include <Preferences.h>
 #include <WiFi.h>
+#include <esp_wifi.h>
+#include <esp_random.h>
 #include <esp_gap_ble_api.h>
 #include <esp_gatt_defs.h>
 
@@ -30,6 +32,13 @@ constexpr uint8_t kProofButton = 0;
 
 BleProvisioningService* activeService = nullptr;
 
+class InfoCallbacks : public BLECharacteristicCallbacks {
+ public:
+  void onRead(BLECharacteristic*) override {
+    if (activeService) activeService->refreshInfo();
+  }
+};
+
 class CommandCallbacks : public BLECharacteristicCallbacks {
  public:
   void onWrite(BLECharacteristic* characteristic) override {
@@ -39,11 +48,14 @@ class CommandCallbacks : public BLECharacteristicCallbacks {
 
 class ServerCallbacks : public BLEServerCallbacks {
  public:
-  void onConnect(BLEServer*) override {
+  void onConnect(BLEServer*, esp_ble_gatts_cb_param_t* event) override {
+    if (event) Serial.printf("BLE link peer suffix: %02x%02x\n",
+        event->connect.remote_bda[4], event->connect.remote_bda[5]);
     if (activeService) activeService->handleClientConnected();
   }
 
-  void onDisconnect(BLEServer*) override {
+  void onDisconnect(BLEServer*, esp_ble_gatts_cb_param_t* event) override {
+    Serial.printf("BLE link closed: reason=0x%02x\n", event ? event->disconnect.reason : 0);
     if (activeService) activeService->handleClientDisconnected();
   }
 };
@@ -59,9 +71,17 @@ class SecurityCallbacks : public BLESecurityCallbacks {
   bool onConfirmPIN(uint32_t) override { return true; }
 };
 
+InfoCallbacks infoCallbacks;
 CommandCallbacks commandCallbacks;
 ServerCallbacks serverCallbacks;
 SecurityCallbacks securityCallbacks;
+
+String createReconnectToken() {
+  char token[33];
+  for (size_t i = 0; i < 4; ++i)
+    snprintf(token + i * 8, 9, "%08lx", static_cast<unsigned long>(esp_random()));
+  return String(token);
+}
 
 String jsonString(const JsonDocument& document) {
   String output;
@@ -91,9 +111,39 @@ void BleProvisioningService::begin(
   firmwareVersion_ = firmwareVersion;
   setupToken_ = setupToken;
   preserveDeviceToken_ = preserveDeviceToken;
+  Preferences trusted;
+  trusted.begin("photowall", true);
+  reconnectToken_ = trusted.getString("ble_auth", "");
+  trusted.end();
   status_ = "idle";
   advertisingRestartAt_ = 0;
   activeService = this;
+  static bool scanDiagnosticsRegistered = false;
+  if (!scanDiagnosticsRegistered) {
+    WiFi.onEvent([](arduino_event_id_t, arduino_event_info_t info) {
+      Serial.printf("BLE Wi-Fi driver scan done: status=%lu count=%u id=%u\n",
+          static_cast<unsigned long>(info.wifi_scan_done.status),
+          info.wifi_scan_done.number, info.wifi_scan_done.scan_id);
+    }, ARDUINO_EVENT_WIFI_SCAN_DONE);
+    WiFi.onEvent([](arduino_event_id_t event, arduino_event_info_t info) {
+      if (event == ARDUINO_EVENT_WIFI_STA_DISCONNECTED) {
+        if (activeService) activeService->noteWifiDisconnected();
+        // A deliberate cancellation is not a new association failure.
+        if (info.wifi_sta_disconnected.reason != WIFI_REASON_ASSOC_LEAVE && activeService)
+          activeService->handleWifiFailure(info.wifi_sta_disconnected.ssid, info.wifi_sta_disconnected.ssid_len, info.wifi_sta_disconnected.reason);
+        Serial.printf("BLE Wi-Fi disconnected: reason=%u rssi=%d\n",
+            info.wifi_sta_disconnected.reason, info.wifi_sta_disconnected.rssi);
+      } else if (event == ARDUINO_EVENT_WIFI_STA_CONNECTED) {
+        Serial.printf("BLE Wi-Fi associated: channel=%u auth=%u\n",
+            info.wifi_sta_connected.channel, info.wifi_sta_connected.authmode);
+      } else if (event == ARDUINO_EVENT_WIFI_STA_GOT_IP) {
+        Serial.println("BLE Wi-Fi DHCP address acquired");
+      } else if (event == ARDUINO_EVENT_WIFI_STA_LOST_IP) {
+        Serial.println("BLE Wi-Fi DHCP address lost");
+      }
+    });
+    scanDiagnosticsRegistered = true;
+  }
   pinMode(kProofButton, INPUT_PULLUP);
   // Advertising/GATT reconnection must not interrupt the current Wi-Fi link.
   // Network changes happen only after a physically authorized provision command.
@@ -118,14 +168,9 @@ void BleProvisioningService::begin(
 
   infoCharacteristic_ = service->createCharacteristic(kInfoUuid, BLECharacteristic::PROPERTY_READ);
   infoCharacteristic_->setAccessPermissions(ESP_GATT_PERM_READ_ENCRYPTED);
-  JsonDocument info;
-  info["deviceId"] = deviceId_;
-  info["deviceName"] = advertisedName;
-  info["firmwareVersion"] = firmwareVersion_;
-  info["requiresPhysicalConfirmation"] = true;
-  info["physicalConfirmationMode"] = "shortPress";
-  info["supportsLinkReconnect"] = true;
-  infoCharacteristic_->setValue(jsonString(info));
+  advertisedName_ = advertisedName;
+  infoCharacteristic_->setCallbacks(&infoCallbacks);
+  refreshInfo();
 
   BLECharacteristic* commandCharacteristic = service->createCharacteristic(
       kCommandUuid, BLECharacteristic::PROPERTY_WRITE | BLECharacteristic::PROPERTY_WRITE_NR);
@@ -148,7 +193,43 @@ void BleProvisioningService::begin(
   advertising->setMaxPreferred(0x12);
   advertising->start();
   active_ = true;
+  startAdvertisingRecovery();
   Serial.printf("BLE advertising ready: %s\n", advertisedName.c_str());
+}
+
+void BleProvisioningService::startAdvertisingRecovery() {
+  advertisingWorkerRunning_ = true;
+  if (xTaskCreate(advertisingRecoveryTask, "pw-ble-advert", 4096, this, 1, nullptr) != pdPASS) {
+    advertisingWorkerRunning_ = false;
+    Serial.println("BLE advertising worker unavailable: cooperative recovery only");
+  }
+}
+
+void BleProvisioningService::advertisingRecoveryTask(void* context) {
+  auto* service = static_cast<BleProvisioningService*>(context);
+  // The Arduino loop may spend minutes downloading or refreshing an E Ink frame.
+  // Only advertising recovery runs here; privileged provisioning stays in loop().
+  while (service->active_.load()) {
+    service->recoverAdvertising();
+    vTaskDelay(pdMS_TO_TICKS(25));
+  }
+  service->advertisingWorkerRunning_ = false;
+  vTaskDelete(nullptr);
+}
+
+void BleProvisioningService::recoverAdvertising() {
+  uint32_t due = advertisingRestartAt_.load();
+  if (!due || static_cast<int32_t>(millis() - due) < 0 ||
+      !advertisingRestartAt_.compare_exchange_strong(due, 0)) return;
+  if (!active_ || clientConnected_ || restartAt_ != 0) return;
+  BLEDevice::startAdvertising();
+  // A connection or shutdown can arrive while the BLE API is executing.
+  // stop() waits for this worker before deinitializing the Bluetooth stack.
+  if (!active_ || clientConnected_ || restartAt_ != 0) {
+    BLEDevice::stopAdvertising();
+    return;
+  }
+  Serial.printf("BLE advertising recovered: uptime_ms=%lu\n", static_cast<unsigned long>(millis()));
 }
 
 void BleProvisioningService::loop() {
@@ -168,33 +249,54 @@ void BleProvisioningService::loop() {
   if (hasCommand) processCommand(command, session);
 
   if (scanRequested_) {
-    scanRequested_ = false;
     scanNetworks();
+    scanRequested_ = false;
   }
   if (wifiConnecting_) processWifiConnection();
-  if (advertisingRestartAt_ != 0 &&
-      static_cast<int32_t>(millis() - advertisingRestartAt_) >= 0) {
-    advertisingRestartAt_ = 0;
-    if (!clientConnected_ && restartAt_ == 0) {
-      BLEDevice::startAdvertising();
-      Serial.println("BLE provisioning advertising restarted");
-    }
-  }
+  if (!advertisingWorkerRunning_) recoverAdvertising();
 }
 
 bool BleProvisioningService::readyToRestart() const {
   return active_ && restartAt_ != 0 && static_cast<int32_t>(millis() - restartAt_) >= 0;
 }
 
+void BleProvisioningService::refreshInfo() {
+  if (!infoCharacteristic_) return;
+  const bool wifi = WiFi.status() == WL_CONNECTED;
+  JsonDocument info;
+  info["deviceId"] = deviceId_;
+  info["deviceName"] = advertisedName_;
+  info["firmwareVersion"] = firmwareVersion_;
+  info["requiresPhysicalConfirmation"] = true;
+  info["physicalConfirmationMode"] = "shortPress";
+  info["supportsLinkReconnect"] = true;
+  info["supportsProvisioningReconnect"] = true;
+  info["wifiConnected"] = wifi;
+  info["cloudConnected"] = wifi && cloudContactSeen_ && millis() - cloudContactAt_ <= 30000;
+  infoCharacteristic_->setValue(jsonString(info));
+}
+
+void BleProvisioningService::noteWifiDisconnected() { cloudContactSeen_ = false; }
+
+void BleProvisioningService::noteCloudContact() {
+  cloudContactAt_ = millis(); cloudContactSeen_ = true;
+}
+
 bool BleProvisioningService::busyForControls() const {
-  return scanRequested_ || wifiConnecting_ || cloudBootstrapPending_ || restartAt_ != 0;
+  // A physically authorized setup session owns Wi-Fi until the phone leaves.
+  // In particular, startup/normal reconnect must not restart the old AP while
+  // the user is scanning or choosing a new network.
+  return (clientConnected_ && clientAuthorized_) || scanRequested_ ||
+      wifiConnecting_ || cloudBootstrapPending_ || restartAt_ != 0;
 }
 
 void BleProvisioningService::stop() {
-  if (!active_) return;
+  if (!active_.exchange(false)) return;
+  advertisingRestartAt_ = 0;
+  // Drain an in-flight advertising API call before freeing BLE resources.
+  while (advertisingWorkerRunning_) delay(1);
   BLEDevice::stopAdvertising();
   BLEDevice::deinit(true);
-  active_ = false;
   portENTER_CRITICAL(&commandMux_);
   clientConnected_ = false;
   clientAuthorized_ = false;
@@ -212,6 +314,7 @@ bool BleProvisioningService::cloudBootstrapPending() const {
 }
 
 void BleProvisioningService::completeCloudBootstrap(bool success, const String& message) {
+  if (!cloudBootstrapPending_) return;
   cloudBootstrapPending_ = false;
   if (success) {
     setStatus("connected", message.isEmpty() ? "设备已连接云端" : message);
@@ -237,6 +340,8 @@ void BleProvisioningService::handleClientConnected() {
   // A known phone may reconnect for a link only. Do not ask it to reconfigure
   // Wi-Fi; authorization is still required before any privileged command.
   setStatus("linked", "蓝牙已连接");
+  Serial.printf("BLE link connected: session=%lu uptime_ms=%lu\n",
+      static_cast<unsigned long>(session_), static_cast<unsigned long>(millis()));
 }
 
 void BleProvisioningService::handleClientDisconnected() {
@@ -249,8 +354,11 @@ void BleProvisioningService::handleClientDisconnected() {
   clientAuthorized_ = false;
   portEXIT_CRITICAL(&commandMux_);
   if (active_ && restartAt_ == 0) {
-    advertisingRestartAt_ = millis() + kAdvertisingRestartDelayMs;
+    const uint32_t due = millis() + kAdvertisingRestartDelayMs;
+    advertisingRestartAt_ = due ? due : 1; // Zero is the idle sentinel, even at timer rollover.
   }
+  Serial.printf("BLE link disconnected: session=%lu uptime_ms=%lu\n",
+      static_cast<unsigned long>(session_), static_cast<unsigned long>(millis()));
 }
 
 void BleProvisioningService::confirmExternalClick(uint32_t pressedAt, uint32_t releasedAt) {
@@ -323,20 +431,31 @@ void BleProvisioningService::processCommand(const char* command, uint32_t sessio
   const String operation = document["op"] | "";
   if (operation == "authorize") {
     const bool bootHeld = digitalRead(kProofButton) == LOW;
+    const String reconnectProof = document["reconnectToken"] | "";
+    const bool trustedReconnect = !reconnectToken_.isEmpty() && reconnectProof == reconnectToken_;
     portENTER_CRITICAL(&commandMux_);
     const bool confirmed = clientConnected_ && session == session_ &&
-        (clientAuthorized_ || externalProof_.consume(millis()) || bootHeld);
+        (clientAuthorized_ || trustedReconnect || externalProof_.consume(millis()) || bootHeld);
     if (confirmed) clientAuthorized_ = true;
     portEXIT_CRITICAL(&commandMux_);
     if (!confirmed) {
       setStatus("awaiting_confirmation", "请短按设备侧键确认连接");
       return;
     }
+    // The reusable capability is issued only after physical confirmation.
+    // It travels only over encrypted GATT, is never advertised, and is revoked
+    // with the binding/reset. A Bluetooth UUID alone grants no setup access.
+    if (reconnectToken_.isEmpty()) {
+      reconnectToken_ = createReconnectToken();
+      Preferences trusted; trusted.begin("photowall", false);
+      trusted.putString("ble_auth", reconnectToken_); trusted.end();
+    }
     JsonDocument event;
     event["type"] = "authorization";
     event["status"] = "authorized";
     event["deviceId"] = deviceId_;
     event["setupToken"] = setupToken_;
+    event["reconnectToken"] = reconnectToken_;
     sendEvent(jsonString(event));
     setStatus("idle", "设备物理确认已通过");
     return;
@@ -386,7 +505,8 @@ void BleProvisioningService::processCommand(const char* command, uint32_t sessio
   if (operation == "cancel") {
     scanRequested_ = false;
     WiFi.scanDelete();
-    if (wifiConnecting_) WiFi.disconnect(false, false);
+    armWifiAttempt(false);
+    if (wifiConnecting_) esp_wifi_disconnect();
     wifiConnecting_ = false;
     cloudBootstrapPending_ = false;
     pendingSsid_ = "";
@@ -399,14 +519,31 @@ void BleProvisioningService::processCommand(const char* command, uint32_t sessio
 }
 
 void BleProvisioningService::scanNetworks() {
+  // Arduino's scan cache deletion does not cancel an in-progress connection.
+  // Stop retrying a missing old AP before scanning, without dropping a working
+  // connection or erasing stored credentials. Normal reconnect resumes through
+  // connectWifi() after this authorized BLE session has disconnected.
+  WiFi.setAutoReconnect(false);
+  if (WiFi.getMode() == WIFI_OFF) WiFi.mode(WIFI_STA);
+  // Arduino 3.2 STA.disconnect() returns early when connected()==false,
+  // including the still-connecting state. Cancel at the driver level instead.
+  if (WiFi.status() != WL_CONNECTED) {
+    const auto result = esp_wifi_disconnect();
+    Serial.printf("BLE Wi-Fi connection attempt cancelled: %d\n", result);
+  }
   WiFi.scanDelete();
-  delay(50);
+  delay(150);
+  Serial.printf("BLE Wi-Fi scan begin: mode=%d status=%d\n", WiFi.getMode(), WiFi.status());
   int count = WiFi.scanNetworks(false, true);
   Serial.printf("BLE Wi-Fi scan result: %d\n", count);
-  if (count < 0) {
+  // An empty active scan is not conclusive: listen for beacon frames once.
+  // This also retries driver errors, within the phone's 20-second scan deadline.
+  if (count <= 0) {
+    esp_wifi_scan_stop();
+    if (WiFi.status() != WL_CONNECTED) esp_wifi_disconnect();
     WiFi.scanDelete();
-    delay(100);
-    count = WiFi.scanNetworks(false, true);
+    delay(250);
+    count = WiFi.scanNetworks(false, true, true, 400);
     Serial.printf("BLE Wi-Fi scan retry result: %d\n", count);
   }
   if (count < 0) {
@@ -451,20 +588,45 @@ void BleProvisioningService::startWifiConnection(
   WiFi.scanDelete();
   WiFi.persistent(false);
   WiFi.setAutoReconnect(false);
-  WiFi.disconnect(false, false);
-  delay(100);
   if (WiFi.getMode() == WIFI_OFF) WiFi.mode(WIFI_STA);
-  WiFi.begin(pendingSsid_.c_str(), pendingPassword_.c_str());
+  // Cancel the driver even if association/DHCP has not completed. Arduino's
+  // disconnect wrapper returns early in those states, leaving the old attempt.
+  armWifiAttempt(false);
+  const auto disconnectResult = esp_wifi_disconnect();
+  delay(150);
+  // begin() can return the previous attempt's NO_SSID/CONNECT_FAILED status.
+  // Only a fresh driver failure may terminate this new attempt early.
+  armWifiAttempt(true);
+  const auto beginStatus = WiFi.begin(pendingSsid_.c_str(), pendingPassword_.c_str());
+  Serial.printf("BLE Wi-Fi connect begin: cancel=%d status=%d mode=%d\n",
+      disconnectResult, beginStatus, WiFi.getMode());
   wifiConnectStartedAt_ = millis();
   wifiConnecting_ = true;
   setStatus("connecting", "正在连接家庭 Wi-Fi");
   Serial.printf("BLE provisioning connecting to Wi-Fi %s\n", pendingSsid_.c_str());
 }
 
+void BleProvisioningService::armWifiAttempt(bool active) {
+  portENTER_CRITICAL(&commandMux_);
+  wifiAttemptActive_ = active;
+  wifiFailureReason_ = 0;
+  wifiAttemptSsidLength_ = active ? pendingSsid_.length() : 0;
+  if (active) memcpy(wifiAttemptSsid_, pendingSsid_.c_str(), wifiAttemptSsidLength_);
+  portEXIT_CRITICAL(&commandMux_);
+}
+
+void BleProvisioningService::handleWifiFailure(const uint8_t* ssid, size_t length, uint8_t reason) {
+  portENTER_CRITICAL(&commandMux_);
+  if (wifiAttemptActive_ && reason != WIFI_REASON_ASSOC_LEAVE && length == wifiAttemptSsidLength_ &&
+      memcmp(ssid, wifiAttemptSsid_, length) == 0) wifiFailureReason_ = reason;
+  portEXIT_CRITICAL(&commandMux_);
+}
+
 void BleProvisioningService::processWifiConnection() {
   if (!wifiConnecting_) return;
   const wl_status_t wifiStatus = WiFi.status();
   if (wifiStatus == WL_CONNECTED) {
+    armWifiAttempt(false);
     Preferences preferences;
     preferences.begin("photowall", false);
     preferences.putString("ssid", pendingSsid_);
@@ -487,25 +649,24 @@ void BleProvisioningService::processWifiConnection() {
     if (!devicePowerOffPending()) playDeviceSound(DeviceSound::WifiConnected);
     return;
   }
-  if (wifiStatus == WL_CONNECT_FAILED) {
-    pendingPassword_ = "";
-    pendingApiBase_ = "";
-    wifiConnecting_ = false;
+  // Arduino retries its first failed association even with auto-reconnect off.
+  // Keep the attempt alive for that retry; a transient failure is not terminal.
+  if (millis() - wifiConnectStartedAt_ < kWifiConnectTimeoutMs) return;
+  portENTER_CRITICAL(&commandMux_);
+  const uint8_t failureReason = wifiFailureReason_;
+  portEXIT_CRITICAL(&commandMux_);
+  armWifiAttempt(false);
+  Serial.printf("BLE Wi-Fi connect deadline: status=%d reason=%u elapsed=%lu\n",
+      wifiStatus, failureReason, static_cast<unsigned long>(millis() - wifiConnectStartedAt_));
+  esp_wifi_disconnect();
+  pendingPassword_ = "";
+  pendingApiBase_ = "";
+  wifiConnecting_ = false;
+  if (failureReason == WIFI_REASON_AUTH_FAIL) {
     setStatus("wrong_password", "Wi-Fi 密码错误，请重试", "wrong_password");
-    return;
-  }
-  if (wifiStatus == WL_NO_SSID_AVAIL) {
-    pendingPassword_ = "";
-    pendingApiBase_ = "";
-    wifiConnecting_ = false;
+  } else if (failureReason == WIFI_REASON_NO_AP_FOUND) {
     setStatus("network_not_found", "没有找到该 Wi-Fi", "network_not_found");
-    return;
-  }
-  if (millis() - wifiConnectStartedAt_ >= kWifiConnectTimeoutMs) {
-    WiFi.disconnect(false, false);
-    pendingPassword_ = "";
-    pendingApiBase_ = "";
-    wifiConnecting_ = false;
+  } else {
     setStatus("timeout", "连接 Wi-Fi 超时，请重试", "timeout");
   }
 }
@@ -513,6 +674,7 @@ void BleProvisioningService::processWifiConnection() {
 void BleProvisioningService::setStatus(
     const char* status, const String& message, const String& errorCode) {
   status_ = status;
+  Serial.printf("BLE Wi-Fi provisioning status: %s error=%s\n", status, errorCode.c_str());
   JsonDocument event;
   event["type"] = "status";
   event["status"] = status_;

@@ -27,7 +27,7 @@
 
 namespace {
 
-constexpr char kFirmwareVersion[] = "0.3.9-transfer.gpio40.4";
+constexpr char kFirmwareVersion[] = "0.3.9-transfer.gpio40.12";
 constexpr uint8_t kBootButton = 0;
 constexpr uint16_t kProvisionPort = 80;
 constexpr uint32_t kWifiConnectTimeoutMs = 30000;
@@ -615,7 +615,12 @@ bool postJson(const String& path, const String& body, String* response = nullptr
   if (responseCode) *responseCode = code;
   const String responseBody = http.getString();
   if (response) *response = responseBody;
-  if (code < 0) http.setReuse(false);
+  if (code < 0) {
+    char detail[160] = {};
+    const int tls = secure.lastError(detail, sizeof(detail));
+    Serial.printf("Cloud POST transport failure: http=%d tls=%d wifi=%d rssi=%d\n", code, tls, WiFi.status(), WiFi.RSSI());
+    http.setReuse(false);
+  }
   http.end();
   return code >= 200 && code < 300;
 }
@@ -634,6 +639,23 @@ void updateCloudClaimSound(bool claimed) {
 }
 
 bool bootstrapDevice() {
+  // A socket accepted on the previous AP must never be reused after Wi-Fi
+  // credential changes. Bootstrap starts a fresh TCP/TLS/DNS session even when
+  // the API origin stayed the same.
+  cloudHttp.setReuse(false); cloudHttp.end();
+  cloudPlain.stop(); cloudSecure.stop(); cloudOrigin = "";
+  Serial.printf("Cloud bootstrap fresh transport: wifi_status=%d rssi=%d\n", WiFi.status(), WiFi.RSSI());
+  const int hostStart = apiBase.indexOf("://") + 3;
+  int hostEnd = apiBase.indexOf('/', hostStart);
+  if (hostEnd < 0) hostEnd = apiBase.length();
+  String host = apiBase.substring(hostStart, hostEnd);
+  const int portAt = host.indexOf(':');
+  if (portAt >= 0) host = host.substring(0, portAt);
+  IPAddress resolved;
+  const int dnsOk = WiFi.hostByName(host.c_str(), resolved);
+  Serial.printf("Cloud route diagnostic: dns=%s gateway=%s resolved=%s lookup=%d\n",
+      WiFi.dnsIP().toString().c_str(), WiFi.gatewayIP().toString().c_str(), resolved.toString().c_str(), dnsOk);
+
   lastCueCheckAt = millis();
   JsonDocument request;
   request["device_id"] = deviceId;
@@ -669,6 +691,7 @@ bool bootstrapDevice() {
     setupToken = "";
   }
   if (document["claimed"].is<bool>()) updateCloudClaimSound(document["claimed"].as<bool>());
+  photowall::bleProvisioning.noteCloudContact();
   Serial.println("Device registered with cloud");
   return true;
 }
@@ -778,7 +801,7 @@ void restartInProvisioningMode(bool preserveBinding) {
   prefs.remove("revision");
   prefs.putBool("force_setup", true);
   prefs.remove(photowall::kClaimCueKey);
-  if (!preserveBinding) prefs.remove("token");
+  if (!preserveBinding) { prefs.remove("token"); prefs.remove("ble_auth"); }
   prefs.end();
   Serial.printf("Cloud requested BLE reprovisioning: preserve_binding=%s\n",
                 preserveBinding ? "yes" : "no");
@@ -796,6 +819,7 @@ void pollForFrame() {
                      displayedRevision + "&token=" + deviceToken;
   if (!beginHttp(http, plain, secure, url)) return;
   const int code = http.GET();
+  if (code == 200 || code == 204) photowall::bleProvisioning.noteCloudContact();
   traceTransfer("next_headers", started);
   Serial.printf("Cloud next poll: GET /api/devices/%s/next HTTP %d, interval_seconds=%lu\n",
                 deviceId.c_str(), code, static_cast<unsigned long>(pollIntervalMs / 1000));
