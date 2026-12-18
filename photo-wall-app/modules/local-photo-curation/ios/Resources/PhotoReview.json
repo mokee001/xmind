@@ -1,0 +1,18 @@
+{
+  "source": "https://github.com/GantMan/nsfw_model/releases/tag/1.2.0",
+  "source_sha256": "d194af6d2d3a98cd16c15934480f86c21148c8bc273d9ec79f3a2ff0e9efd54d",
+  "coreml_sha256": "4b1ce52ac8dac8d568b8c1349e0785a22adfd289d89a9aa01bbe565e432a1a5a",
+  "labels": [
+    "drawings",
+    "hentai",
+    "neutral",
+    "porn",
+    "sexy"
+  ],
+  "input": "RGB224 scaleFill /255",
+  "policy": "apple-photo-review-v1",
+  "versions": {
+    "tensorflow": "2.16.2",
+    "coremltools": "8.3.0"
+  }
+}

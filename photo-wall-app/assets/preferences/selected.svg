@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Checkbox selected medium">
+<rect width="16" height="16" rx="8" fill="white"/>
+<path id="checkmark" d="M12.367 5.94157C12.6578 5.64391 12.65 5.1691 12.3494 4.88105C12.0489 4.593 11.5696 4.60078 11.2787 4.89843L6.76594 9.51725L5.12272 7.88968C4.82701 7.59678 4.34757 7.59678 4.05186 7.88968C3.75615 8.18257 3.75615 8.65744 4.05186 8.95034L6.23936 11.117C6.38289 11.2592 6.57803 11.3383 6.781 11.3366C6.98397 11.335 7.17777 11.2527 7.31892 11.1082L12.367 5.94157Z" fill="black"/>
+</g>
+</svg>

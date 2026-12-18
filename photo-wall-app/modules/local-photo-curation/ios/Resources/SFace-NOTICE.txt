@@ -1,0 +1,27 @@
+SFace face recognition model
+OpenCV Zoo · MobileFaceNet · December 2021
+
+Yaoyao Zhong contributed SFace. Chengrui Wang converted the original model
+to ONNX. OpenCV Zoo distributes this model under the Apache License, Version
+2.0. The accompanying SFace-LICENSE.txt contains the terms.
+
+Source
+https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface
+https://github.com/opencv/opencv_zoo/blob/main/models/face_recognition_sface/LICENSE
+https://github.com/zhongyy/SFace
+
+Original model
+face_recognition_sface_2021dec.onnx
+https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_recognition_sface/face_recognition_sface_2021dec.onnx
+SHA-256  0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79
+
+Changes for the iOS app
+Converted the ONNX model to the Core ML neural network format. Integrated
+the original RGB pixel preprocessing. Removed inference-only dropout and
+folded batch normalization into the preceding convolutions where possible.
+Stored convolution and dense kernels and biases in half precision. Retained
+the other parameters and descriptor output in single precision. No retraining.
+
+Converted model
+SFace.mlmodel
+SHA-256  cc43789f1d159ebbde34cfda63593e7fe5327cdc3347a37d53169eb3748eca4c

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "手帐照片墙",
+    "name": "EchO0o",
     "slug": "photo-wall-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -13,12 +13,13 @@
       }
     },
     "android": {
-      "permissions": ["READ_MEDIA_IMAGES", "READ_EXTERNAL_STORAGE"],
+      "permissions": [
+        "READ_MEDIA_IMAGES",
+        "READ_EXTERNAL_STORAGE"
+      ],
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#FF2442",
+        "foregroundImage": "./assets/icon.png"
       }
     },
     "web": {
@@ -33,6 +34,9 @@
           "isAccessMediaLocationEnabled": true
         }
       ]
-    ]
+    ],
+    "splash": {
+      "backgroundColor": "#000000"
+    }
   }
 }

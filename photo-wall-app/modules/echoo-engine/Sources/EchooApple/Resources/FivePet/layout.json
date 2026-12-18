@@ -1,0 +1,414 @@
+{
+  "canvas": [
+    1800,
+    2400
+  ],
+  "version": "0.3.0",
+  "source_sha256": "0b219ed277420034ec7f1ab0a163d93afe8cbd9ee672c0680f7068e8facea256",
+  "layers": [
+    {
+      "name": "background 1",
+      "id": {
+        "sessionID": 5,
+        "localID": 5
+      },
+      "transform": {
+        "m00": 1,
+        "m01": 0,
+        "m02": 0,
+        "m10": 0,
+        "m11": 1,
+        "m12": 0
+      },
+      "size": {
+        "x": 1800,
+        "y": 2400
+      },
+      "image_hash": "ff2d944a5de9fe73adefdc909ce10d52a235a7de",
+      "kind": "static",
+      "asset": "static/background.png"
+    },
+    {
+      "name": "sticker_star",
+      "id": {
+        "sessionID": 5,
+        "localID": 6
+      },
+      "transform": {
+        "m00": 1,
+        "m01": 0,
+        "m02": 1088,
+        "m10": 0,
+        "m11": 1,
+        "m12": -8
+      },
+      "size": {
+        "x": 796.1371459960938,
+        "y": 582
+      },
+      "image_hash": "bc1f37d8aa2626537e4d2d5c488ad7727bdbde0c",
+      "kind": "static",
+      "asset": "static/sticker_star.png"
+    },
+    {
+      "name": "sticker_star",
+      "id": {
+        "sessionID": 5,
+        "localID": 7
+      },
+      "transform": {
+        "m00": 1,
+        "m01": 0,
+        "m02": 228,
+        "m10": 0,
+        "m11": 1,
+        "m12": 1535
+      },
+      "size": {
+        "x": 807.0806274414062,
+        "y": 590
+      },
+      "image_hash": "bc1f37d8aa2626537e4d2d5c488ad7727bdbde0c",
+      "kind": "static",
+      "asset": "static/sticker_star.png"
+    },
+    {
+      "name": "sticker_poetry",
+      "id": {
+        "sessionID": 5,
+        "localID": 8
+      },
+      "transform": {
+        "m00": 1,
+        "m01": 0,
+        "m02": 396,
+        "m10": 0,
+        "m11": 1,
+        "m12": 470
+      },
+      "size": {
+        "x": 643,
+        "y": 691
+      },
+      "image_hash": "fafa07f99fdb92129cc6fc8802b7a79581845c7c",
+      "kind": "static",
+      "asset": "static/sticker_poetry.png"
+    },
+    {
+      "name": "photo_3",
+      "id": {
+        "sessionID": 5,
+        "localID": 9
+      },
+      "transform": {
+        "m00": 0.9702957272529602,
+        "m01": -0.24192190170288086,
+        "m02": 71.73139953613281,
+        "m10": 0.24192190170288086,
+        "m11": 0.9702957272529602,
+        "m12": 1161
+      },
+      "size": {
+        "x": 776,
+        "y": 776
+      },
+      "image_hash": "b0a1f2a2091f5903058d0dfff640b168a187e516",
+      "kind": "photo",
+      "subject_target_local_rect": [
+        205.9530887241157,
+        29.560573967538314,
+        369.6546927525626,
+        716.8789227166935
+      ],
+      "reference_alpha_bbox": [
+        28,
+        14,
+        852,
+        1612
+      ],
+      "stroke": {
+        "type": "solid",
+        "placement": "outer",
+        "white_width": 12,
+        "black_width": 4,
+        "white_color": "#FFFFFF",
+        "black_color": "#000000",
+        "alpha_threshold": 0.5,
+        "feather": 0,
+        "edge_antialias_px": 1
+      }
+    },
+    {
+      "name": "sticker_lines",
+      "id": {
+        "sessionID": 5,
+        "localID": 10
+      },
+      "transform": {
+        "m00": 1,
+        "m01": 0,
+        "m02": 72,
+        "m10": 0,
+        "m11": 1,
+        "m12": 2033
+      },
+      "size": {
+        "x": 851,
+        "y": 341
+      },
+      "image_hash": "8ad455a09ff2e33ad9c84da26eef4ca622d34bab",
+      "kind": "static",
+      "asset": "static/sticker_lines.png"
+    },
+    {
+      "name": "photo_1",
+      "id": {
+        "sessionID": 5,
+        "localID": 11
+      },
+      "transform": {
+        "m00": 0.7071067690849304,
+        "m01": -0.7071067690849304,
+        "m02": 340.4793395996094,
+        "m10": 0.7071067690849304,
+        "m11": 0.7071067690849304,
+        "m12": -352
+      },
+      "size": {
+        "x": 968,
+        "y": 968
+      },
+      "image_hash": "652f36d1fa38e5acc7b14386311fcc1b7106b4ee",
+      "kind": "photo",
+      "subject_target_local_rect": [
+        174.28323873356393,
+        34.23589902843394,
+        633.6976263426642,
+        921.6809986130377
+      ],
+      "reference_alpha_bbox": [
+        69,
+        18,
+        1013,
+        1391
+      ],
+      "stroke": {
+        "type": "dash",
+        "offset": 16,
+        "width": 12,
+        "dash": 12,
+        "gap": 20,
+        "color": "#FFFFFF",
+        "line_cap": "round",
+        "line_join": "round"
+      }
+    },
+    {
+      "name": "photo_5",
+      "id": {
+        "sessionID": 5,
+        "localID": 13
+      },
+      "transform": {
+        "m00": 1,
+        "m01": 0,
+        "m02": 944,
+        "m10": 0,
+        "m11": 1,
+        "m12": 1596
+      },
+      "size": {
+        "x": 1040,
+        "y": 1040
+      },
+      "image_hash": "efe1208fa72b4be6bcef61ff86522de89bf5135a",
+      "kind": "photo",
+      "subject_target_local_rect": [
+        96.604785825781,
+        32.27286160982898,
+        846.7904283484379,
+        975.3960811399149
+      ],
+      "reference_alpha_bbox": [
+        20,
+        20,
+        1034,
+        1188
+      ],
+      "stroke": {
+        "type": "solid",
+        "placement": "offset",
+        "offset": 20,
+        "width": 12,
+        "color": "#FFFFFF",
+        "alpha_threshold": 0.5,
+        "feather": 0,
+        "edge_antialias_px": 1
+      }
+    },
+    {
+      "name": "sticker_bubble",
+      "id": {
+        "sessionID": 5,
+        "localID": 14
+      },
+      "transform": {
+        "m00": 1,
+        "m01": 0,
+        "m02": 1326,
+        "m10": 0,
+        "m11": 1,
+        "m12": 1415
+      },
+      "size": {
+        "x": 474,
+        "y": 594
+      },
+      "image_hash": "246dbf8c5786e6c1de86fefdf58e0500492b2779",
+      "kind": "static",
+      "asset": "static/sticker_bubble.png"
+    },
+    {
+      "name": "sticker_grid",
+      "id": {
+        "sessionID": 5,
+        "localID": 15
+      },
+      "transform": {
+        "m00": 1,
+        "m01": 0,
+        "m02": 806,
+        "m10": 0,
+        "m11": 1,
+        "m12": 1052
+      },
+      "size": {
+        "x": 1053.3922119140625,
+        "y": 285
+      },
+      "image_hash": "7991d5afa33b692ab6b9c02d711f518e3a7c84d7",
+      "kind": "static",
+      "asset": "static/sticker_grid.png"
+    },
+    {
+      "name": "photo_4",
+      "id": {
+        "sessionID": 5,
+        "localID": 16
+      },
+      "transform": {
+        "m00": 1,
+        "m01": 0,
+        "m02": 690,
+        "m10": 0,
+        "m11": 1,
+        "m12": 1037
+      },
+      "size": {
+        "x": 602,
+        "y": 602
+      },
+      "image_hash": "df75acc425daa3ea77979567a2b04726dbf9e136",
+      "kind": "photo",
+      "subject_target_local_rect": [
+        129.62235144096041,
+        16.539422068526527,
+        362.2598579226358,
+        571.1128434851895
+      ],
+      "reference_alpha_bbox": [
+        387,
+        48,
+        2040,
+        2654
+      ],
+      "stroke": {
+        "type": "solid",
+        "placement": "outer",
+        "white_width": 12,
+        "black_width": 4,
+        "white_color": "#FFFFFF",
+        "black_color": "#000000",
+        "alpha_threshold": 0.5,
+        "feather": 0,
+        "edge_antialias_px": 1
+      }
+    },
+    {
+      "name": "photo_2",
+      "id": {
+        "sessionID": 5,
+        "localID": 12
+      },
+      "transform": {
+        "m00": -0.4383709728717804,
+        "m01": 0.8987936973571777,
+        "m02": 1291.961669921875,
+        "m10": -0.8987936973571777,
+        "m11": -0.4383709728717804,
+        "m12": 1415.230224609375
+      },
+      "size": {
+        "x": 1104.0003662109375,
+        "y": 1104.0003662109375
+      },
+      "image_hash": "89a88436abc671d16fedfa33a9461a0481f7b4f7",
+      "kind": "photo",
+      "subject_target_local_rect": [
+        235.01721764840192,
+        11.236952093312862,
+        633.9659309141338,
+        1081.5264116618137
+      ],
+      "reference_alpha_bbox": [
+        0,
+        0,
+        2027,
+        3458
+      ],
+      "stroke": {
+        "type": "none"
+      }
+    }
+  ],
+  "quality_weights": {
+    "clarity": 0.3,
+    "exposure": 0.15,
+    "natural_color": 0.1,
+    "cutout_feasibility": 0.25,
+    "expression": 0.2
+  },
+  "fallback_priority": [
+    "photo_4",
+    "photo_3",
+    "photo_5",
+    "photo_1",
+    "photo_2"
+  ],
+  "selection": {
+    "same_pet": "preference",
+    "full_original_slots": [
+      "photo_1",
+      "photo_2",
+      "photo_3",
+      "photo_4"
+    ],
+    "slot_preferences": {
+      "photo_1": "top_down_or_near_top_down",
+      "photo_2": "top_down_or_near_top_down",
+      "photo_3": "front_facing_upright_sit_walk",
+      "photo_4": "front_facing_upright_sit_walk",
+      "photo_5": "expressive_closeup"
+    },
+    "comparison_order": [
+      "slot_preference_hits",
+      "quality_complete_count",
+      "quality_coverage_sum",
+      "quality_known_sum",
+      "pose_diversity",
+      "same_pet_group_size"
+    ],
+    "tie_policy": "equivalent",
+    "max_candidates": 12
+  }
+}

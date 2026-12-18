@@ -11,6 +11,7 @@ expo-env.d.ts
 
 # Native
 .kotlin/
+.build/
 *.orig.*
 *.jks
 *.p8
@@ -39,3 +40,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Fixed design export required by the home preview and device display.
+!/assets/testing/default-display.jpg

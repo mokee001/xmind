@@ -1,0 +1,122 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const ts = require('typescript');
+
+const ids = ['colorwalk_model_1', 'cool_model_1'];
+const catalog = { contract: 'daily-template-v1', templates: ids.map(id => ({id, qualified: true})) };
+function fixture(response = catalog, wrongId = false) {
+  const calls = [];
+  const dependencies = {
+    'local-photo-curation': { generateDailyTemplate: async (_base, _token, _report, body) => {
+      calls.push(body);
+      return { wallId: 'wall', imagePath: '/output/image.png', templateId: wrongId ? 'template_1' : body.daily_template };
+    } },
+    './displayApi': {
+      api: async (_base, path) => {
+        assert.equal(path, '/api/selection/daily-template/catalog');
+        if (response instanceof Error) throw response;
+        return response;
+      },
+      headers: () => ({}), imageUrl: (_, uri) => uri,
+    },
+    './photoPreferences': { preferredAlbumIds: () => [], preferredCollectionIds: () => [],
+      preferenceFilters: () => ({}), preferenceSources: () => ['all'] },
+    './recognizedContent': { selectionContract: 'test' },
+    './syncRecognizedAlbum': { syncRecognizedAlbum: async () => calls.push('sync') },
+  };
+  const box = { exports: {}, require: name => dependencies[name], Error };
+  vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/display/dailyTemplate.ts', 'utf8'),
+    { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText, box);
+  const binding = {apiBase: 'https://test', deviceId: 'device'};
+  const signal = new AbortController().signal;
+  return { calls, available: id => box.exports.dailyTemplateAvailable(binding, signal, id),
+    drop: id => box.exports.prepareDailyTemplate(binding, signal, () => {}, 'user', {}, id, 'task', 1234) };
+}
+for (const id of ids) {
+  test(id + ' keeps its identity through selection and publication', async () => {
+    const f = fixture();
+    assert.equal(await f.available(id), true);
+    const result = await f.drop(id);
+    assert.equal(f.calls.length, 2);
+    assert.equal(f.calls[1].daily_template, id);
+    assert.equal(f.calls[1].task_id, 'task');
+    assert.equal(f.calls[1].device_id, 'device');
+    assert.equal(result.templateId, id);
+  });
+  test(id + ' rejects missing and unqualified entries before photo access', async () => {
+    for (const response of [
+      Object.assign(new Error('missing'), {status: 404}), {},
+      {...catalog, templates: catalog.templates.filter(item => item.id !== id)},
+      {...catalog, templates: [{id, qualified: false}]}, {...catalog, templates: [{id}]},
+      {...catalog, templates: [{id, qualified: true, available: false}]},
+    ]) {
+      const f = fixture(response);
+      assert.equal(await f.available(id), false);
+      await assert.rejects(f.drop(id));
+      assert.deepEqual(f.calls, []);
+    }
+  });
+  test(id + ' blocks a mismatched result and preserves connection errors', async () => {
+    await assert.rejects(fixture(catalog, true).drop(id), /模板任务不匹配/);
+    await assert.rejects(fixture(new Error('offline')).available(id), /offline/);
+  });
+}
+
+// Exercise the real hook's dispatch, including the suspension while iOS shows the
+// permission sheet. No device, album, or live service is touched by this fixture.
+async function displayFixture({available = true, version = '18.0', permission = async () => true} = {}) {
+  const events = [];
+  const device = {deviceId: 'test', accountToken: 'test'};
+  const effects = [];
+  const deps = {
+    react: {
+      useRef: current => ({current}), useEffect: effect => effects.push(effect),
+      useState: value => [typeof value === 'function' ? value() : value, () => {}],
+    },
+    'react-native': {Platform: {OS: 'ios', Version: version}, AppState: {currentState: 'active', addEventListener: () => ({remove(){}})}},
+    './displayStatus': {getDisplayStatus: () => ({phase: 'idle'}), subscribeDisplayStatus: () => () => {},
+      displayAction: () => 'publish', displayButtonLabel: () => ''},
+    './displayStorage': {loadBinding: async () => device, loadAccountCredential: async () => device,
+      saveBinding: async () => {}, ledgerDirectory: async () => '/test/', loadLedger: async () => ({records: []})},
+    './restoreBinding': {restoreCloudBinding: async () => device},
+    './automation': {isAlbumSyncRunning: () => false, activateAutomation: async () => {}, restoreDisplayTask: async () => {},
+      syncAlbum: async (_phone, mode) => events.push('send:' + mode)},
+    './dailyTemplate': {dailyTemplateAvailable: async (_binding, _signal, id) => {events.push('check:' + id); return available;}},
+  };
+  const box = { exports: {}, require: name => deps[name], AbortController, Error };
+  vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/display/useDisplay.ts','utf8'),
+    {compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020}}).outputText, box);
+  const display = box.exports.useDisplay('account', text => events.push(text), () => {events.push('permission'); return permission();});
+  effects.forEach(effect => effect());
+  await new Promise(resolve => setImmediate(resolve));
+  return {display, events};
+}
+
+test('offline catalog entries and unsupported iOS never open Photos or replace the current task', async () => {
+  const offline = await displayFixture({available: false});
+  await offline.display.publishDaily(ids[0]);
+  assert.deepEqual(offline.events, ['check:' + ids[0], '该主题暂未上线']);
+  const older = await displayFixture({version: '16.7'});
+  await older.display.publishDaily(ids[1]);
+  assert.deepEqual(older.events, ['此主题需要 iOS 17 或以上系统']);
+});
+
+test('granting Photos permission resumes exactly the selected theme, dismissal sends nothing', async () => {
+  for (const [id, mode] of [[ids[0], 'color'], [ids[1], 'abstract']]) {
+    for (const granted of [false, true]) {
+      let resolve;
+      const answer = new Promise(done => { resolve = done; });
+      const {display,events} = await displayFixture({permission: () => answer});
+      const waiting = display.publishDaily(id);
+      await new Promise(done => setImmediate(done));
+      assert.deepEqual(events, ['check:' + id, 'permission']);
+      await display.publish();
+      await display.publishDaily(id);
+      resolve(granted);
+      await waiting;
+      assert.deepEqual(events, ['check:' + id, 'permission', ...(granted ? ['send:' + mode] : [])]);
+    }
+  }
+});
