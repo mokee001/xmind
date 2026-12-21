@@ -1,5 +1,5 @@
 {
-  "verifiedThrough": "2026-12-18",
+  "verifiedThrough": "2026-12-21",
   "device": "E590",
   "appRevision": "f36b1a5a7c58a60d1b5158674501c88e407ec701",
   "templates": [
@@ -37,16 +37,19 @@
         2400
       ],
       "descriptor": "assets/templates/colorwalk_model_1/template.json",
-      "displayAckDate": null,
+      "displayAckDate": "2026-12-21",
       "lastDeviceVerified": {
         "version": "0.8.1-no-cutout",
         "displayAckDate": "2026-12-18",
         "appRevision": "f36b1a5a7c58a60d1b5158674501c88e407ec701"
       },
       "validation": {
-        "status": "local_verified_device_pending",
+        "status": "device_verified",
         "date": "2026-12-21",
-        "scope": "本机解压实测通过，跨设备未实测",
+        "version": "0.8.3-no-cutout",
+        "scope": "iPhone 15 Pro 新建投屏，E590 回执匹配，现场确认画面正常",
+        "startedAt": "2026-12-21T17:05:35+08:00",
+        "displayAckAt": "2026-12-21T17:11:30+08:00",
         "record": "docs/colorwalk-0.8.3-20261221.md"
       }
     },

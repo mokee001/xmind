@@ -51,7 +51,7 @@ class ReleaseCatalogTests(unittest.TestCase):
         item = next(t for t in catalog["templates"] if t["id"] == "colorwalk_model_1")
         # These are the historical device facts, not the package update date.
         previous_app_revision = "f36b1a5a7c58a60d1b5158674501c88e407ec701"
-        self.assertEqual(catalog["verifiedThrough"], "2026-12-18")
+        self.assertEqual(catalog["verifiedThrough"], "2026-12-21")
         self.assertEqual(catalog["appRevision"], previous_app_revision)
         self.assertEqual(item["version"], "0.8.3-no-cutout")
         self.assertEqual(item["lastDeviceVerified"], {
@@ -59,15 +59,21 @@ class ReleaseCatalogTests(unittest.TestCase):
             "appRevision": previous_app_revision,
         })
         self.assertNotEqual(item["version"], item["lastDeviceVerified"]["version"])
-        # A previous version's receipt cannot certify this new package. Both
-        # copying its date and changing the status to device-passed must fail.
-        self.assertIsNone(item["displayAckDate"])
-        self.assertEqual(item["validation"], {
-            "status": "local_verified_device_pending", "date": "2026-12-21",
-            "scope": "本机解压实测通过，跨设备未实测",
-            "record": "docs/colorwalk-0.8.3-20261221.md",
-        })
-        self.assertTrue((ROOT / item["validation"]["record"]).is_file())
+        # Only a fresh confirmation for this package may update the current date.
+        proof = item["validation"]
+        self.assertEqual(proof["status"], "device_verified")
+        self.assertEqual(proof["version"], item["version"])
+        self.assertEqual(item["displayAckDate"], "2026-12-21")
+        self.assertEqual(proof["date"], item["displayAckDate"])
+        self.assertGreater(proof["date"], item["lastDeviceVerified"]["displayAckDate"])
+        self.assertEqual(proof["startedAt"], "2026-12-21T17:05:35+08:00")
+        self.assertEqual(proof["displayAckAt"], "2026-12-21T17:11:30+08:00")
+        self.assertEqual(proof["displayAckAt"][:10], item["displayAckDate"])
+        self.assertLess(proof["startedAt"], proof["displayAckAt"])
+        self.assertEqual(proof["record"], "docs/colorwalk-0.8.3-20261221.md")
+        summary = (ROOT / proof["record"]).read_text(encoding="utf-8")
+        self.assertIn(proof["version"], summary)
+        self.assertIn(proof["displayAckAt"][11:19], summary)
 
     def test_first_display_mirrors_cloud_assets(self):
         base = ASSETS / "template_1"
