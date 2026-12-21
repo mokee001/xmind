@@ -104,6 +104,19 @@ class ReleaseCatalogTests(unittest.TestCase):
                              start.strftime("%H:%M:%S"), end.strftime("%H:%M:%S")):
                     self.assertIn(text, summary)
 
+    def test_sticker_red_cover_has_its_own_receipt_after_the_ticket_version(self):
+        from datetime import datetime
+        item = next(t for t in load(ROOT / "catalog.json")["templates"] if t["id"] == "sticker_model_1")
+        previous, current = item["lastDeviceVerified"], item["validation"]
+        self.assertEqual((previous["version"], current["version"]), ("0.2.4", "0.2.5"))
+        self.assertNotEqual(previous["record"], current["record"])
+        self.assertLess(datetime.fromisoformat(previous["displayAckAt"]), datetime.fromisoformat(current["startedAt"]))
+        self.assertLess(current["startedAt"], current["resumedAt"])
+        self.assertLess(current["resumedAt"], current["displayAckAt"])
+        summary = (ROOT / current["record"]).read_text()
+        self.assertIn("A 款整条红封面", summary)
+        self.assertIn(current["resumedAt"][11:19], summary)
+
     def test_first_display_mirrors_cloud_assets(self):
         base = ASSETS / "template_1"
         for name in ["bg.png", "template.json", "fonts/momo-zhuanji-handwriting-4.0.ttf"]:

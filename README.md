@@ -8,7 +8,7 @@
 | [五宠拼贴](assets/templates/five_pet/) | 宠物 Drop | 0.3.0 | 1800 × 2400 | 2026-11-11 |
 | [色彩漫步](assets/templates/colorwalk_model_1/) | 日常 → 颜色 | 0.8.3-no-cutout | 1800 × 2400 | 2026-12-21 |
 | [6767](assets/templates/cool_model_1/) | 日常 → 抽象 | 1.0.0-ios.1 | 1800 × 2400 | 2026-12-18 |
-| [镭射贴纸](assets/templates/sticker_model_1/) | 日常 → 抽象 | 0.2.4 | 1800 × 2400 | 2026-12-21 |
+| [镭射贴纸](assets/templates/sticker_model_1/) | 日常 → 抽象 | 0.2.5 | 1800 × 2400 | 2026-12-21 |
 | [颜色验证码](assets/templates/colorwalk_model_2/) | 日常 → 颜色 | 0.3.3 | 1800 × 2400 | 2026-12-21 |
 
 色彩漫步 0.8.3 增加人像曝光校正，并将校正后仍缺少高光层次的显著人脸照片从选片、局部复用及重排中排除。2026-12-21 已完成线上更新，iPhone 15 Pro 发起的新投屏通过 E590 显示回执和现场目视确认。具体规则与验证范围见[本次更新记录](docs/colorwalk-0.8.3-20261221.md)。
@@ -19,7 +19,7 @@
 - **五宠拼贴**由 [App 分批补传](photo-wall-app/src/display/albumPublish.ts)，手动入口以 5 张候选为目标，最多补传 6 批。[云端选片](backend/five_pet_selector.py)后，iPhone 通过 Vision 抠图并[原生合成](photo-wall-app/modules/echoo-engine/Sources/EchooApple/FivePetRenderer.swift)。候选数不等于最终入画数。0.3.0 把同一只宠物作为偏好，仍会检查入选资格和摆放条件。
 - **色彩漫步**由 iPhone 完成 Vision 预检，云端[选片并合成 PNG](backend/daily_color_worker.py)。App 投屏无需 Mac。随包的 Mac 脚本保留作原始交付参考。
 - **6767**由云端[选片并生成 SVG](backend/daily_abstract.py)，iPhone 处理指定前景并[渲染成图](photo-wall-app/modules/local-photo-curation/ios/DailyTemplateRunner.swift)。本分支包含修正顶部留白和底部裁切的 iOS 代码，仅更新素材包不会带入这项修复。
-- **镭射贴纸**使用 [iPhone 原生处理与渲染](photo-wall-app/modules/local-photo-curation/ios/StickerTemplate.swift)和[云端联合选片](backend/daily_native.py)。最多使用 5 张不同照片，缺图时逐个位置使用原稿素材。
+- **镭射贴纸**使用 [iPhone 原生处理与渲染](photo-wall-app/modules/local-photo-curation/ios/StickerTemplate.swift)和[云端联合选片](backend/daily_native.py)。最多使用 5 张不同照片，缺图时逐个位置使用原稿素材。0.2.5 已换成 [A 款整条红封面](docs/sticker-0.2.5-20261221.md)。
 - **颜色验证码**使用 [iPhone Vision 和原生合成](photo-wall-app/modules/local-photo-curation/ios/ColorwalkTwo.swift)。云端逐张分析通过初筛的预览，选择背景和同色九格，再复核成图。详见[两款模板的接入和验收记录](docs/daily-native-20261221.md)。
 
 ## 如何使用这份归档
@@ -43,6 +43,7 @@
 | 6767 | 使用修复后的 App 重新生成，17:32:01 收到对应回执。缓存图为 1800 × 2400，全部像素不透明，四边校验通过，底部小图完整。 |
 | 镭射贴纸 0.2.4 | 2026-12-21 17:33:26 发起，125 张候选中选用 5 张不同原片，5 个位置均未使用兜底图。17:38:14 收到对应回执，现场确认显示正常。 |
 | 颜色验证码 0.3.3 | 2026-12-21 17:39:51 发起，125 张候选经逐张分析，选用 10 张不同原片，绿色九宫格及背景复核通过。17:50:14 收到对应回执，现场确认显示正常。 |
+| 镭射贴纸 0.2.5 | 2026-12-21 18:01:53 发起。125 张候选中选出 5 张不同照片，无兜底。下载中断后原任务续传，18:09:09 收到显示回执。红封面与原稿逐像素一致，现场确认正常。 |
 
 ## 离线检查
 

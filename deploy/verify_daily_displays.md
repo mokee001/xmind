@@ -10,7 +10,7 @@
 
 ```sh
 python3 deploy/verify_daily_displays.py /private/tmp/echo-display-1234-abc \
-  --device-id PHOTOWALL-E590 --since '2026-12-21T17:30:00+08:00' --template-id sticker_model_1
+  --device-id PHOTOWALL-E590 --since '2026-12-21T17:59:25+08:00' --template-id sticker_model_1 --sticker-version 0.2.5
 python3 deploy/verify_daily_displays.py /private/tmp/echo-display-1234-abc \
   --device-id PHOTOWALL-E590 --since '2026-12-21T17:30:00+08:00' --template-id colorwalk_model_2
 ```
@@ -19,7 +19,7 @@ python3 deploy/verify_daily_displays.py /private/tmp/echo-display-1234-abc \
 
 | 模板 ID | 画面检查 |
 | --- | --- |
-| `sticker_model_1` | 镭射贴纸允许边缘透明，检查可见区域是否有实际内容。 |
+| `sticker_model_1` | 镭射贴纸允许边缘透明。验收 0.2.5 时附加版本参数，逐像素核对顶部 342 像素是否与指定的 A 款红封面一致，防止误用 0.2.4 回执。 |
 | `colorwalk_model_2` | 颜色验证码要求整个画布的每个像素均不透明，Alpha 必须为 255。 |
 
 ## 验收原有两套模板

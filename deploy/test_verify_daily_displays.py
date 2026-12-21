@@ -91,6 +91,25 @@ class DisplayProofTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "solid-color sticker"):
             self.check(template)
 
+    def test_red_cover_requires_the_current_fixed_header_even_with_a_valid_ack(self):
+        template = "sticker_model_1"
+        self.single(template, "镭射贴纸")
+        self.check(template)
+        def current():
+            return verify(self.directory, self.device, self.since, template, sticker_version="0.2.5")
+        with self.assertRaisesRegex(ValueError, "sticker header differs"):
+            current()
+        bg = Path(__file__).resolve().parents[1] / "assets/templates/sticker_model_1/package/assets/background.png"
+        with Image.open(bg) as im:
+            artwork = im.convert("RGBA")
+        artwork.putpixel((1000, 1000), (22, 33, 44, 255))
+        artwork.save(self.images[0])
+        self.assertEqual(current()[template]["sticker_version"], "0.2.5")
+        artwork.putpixel((1000, 341), (22, 33, 44, 0))
+        artwork.save(self.images[0])
+        with self.assertRaisesRegex(ValueError, "sticker header differs"):
+            current()
+
     def test_color_captcha_requires_opaque_pixels_including_interior(self):
         template = "colorwalk_model_2"
         record = self.single(template, "颜色验证码")

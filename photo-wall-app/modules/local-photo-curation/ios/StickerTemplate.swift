@@ -1,4 +1,4 @@
-// Native port of the sticker 0.2.4 worker and renderer. The server assigns
+// Native port of the sticker 0.2.5 worker and renderer. The server assigns
 // slots and reviews the returned measurements before requesting composition.
 import CoreGraphics
 import CoreImage
@@ -275,8 +275,8 @@ enum StickerTemplate {
 @available(iOS 17.0, macOS 14.0, *)
 extension StickerTemplate {
     private static let assetDigests = [
-        "config.json": "0a4858dd3fb65e68e29c8758aeaa56adcf93073184a60c71eafd6175c4df3bd6",
-        "assets/background.png": "a44b10b1d45425837758e21009c9d496bee12f79792eb7e4d49fb7c28b18a3bc",
+        "config.json": "028258a0d395ec2b7421c08bcadc743ae7d6a855699448a4754558031ddf7e28",
+        "assets/background.png": "9f42c77fdff2646519dc5ee1aa1bf858c24559491663122fdb12e35dd07c50c1",
         "assets/silver-glitter.png": "6e1b34b15d77ca06401b77df1dbabc6eede00ddf52367009b86e1e7741ad1981",
         "assets/fallback/photo1.png": "208fd678563f48145b29db905d7b49ac72e2734330e8f26a48e57bc4554c30ff",
         "assets/fallback/photo3.png": "f9e14300da55dcfd836e0d416e9900b581c82a5848bc6f0737c694713e6c0886",
@@ -403,7 +403,7 @@ extension StickerTemplate {
     static func render(plan: [String: Any], assets: [String: Data], processed: [String: Data]) throws -> Data {
         try autoreleasepool {
             let design = try JSONDecoder().decode(Design.self, from: asset("config.json", in: assets))
-            guard design.template == "sticker", design.version == "0.2.4",
+            guard design.template == "sticker", design.version == "0.2.5",
                 let slots = plan["slots"] as? [String: [String: Any]],
                 Set(slots.keys) == Set(design.slots.keys)
             else { throw Failure.invalidPlan }

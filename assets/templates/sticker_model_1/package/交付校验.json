@@ -1,25 +1,25 @@
 {
   "format": "echoo-creator-handoff-v1",
   "scope": "packaging-only",
-  "inventorySha256": "21067910ad0c610e9c7d541884f4eca1cd1fdf442143e095c8bd785685118de3",
+  "inventorySha256": "fa900b8932defa0bc97b8b0b715999a1e2aa64ecfc10e4475b2ac02261d37672",
   "files": [
     {
       "path": "README.md",
       "role": "documentation",
-      "bytes": 2593,
-      "sha256": "f5fe99828730e5d5cd5c3e084a4cebd19c111fc08ffc8217298a0d7a8c56f5c3"
+      "bytes": 2608,
+      "sha256": "ccc3fa88d82668a57ea20d6cc1bf72e54166aa1db092aec596d168e375266de5"
     },
     {
       "path": "assets.sha256.json",
       "role": "runtime",
       "bytes": 1691,
-      "sha256": "e0f635129d08eb4e634fa921a8a4724ad3b7743c97db7bad70d3114d90b67092"
+      "sha256": "3023d0c5187ebadd6b2429a85d35147424cc81ed162884e8f6c202324ad5234e"
     },
     {
       "path": "assets/background.png",
       "role": "design",
-      "bytes": 831101,
-      "sha256": "a44b10b1d45425837758e21009c9d496bee12f79792eb7e4d49fb7c28b18a3bc"
+      "bytes": 870395,
+      "sha256": "9f42c77fdff2646519dc5ee1aa1bf858c24559491663122fdb12e35dd07c50c1"
     },
     {
       "path": "assets/fallback/photo1.png",
@@ -61,7 +61,7 @@
       "path": "config.json",
       "role": "runtime",
       "bytes": 1243,
-      "sha256": "0a4858dd3fb65e68e29c8758aeaa56adcf93073184a60c71eafd6175c4df3bd6"
+      "sha256": "028258a0d395ec2b7421c08bcadc743ae7d6a855699448a4754558031ddf7e28"
     },
     {
       "path": "renderer.swift",
@@ -90,20 +90,20 @@
     {
       "path": "模板说明.md",
       "role": "documentation",
-      "bytes": 2135,
-      "sha256": "05ec71d83383055033ae92447de567135c8b69a75c0b57ff39a81d7745de952a"
+      "bytes": 2132,
+      "sha256": "8bef191c955cf20804b9c76c87334bec6ecd72fa59362560118a2eccca3f7125"
     },
     {
       "path": "测试结果/测试记录.md",
       "role": "test",
-      "bytes": 752,
-      "sha256": "993abd8355bdd3c8f4870d770812d2088ce3ca8b6ef986aae270956b8c098361"
+      "bytes": 753,
+      "sha256": "247bc8f7210aa67cd99b11feb6fa9f2694509e05d953b13fefde8f09fed6745a"
     },
     {
       "path": "设计来源.md",
       "role": "documentation",
-      "bytes": 1209,
-      "sha256": "af3a5dcda3481d1d393be254a52813eb7441d6d88872152186f616b44051bd73"
+      "bytes": 1478,
+      "sha256": "13cdd16c2ae82ceabd0ebdf8b661650a689e37a80d1deaca5417898a09880e80"
     },
     {
       "path": "运行材料/接入说明.md",

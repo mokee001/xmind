@@ -25,7 +25,7 @@ enum DailyTemplateRunner {
     NSError(domain: "DailyTemplate", code: 1, userInfo: [NSLocalizedDescriptionKey: message])
   }
 
-  private static let nativeVersions = ["sticker_model_1": "0.2.4", "colorwalk_model_2": "0.3.3"]
+  private static let nativeVersions = ["sticker_model_1": "0.2.5", "colorwalk_model_2": "0.3.3"]
 
   private static func digest(_ data: Data) -> String {
     SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()

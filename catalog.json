@@ -69,7 +69,7 @@
       "id": "sticker_model_1",
       "name": "镭射贴纸",
       "entry": "sticker_model_1",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "canvas": [
         1800,
         2400
@@ -79,11 +79,23 @@
       "validation": {
         "status": "device_verified",
         "date": "2026-12-21",
+        "version": "0.2.5",
+        "scope": "iPhone 15 Pro 发起新投屏，同一任务重连后完成发布。A 款红封面与原稿逐像素一致，E590 回执匹配，现场确认显示正常",
+        "startedAt": "2026-12-21T18:01:53+08:00",
+        "resumedAt": "2026-12-21T18:07:39+08:00",
+        "displayAckAt": "2026-12-21T18:09:09+08:00",
+        "record": "docs/sticker-0.2.5-20261221.md"
+      },
+      "lastDeviceVerified": {
+        "status": "device_verified",
+        "date": "2026-12-21",
         "version": "0.2.4",
         "scope": "iPhone 15 Pro 新建投屏，云端与手机成图一致，E590 显示回执匹配，现场确认画面正常",
         "startedAt": "2026-12-21T17:33:26+08:00",
         "displayAckAt": "2026-12-21T17:38:14+08:00",
-        "record": "docs/daily-native-20261221.md"
+        "record": "docs/daily-native-20261221.md",
+        "displayAckDate": "2026-12-21",
+        "archiveCommit": "030519bb9708751662b0d6b6e2d328e21b86d6c0"
       }
     },
     {

@@ -148,6 +148,19 @@ class NativeTests(unittest.TestCase):
         self.assertFalse(self.saved)
         self.assertEqual(self.model.call_count, 11)
 
+    def test_sticker_ios_pins_match_the_delivered_design(self):
+        package, config, _ = native.package(native.STICKER)
+        ios = Path(__file__).resolve().parents[1] / "photo-wall-app/modules/local-photo-curation/ios"
+        runner = (ios / "DailyTemplateRunner.swift").read_text()
+        renderer = (ios / "StickerTemplate.swift").read_text()
+        version = config["version"]
+        self.assertIn(f'"{native.STICKER}": "{version}"', runner)
+        self.assertIn(f'design.version == "{version}"', renderer)
+        for name in ("config.json", "assets/background.png", "assets/silver-glitter.png",
+                     *(f"assets/fallback/{slot}.png" for slot in config["slots"])):
+            digest = sha256((package / name).read_bytes()).hexdigest()
+            self.assertIn(f'"{name}": "{digest}"', renderer, name)
+
     def test_sticker_zero_candidates_only_designated_assets(self):
         job = self.advance(self.begin(native.STICKER, 0))
         self.assertEqual(job["state"], "render")
@@ -156,7 +169,7 @@ class NativeTests(unittest.TestCase):
         self.assertTrue(all(m["kind"] == "asset" for m in info["files"]))
         self.assertTrue(all(s["status"] == "fallback" for s in info["plan"]["slots"].values()))
         wall = self.submit()["wall"]
-        self.assertEqual((wall["title"], wall["templateVersion"], wall["photoIDs"]), ("镭射贴纸", "0.2.4", []))
+        self.assertEqual((wall["title"], wall["templateVersion"], wall["photoIDs"]), ("镭射贴纸", "0.2.5", []))
         self.model.assert_not_called()
 
     def test_sticker_rejection_reassigns_and_prevents_stale_step(self):

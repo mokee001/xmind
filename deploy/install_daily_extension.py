@@ -38,9 +38,9 @@ NEW = {STICKER: ("abstract", "ios-sticker"), GRID: ("color", "ios-color-grid")}
 # Freeze the designer-supplied inventory as well as the enclosing ZIP identity.
 # Nothing discovered in an unlisted folder gets added to the upload.
 ORIGINAL = {
-    STICKER: ("0.2.4", "交付校验.json",
-              "8f6aeee30895db864e3cd3f8198cd0045322f974d3ff74ed5b9542890065d572",
-              "fa690f1ac3e1082b7f80e3e22cf833a721bc6bf7728c6b0a2a2e31ca927e2ac9"),
+    STICKER: ("0.2.5", "交付校验.json",
+              "f64d7b8f718b3852e4ad1f2d5c1d4557e59ead0f200c774a19698132506fc5cd",
+              "1e2c8e06a4aac9485744a03d4e0ced9862853def2206424a007c87257b63f9ce"),
     GRID: ("0.3.3", "package-manifest.json",
            "cf4f4b1f432c846b1a2cd6d1154f1c01bf46d2606f2161b43e264aafbc078833",
            "ec26e392e977130faa6b2c5aa7748254c6a5bda2c9ebfcb3b0195c3953994b9d"),

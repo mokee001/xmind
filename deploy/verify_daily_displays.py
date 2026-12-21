@@ -137,7 +137,23 @@ def receipt(directory, device, since, record, events):
             "ack_ms": times[-1]}
 
 
-def verify(directory, device, since, template_id=None):
+def check_sticker_header(directory, record, version):
+    """Compare the fixed, unobscured header in the verified cached PNG."""
+    require(version == "0.2.5", "unsupported sticker header version")
+    root = Path(__file__).resolve().parents[1] / "assets/templates/sticker_model_1"
+    require(load(root, "template.json")["packageVersion"] == version, "wrong sticker package")
+    background = root / "package/assets/background.png"
+    require(hashlib.sha256(background.read_bytes()).hexdigest() ==
+            "9f42c77fdff2646519dc5ee1aa1bf858c24559491663122fdb12e35dd07c50c1", "wrong sticker design")
+    name = Path(unquote(urlsplit(record["image"]["uri"]).path)).name
+    with Image.open(background) as design, Image.open(directory / name) as image:
+        header = (0, 0, 1800, 342)
+        require(image.crop(header).convert("RGBA").tobytes() == design.crop(header).convert("RGBA").tobytes(),
+                "sticker header differs from the approved red cover")
+
+
+def verify(directory, device, since, template_id=None, *, sticker_version=None):
+    require(sticker_version is None or template_id == "sticker_model_1", "sticker version requires sticker template")
     require(template_id is None or template_id in TEMPLATES, "unknown template ID")
     expected = {template_id} if template_id else set(EXPECTED)
     history = load(directory, "history.json")
@@ -159,6 +175,9 @@ def verify(directory, device, since, template_id=None):
     for template, record in selected.items():
         try:
             proof = receipt(directory, device, since, record, events)
+            if sticker_version is not None:
+                check_sticker_header(directory, record, sticker_version)
+                proof["sticker_version"] = sticker_version
             require(sum(row.get("taskId") == proof["task"] or row.get("id") == record["id"]
                         for row in records) == 1, "task or revision reused")
             require((history.get("pending") or {}).get("timingId") != proof["task"],
@@ -196,10 +215,11 @@ def main():
     parser.add_argument("directory", type=Path, help="one exported echo-display-* directory")
     parser.add_argument("--device-id", required=True)
     parser.add_argument("--template-id", choices=sorted(TEMPLATES), help="require just this template (default: original pair)")
+    parser.add_argument("--sticker-version", choices=["0.2.5"], help="also require the approved sticker header pixels")
     parser.add_argument("--since", type=timestamp, required=True, help="ISO time with offset or epoch ms")
     args = parser.parse_args()
     try:
-        result = verify(args.directory, args.device_id, args.since, args.template_id)
+        result = verify(args.directory, args.device_id, args.since, args.template_id, sticker_version=args.sticker_version)
     except (ValueError, OSError, TypeError, AttributeError, KeyError, OverflowError,
             SyntaxError, Image.DecompressionBombError) as error:
         print("FAIL", error, file=sys.stderr)
