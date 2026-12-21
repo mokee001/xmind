@@ -1,7 +1,7 @@
 {
   "format": "colorwalk-portable-mac-v1",
   "template": "colorwalk_model_1",
-  "version": "0.8.1-no-cutout",
+  "version": "0.8.3-no-cutout",
   "minimum_macos": 13,
   "figma_node": "967:6078",
   "foreground_segmentation_enabled": false,
@@ -14,22 +14,22 @@
     },
     {
       "path": "run.py",
-      "sha256": "67f3dd031acc558efcdac50e4eb913b6cf946a9dbae41f8cdfcf938afd59103c",
+      "sha256": "52165dbc9688b3399c46f42176e83de69959c8b808a6bd08fed2209a3514b40c",
       "executable": false
     },
     {
       "path": "engine.py",
-      "sha256": "fcb372f6eac9ac23079291f2603631275fcd85380e15b7739897507e4dfcfda3",
+      "sha256": "b21923c2c9763fc8b48e6eeb2805fe2d3c318d59c68190b3434858da88aa91eb",
       "executable": false
     },
     {
       "path": "photo_engine.py",
-      "sha256": "411eeff5fd6203490c6e9fcc87bd4220d630b2a69c32ca5186a5597bdbe0d55f",
+      "sha256": "38392044604aa8cadbd10a1f9f263d964845e638646b2f976b17ea2ffc5f1daa",
       "executable": false
     },
     {
       "path": "photo_fallback.py",
-      "sha256": "c0589bf0f7edd81a222d312796b68bb2c681d685dbf7aeca2a787bde609dbc76",
+      "sha256": "b1de4078b44097d1d4cbe14d216283f8cc8ce203d7a9dde54052e8921a22b92c",
       "executable": false
     },
     {
@@ -44,7 +44,7 @@
     },
     {
       "path": "config.json",
-      "sha256": "6cba1a7fcf7321637712b110757c72c0b07e88e195331849cf0a693b6b426cbb",
+      "sha256": "7dcefad2d1431ee8da3eb524b3e4c5278bd0cfc8050405fe393c17c04d4fffe0",
       "executable": false
     },
     {
@@ -54,12 +54,12 @@
     },
     {
       "path": "使用说明.md",
-      "sha256": "f4cb34926a60e3512c3270a36282eea95aa98beb8071fc397b09abfd58f4517d",
+      "sha256": "26e188209c84702c257f493fb18777b547a8fc62edd98a4f75ef9759af565da8",
       "executable": false
     },
     {
       "path": "模板说明.md",
-      "sha256": "baeffd7c5065fa91fec0f8a68ea0665ea43b507ce0f3c2a09e71a7654df4d413",
+      "sha256": "d946aad9fc3bbe9ef9db99a00636e98f99248861f25a3efbc61ebc23249de0b6",
       "executable": false
     },
     {
@@ -69,7 +69,7 @@
     },
     {
       "path": "接入说明.md",
-      "sha256": "acba7c2161f29fdfdfa0520d7c693b374685af1abcaf5cab320772fe71438cf6",
+      "sha256": "2e4dbef98b59084babd6fbfe719ba83728065909f6d4fc4490f7895c6f40a542",
       "executable": false
     },
     {
@@ -79,7 +79,7 @@
     },
     {
       "path": "test_photo_fallback.py",
-      "sha256": "7bc29ea5b5e414632bad0b52604cba564d77f81872c5ad5073019378a1a163fe",
+      "sha256": "f984dc9594cbe4709d68596653809c9ff10e07d9466443c24bf11e4b99530844",
       "executable": false
     },
     {
@@ -126,7 +126,24 @@
       "path": "test_transparency.py",
       "sha256": "9b911557fdc4201f5cce2390649feb9214e569aa6d9311a0df041d77f9419bbc",
       "executable": false
+    },
+    {
+      "path": "exposure.py",
+      "sha256": "7c320286f5f0d41fb94fa6c2f85a3e7d1a7ff5173ceb863cfcc6bedf00ec8111",
+      "executable": false
+    },
+    {
+      "path": "test_exposure.py",
+      "sha256": "3d412cd8bf1b909de2c345c8b17c79d1d710140fd7112cdbdf3f571de8e4b5f1",
+      "executable": false
+    },
+    {
+      "path": "test_exposure_integration.py",
+      "sha256": "3b592dd210050b014a96d76179bfa7b293cdb477fe641d4c15c291c0213472c8",
+      "executable": false
     }
   ],
-  "input_transparency_policy": "exclude_actual_transparent_pixels_before_RGB_normalization_and_Vision"
+  "input_transparency_policy": "exclude_actual_transparent_pixels_before_RGB_normalization_and_Vision",
+  "exposure_correction_policy": "source_bound_face_led_bounded_0.6EV_then_saturation; preserve_shadows; no_detail_fabrication",
+  "selection_quality_policy": "exclude_significant_face_unrecoverable_highlight_plateau_before_A4_and_all_fallbacks; independent_of_tone_enabled"
 }

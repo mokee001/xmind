@@ -178,11 +178,11 @@ def adapt_records(native, sources):
 def execute(args,run_dir):
     from photo_engine import run_engine,compose_current_run
     started=time.monotonic();record={'format':'colorwalk-mac-run-v1','run_id':run_dir.name,'status':'running',
-        'started_at':now(),'version':'0.8.1-no-cutout','model_provider':'Apple Vision local',
+        'started_at':now(),'version':'0.8.3-no-cutout','model_provider':'Apple Vision local',
         'paid_model_calls':0,'network_requests':0,'reuse_previous_selection_or_processing_cache':False,
         'validation_scope':'本机运行记录，跨设备未实测',
         'foreground_segmentation':{'enabled':False,'model_calls':0,'background_removed':False},
-        'photo_processing_policy':'opaque original scene; aspect-preserving crop and saturation only'}
+        'photo_processing_policy':'opaque original scene; bounded face-led exposure correction, aspect-preserving crop and saturation'}
     path=run_dir/'run-record.json';write_json(path,record)
     try:
         if platform.system()!='Darwin':raise RuntimeError('macOS_required')
@@ -219,6 +219,12 @@ def execute(args,run_dir):
         print('本机准入%d张；全候选联合选片与分配。'%len(accepted),flush=True)
         write_json(path,record)
         engine=run_engine(accepted,layout,run_dir/'engine',theme=args.color,options=options)
+        quality_excluded=[row for row in engine.get('excluded',[]) if row.get('reason')=='unrecoverable_face_highlights']
+        quality_excluded_count=len({row['source_sha256'] for row in quality_excluded})
+        record['exposure_quality_gate']={'excluded_original_count':quality_excluded_count,
+            'reason':'unrecoverable_face_highlights','details_in':'engine/run-report.json'}
+        if quality_excluded_count:
+            print('已跳过%d张高光细节不足的照片。'%quality_excluded_count,flush=True)
         if engine.get('status') in {'failed','error','incomplete'} or str(engine.get('status')).startswith('pending'):
             raise RuntimeError('engine_'+str(engine.get('status')))
         reference=match_color(engine['representative_hex']) if engine.get('representative_hex') else None
@@ -229,6 +235,12 @@ def execute(args,run_dir):
         if not source_poster.is_file():raise RuntimeError('current_composition_missing')
         poster=run_dir/'poster.png';poster.write_bytes(source_poster.read_bytes())
         final_engine=json.loads((run_dir/'engine/run-report.json').read_text())
+        corrected_count=len({row['source_sha256'] for row in final_engine.get('selected', [])
+                             if (row.get('exposure_adjustment') or {}).get('applied')})
+        if corrected_count:
+            print('已对%d张偏亮照片进行曝光校正。'%corrected_count,flush=True)
+        record['exposure_correction']={'corrected_selected_original_count':corrected_count,
+                                       'parameters_in':'engine/run-report.json'}
         record.update(status='succeeded',completed_at=now(),elapsed_seconds=round(time.monotonic()-started,3),
             engine_report='engine/run-report.json',engine=final_engine,pantone=reference,
             poster={'file':'poster.png','sha256':sha(poster),'size':list(Image.open(poster).size)})

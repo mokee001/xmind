@@ -16,11 +16,12 @@ import uuid
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance
+from exposure import resolve_options as exposure_options, apply_exposure
 
 import engine as core
 
 EngineError = core.EngineError
-VERSION = "colorwalk-photo-rgb-0.8-experimental"
+VERSION = "colorwalk-photo-rgb-0.8.3-experimental"
 
 
 def _config(options=None):
@@ -33,6 +34,10 @@ def _config(options=None):
                 "min_source_context": 0, "min_face_retention": 0,
                 "min_critical_retention": 0, "min_attention_retention": 0})
     if options: cfg.update(options)
+    try:
+        cfg["exposure_correction"] = exposure_options(cfg.get("exposure_correction"))
+    except (TypeError, ValueError) as exc:
+        raise EngineError("invalid_photo_processing_parameters") from exc
     if cfg.get("foreground_segmentation_enabled") not in (None, False):
         raise EngineError("this_template_requires_rgb_without_segmentation")
     cfg["foreground_segmentation_enabled"] = False
@@ -161,6 +166,8 @@ def _candidate_edges(photos, doc, cfg, theme):
                 face, attention = _soft_regions(photo, footprint)
                 detail, structure = _visible_scene_structure(patch, visible)
                 soft, penalty = _background_score(fraction, detail, face, attention, 1/zoom, upscale)
+                exposure_penalty = float((photo.get("exposure_adjustment") or {}).get("quality_penalty", 0))
+                soft -= exposure_penalty
                 score = round(soft*1_000_000)
                 if complete_quality: score = score*quality_multiplier+round(photo["quality_mean"]*100)
                 rgb = np.asarray(patch, dtype=np.float32); fingerprint = rgb.copy()
@@ -171,7 +178,8 @@ def _candidate_edges(photos, doc, cfg, theme):
                     "objective_raw": soft, "estimated_theme_fraction": fraction, "upscale": upscale,
                     "footprint": footprint, "fingerprint": fingerprint,
                     "visible_texture_std": float(rgb[visible].std(axis=0).max()),
-                    "soft_metrics": {**structure, "core_face": face, "attention": attention, "featureless_penalty": penalty}})
+                    "soft_metrics": {**structure, "core_face": face, "attention": attention, "featureless_penalty": penalty,
+                                     "exposure_quality_penalty": exposure_penalty}})
             edges[si][pi].sort(key=lambda e: (-e["score"], e["roi"]))
     return edges, owner, masks, complete_quality
 
@@ -191,6 +199,7 @@ def _process(chosen, photos, doc, out, cfg, run_id, round_number=1):
         if np.any(outside): raise EngineError("invisible_rgb_fill_would_be_visible")
         roi = _clamp_roi(edge["roi"], source.width, source.height)
         patch = source.transform((r-l, b-t), Image.Transform.EXTENT, roi, Image.Resampling.BICUBIC)
+        patch = apply_exposure(patch, photo.get("exposure_adjustment"))
         patch = ImageEnhance.Color(patch).enhance(cfg["saturation_factor"])
         # One isotropic ROI supplies all visible pixels. Only mathematically
         # invisible border cells are extended from that SAME processed RGB ROI.
@@ -208,6 +217,7 @@ def _process(chosen, photos, doc, out, cfg, run_id, round_number=1):
                                              "isotropic_scale": (r-l)/(roi[2]-roi[0]), "geometry_unchanged": True},
                          "canonical_geometry": {k: slot[k] for k in ("x", "y", "width", "height", "paintOrder")},
                          "saturation_factor": cfg["saturation_factor"], "soft_metrics": edge.get("soft_metrics"),
+                         "exposure_adjustment": photo.get("exposure_adjustment"),
                          "raw_quality_scores": photo["quality_scores"], "raw_quality_mean": photo["quality_mean"]})
     return selected
 
@@ -340,7 +350,7 @@ def run_engine(records, layout, out, theme="blue", options=None):
               "foreground_segmentation_enabled": False, "foreground_model_calls": 0, "external_model_api_calls": 0,
               "network_calls_in_engine": 0, "raw_quality_tiebreak_applied": quality_complete,
               "canonical_uncovered_photo_pixels": int((owner == -1).sum()),
-              "subject_policy": "face core and attention soft only; no full-box gates",
+              "subject_policy": "face/attention placement soft; unrecoverable face highlights excluded before matching",
               "invisible_fill_policy": "same_ROI_edge_RGB_only_where_final_owner_is_invisible",
               "rounds": []}
     banned = set()

@@ -18,11 +18,12 @@ import uuid
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance
+from exposure import apply_exposure
 
 import engine as core
 
 EngineError = core.EngineError
-VERSION = "colorwalk-photo-few-0.8-experimental"
+VERSION = "colorwalk-photo-few-0.8.3-experimental"
 
 
 def _config(options):
@@ -133,6 +134,7 @@ def _candidates(photo, pi, slot, si, visible, theme, cfg, threshold):
         texture = float(values[sampled].std(axis=0).max())
         context = core._area(footprint)
         score = .65*fraction+.15*scores[0]+.04*scores[1]+.02*scores[2]+.10*min(1, context)+.04/zoom-.12*partial
+        score -= float((photo.get("exposure_adjustment") or {}).get("quality_penalty", 0))
         choices.append({"slot_index": si, "photo_index": pi, "roi": roi, "zoom": zoom,
                         "score": round(score*1_000_000), "footprint": footprint,
                         "fingerprint": np.asarray(Image.fromarray(fingerprint.astype(np.uint8)).resize((16, 16)), dtype=np.float32),
@@ -177,6 +179,7 @@ def _process(photos, chosen, doc, output, cfg, run_id):
         source = core._open_rgb(source_path)
         if source.size != photo["size"]: raise EngineError("render_dimensions_changed")
         tile = source.transform((slot["width"], slot["height"]), Image.Transform.EXTENT, edge["roi"], Image.Resampling.BICUBIC)
+        tile = apply_exposure(tile, photo.get("exposure_adjustment"))
         tile = ImageEnhance.Color(tile).enhance(cfg["saturation_factor"]).convert("RGB")
         path = directory/f"photo-{index+1:02d}-{run_id}.png"; tile.save(path, format="PNG")
         selected.append({"slot": slot["name"], "slot_index": index, "role": "photo", "image_id": photo["image_id"], "run_id": run_id,
@@ -188,6 +191,7 @@ def _process(photos, chosen, doc, output, cfg, run_id):
                          "geometry": {key: slot[key] for key in ("x", "y", "width", "height", "paintOrder")},
                          "roi_source_pixels": list(edge["roi"]), "extra_crop_zoom": edge["zoom"],
                          "saturation_factor": cfg["saturation_factor"], "raw_quality_scores": photo["quality_scores"],
+                         "exposure_adjustment": photo.get("exposure_adjustment"),
                          "estimated_visible_theme_fraction": edge["estimated_visible_theme_fraction"],
                          "readability_soft_metrics": edge["readability_soft_metrics"]})
     return selected
@@ -209,7 +213,7 @@ def _draw_static_card(image, manifest, color=None, hex_color=None, pantone_refer
     if not any(asset["kind"] == "title" for asset in manifest["assets"]):
         draw.text(tuple(card.get("title_position", [609, 1443])), "PANTONE", fill="black", font=core._font(60, manifest["options"]), anchor="lt")
     if color is None:
-        font = core._font(max(12, min(36, block["width"]//10)), manifest["options"])
+        font = core._font(max(12, min(36, block["width"]//10)), manifest["options"], prefer_cjk=True)
         draw.text((block["x"]+block["width"]//2, block["y"]+block["height"]//2), "暂无可用照片", fill="#777777", font=font, anchor="mm")
         return
     label = "PMS "+pantone_reference["match_code"] if pantone_reference else "PMS —"
@@ -277,6 +281,10 @@ def run_few(photo_records, layout_doc, output_dir, theme="blue", options=None, p
     output = Path(output_dir).resolve(); output.mkdir(parents=True, exist_ok=True)
     if any(output.iterdir()): raise EngineError("photo_output_directory_must_be_fresh")
     known, pending, excluded, duplicates = prepared if prepared is not None else core._prepare(records, {key: cfg[key] for key in core.DEFAULTS})
+    quality_excluded_all = (bool(records) and not known and not pending and bool(excluded)
+        and all(row.get("reason") == "unrecoverable_face_highlights" for row in excluded)
+        and {row.get("image_id") for row in records} ==
+            {row.get("image_id") for row in excluded+duplicates})
     original_by_id = {record.get("image_id"): record for record in records}
     photos, assessments, theme_excluded = [], [], []
     for source in known:
@@ -304,19 +312,19 @@ def run_few(photo_records, layout_doc, output_dir, theme="blue", options=None, p
               "options": cfg, "all_candidate_ids": [photo["image_id"] for photo in known],
               "theme_qualified_candidate_ids": [photo["image_id"] for photo in photos], "no_candidate_truncation": True,
               "attention_policy": "soft_preference_no_95percent_gate", "reflow_performed": False,
-              "layout_kind": "independent_experimental_dense_mosaic", "photo_processing": "current_render_RGB_smartcrop_saturation_only"}
+              "layout_kind": "independent_experimental_dense_mosaic", "photo_processing": "current_RGB_quality_gate_exposure_smartcrop_saturation"}
     if pending or cfg["input_has_pending"]:
         report["reason"] = "source_availability_unknown_or_pending"
     elif len(photos) >= 10:
         report["reason"] = "few_photo_fallback_requires_known_theme_pool_below_ten"
-    elif records and not known:
+    elif records and not known and not quality_excluded_all:
         report["reason"] = "no_eligible_known_resources_not_a_zero_photo_pool"
     else:
         import photo_engine as photo
         assets = photo._stage_assets(canonical, output)
         if not photos:
             doc = {**canonical, "slots": []}; selected = []
-            report.update(status="no_photos", reason="confirmed_empty_source_pool" if not records else "confirmed_no_theme_qualified_photos",
+            report.update(status="no_photos", reason="confirmed_empty_source_pool" if not records else "confirmed_no_exposure_eligible_photos" if quality_excluded_all else "confirmed_no_theme_qualified_photos",
                           layout_kind="confirmed_empty_static_poster", empty_state="暂无可用照片")
         else:
             chosen = None

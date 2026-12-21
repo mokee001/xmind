@@ -3,9 +3,9 @@
   "theme": "daily",
   "category": "color",
   "title": "色彩漫步",
-  "packageVersion": "0.8.1-no-cutout",
+  "packageVersion": "0.8.3-no-cutout",
   "archive": "exports/colorwalk_model_1.zip",
-  "sha256": "363db44a2095445fe81b27c7a318fffc3556b283b3a6e7f2adc61715ddeb9a3c",
+  "sha256": "cd578266d224c101bb0a9be92ee82bb4b79b3ee27dac5fbd023efeabdb0a6bfc",
   "canvas": [
     1800,
     2400

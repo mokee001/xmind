@@ -1,5 +1,5 @@
 {
-  "profile": "colorwalk-6078-no-cutout-0.8-experimental",
+  "profile": "colorwalk-6078-no-cutout-exposure-quality-0.8.3-experimental",
   "experimental": true,
   "max_crop_zoom": 1.12,
   "saturation_factor": 1.1,
@@ -22,5 +22,17 @@
   "reuse_overlap_max": 0.3,
   "input_has_pending": false,
   "run_id": null,
-  "foreground_segmentation_enabled": false
+  "foreground_segmentation_enabled": false,
+  "exposure_correction": {
+    "enabled": true,
+    "max_reduction_ev": 0.6,
+    "analysis_max_edge": 512,
+    "minimum_face_pixels": 256,
+    "minimum_face_side": 12,
+    "minimum_face_median_luma": 0.82,
+    "minimum_face_p90_luma": 0.94,
+    "minimum_face_bright_fraction": 0.55,
+    "minimum_face_nearwhite_fraction": 0.2,
+    "maximum_face_median_saturation": 0.18
+  }
 }

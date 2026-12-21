@@ -19,6 +19,7 @@ import uuid
 
 import numpy as np
 from PIL import Image, ImageCms, ImageDraw, ImageEnhance, ImageFont, ImageOps
+from exposure import DEFAULT_OPTIONS as EXPOSURE_DEFAULTS, estimate_exposure, apply_exposure
 
 
 VERSION = "colorwalk-portable-engine-1.0-experimental"
@@ -26,6 +27,7 @@ HUES = {"blue": (190.0, 250.0), "yellow": (35.0, 70.0)}
 QUALITY_KEYS = ("clarity", "exposure", "color_naturalness", "crop_potential")
 DEFAULTS = {
     "experimental": True,
+    "exposure_correction": EXPOSURE_DEFAULTS,
     "max_crop_zoom": 1.12,
     "saturation_factor": 1.10,
     "crop_scales": [1.0, 0.95, 0.9],
@@ -331,13 +333,27 @@ def _prepare(records, options):
             values = np.asarray(full, dtype=float)
             if float(values.reshape(-1, 3).std(axis=0).max()) < 0.1:
                 raise EngineError("near_constant_render_needs_resource_review")
-            processed_analysis = ImageEnhance.Color(full).enhance(options["saturation_factor"])
+            exposure_adjustment = estimate_exposure(full, native["faces"], record.get("labels", []),
+                                                     options.get("exposure_correction"))
+            if type(exposure_adjustment.get("selection_eligible")) is not bool:
+                raise EngineError("exposure_selection_eligibility_unknown")
+            if not exposure_adjustment["selection_eligible"]:
+                if exposure_adjustment.get("exclusion_reason") != "unrecoverable_face_highlights":
+                    raise EngineError("exposure_selection_exclusion_invalid")
+                excluded.append({"image_id": image_id, "reason": "unrecoverable_face_highlights",
+                                 "source_sha256": original_sha, "render_sha256": render_sha,
+                                 "exposure_adjustment": exposure_adjustment})
+                seen_sha.add(original_sha)
+                continue
+            corrected_analysis = apply_exposure(full, exposure_adjustment)
+            processed_analysis = ImageEnhance.Color(corrected_analysis).enhance(options["saturation_factor"])
             quality = record.get("quality_scores", record.get("raw_aesthetic_scores", {})) or {}
             quality = {k: quality.get(k) for k in QUALITY_KEYS}
             complete = all(type(v) in (int, float) and math.isfinite(v) and 0 <= v <= 5 for v in quality.values())
             photos.append({"image_id": image_id, "path": path, "source_path": record.get("source_path"),
                            "render_sha256": render_sha, "original_sha256": original_sha,
                            "size": size, "analysis": processed_analysis, "native": native,
+                           "exposure_adjustment": exposure_adjustment,
                            "quality_scores": quality, "quality_mean": sum(quality.values())/4 if complete else None})
             seen_sha.add(original_sha)
         except (EngineError, OSError, ValueError) as error:
@@ -662,10 +678,14 @@ def reflow_layout(count, canvas, card):
             for index, (x, y, w, h) in enumerate(chosen)]
 
 
-def _font(size, options):
+def _font(size, options, prefer_cjk=False):
     candidates = [options.get("font_path"), "/System/Library/Fonts/PingFang.ttc",
                   "/System/Library/Fonts/Supplemental/Arial.ttf",
                   "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]
+    if prefer_cjk:
+        candidates[2:2] = ["/System/Library/Fonts/Hiragino Sans GB.ttc",
+                           "/System/Library/Fonts/STHeiti Medium.ttc",
+                           "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"]
     for name in candidates:
         if name and Path(name).is_file():
             return ImageFont.truetype(name, size=size)

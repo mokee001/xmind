@@ -41,6 +41,33 @@ class ReleaseCatalogTests(unittest.TestCase):
                 self.assertEqual(canvas, item["canvas"])
                 if item["id"] != "pets.five_pet_collage":
                     self.assertEqual(item["id"], spec.get("id", spec.get("template_id")))
+                if item["id"] == "colorwalk_model_1":
+                    manifest = load((ROOT / item["descriptor"]).parent / "package/MANIFEST.json")
+                    self.assertEqual(manifest["version"], spec["packageVersion"])
+                    self.assertEqual(manifest["version"], item["version"])
+
+    def test_colorwalk_new_package_does_not_inherit_previous_device_receipt(self):
+        catalog = load(ROOT / "catalog.json")
+        item = next(t for t in catalog["templates"] if t["id"] == "colorwalk_model_1")
+        # These are the historical device facts, not the package update date.
+        previous_app_revision = "f36b1a5a7c58a60d1b5158674501c88e407ec701"
+        self.assertEqual(catalog["verifiedThrough"], "2026-12-18")
+        self.assertEqual(catalog["appRevision"], previous_app_revision)
+        self.assertEqual(item["version"], "0.8.3-no-cutout")
+        self.assertEqual(item["lastDeviceVerified"], {
+            "version": "0.8.1-no-cutout", "displayAckDate": "2026-12-18",
+            "appRevision": previous_app_revision,
+        })
+        self.assertNotEqual(item["version"], item["lastDeviceVerified"]["version"])
+        # A previous version's receipt cannot certify this new package. Both
+        # copying its date and changing the status to device-passed must fail.
+        self.assertIsNone(item["displayAckDate"])
+        self.assertEqual(item["validation"], {
+            "status": "local_verified_device_pending", "date": "2026-12-21",
+            "scope": "本机解压实测通过，跨设备未实测",
+            "record": "docs/colorwalk-0.8.3-20261221.md",
+        })
+        self.assertTrue((ROOT / item["validation"]["record"]).is_file())
 
     def test_first_display_mirrors_cloud_assets(self):
         base = ASSETS / "template_1"

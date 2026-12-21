@@ -2,6 +2,7 @@
 import hashlib
 import inspect
 import json
+import platform
 from pathlib import Path
 import tempfile
 import unittest
@@ -168,6 +169,14 @@ class PhotoFallbackTests(unittest.TestCase):
         self.assertIsNone(result.get("representative_hex"))
         self.assertFalse((output/"composition.png").exists())
         self.assertFalse((output/"selection.json").exists())
+
+
+class EmptyStateFontTests(unittest.TestCase):
+    @unittest.skipUnless(platform.system() == "Darwin", "Mac system-font check")
+    def test_empty_state_has_distinct_chinese_glyphs(self):
+        font = fallback.core._font(30, {}, prefer_cjk=True)
+        glyphs = [bytes(font.getmask(letter)) for letter in "暂无可用照片"]
+        self.assertEqual(len(set(glyphs)), 6, "empty-state characters must not all be missing-glyph boxes")
 
 
 if __name__ == "__main__": unittest.main(verbosity=2)
