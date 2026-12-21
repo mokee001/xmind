@@ -1,4 +1,4 @@
-"""Offline acceptance check for two real, post-release daily-template displays."""
+"""Verify the original daily-template pair or one named post-release display offline."""
 
 import argparse
 from datetime import datetime
@@ -15,6 +15,11 @@ from PIL import Image
 EXPECTED = {
     "colorwalk_model_1": ("color", "色彩漫步"),
     "cool_model_1": ("abstract", "6767"),
+}
+TEMPLATES = {
+    **EXPECTED,
+    "sticker_model_1": ("sticker_model_1", "镭射贴纸"),
+    "colorwalk_model_2": ("colorwalk_model_2", "颜色验证码"),
 }
 STAGES = ("invoked", "artwork_preparation", "preview_download", "publish_started",
           "publish_accepted", "display_ack_observed")
@@ -83,6 +88,15 @@ def preview(directory, uri, prepared, downloaded, template):
                 "empty or solid-color preview")
         if template == "cool_model_1":
             check_abstract_edges(pixels)
+        elif template == "colorwalk_model_2":
+            require(pixels.getextrema()[3] == (255, 255), "expected fully opaque color CAPTCHA preview")
+        elif template == "sticker_model_1":
+            # Allow transparent edges when checking sticker artwork.
+            # RGB noise hidden in transparent pixels must not make a blank PNG pass.
+            visible = pixels.getchannel("A").point(lambda alpha: 255 if alpha > 8 else 0)
+            require(visible.getbbox() and any(
+                sum(n > 0 for n in pixels.getchannel(channel).histogram(mask=visible)) > 1
+                for channel in "RGB"), "empty or solid-color sticker preview")
         return path.parent.name, hashlib.sha256(pixels.tobytes()).hexdigest()
 
 
@@ -92,7 +106,7 @@ def receipt(directory, device, since, record, events):
     revision = record["revision"]
     require(type(revision) is str and revision.strip() and record["id"] == device + ":" + revision,
             "device or exact revision mismatch")
-    require(record["title"] == EXPECTED[template][1], "unexpected template title")
+    require(record["title"] == TEMPLATES[template][1], "unexpected template title")
     match = re.fullmatch(r"echo-([a-z0-9]+)-[a-z0-9]+", task)
     require(match and int(match[1], 36) >= since, "task created before this release")
     relevant = [row for row in events if row.get("id") == task]
@@ -106,6 +120,10 @@ def receipt(directory, device, since, record, events):
     require(not any(row.get("event") == "attempt_failed" for row in attempt), "failed attempt")
     rows = [row for row in attempt if row.get("event") in STAGES]
     require(tuple(row["event"] for row in rows) == STAGES, "missing, repeated or out-of-order stages")
+    if template not in EXPECTED:
+        # Only the generic preview-download timer lacks a template ID.
+        require(all(row.get("templateId") == template for row in rows if row["event"] != "preview_download"),
+                "missing template ID in timings")
     times = [row["atMs"] for row in rows]
     require(all(type(t) is int for t in times) and int(match[1], 36) <= times[0]
             and times == sorted(times), "invalid stage timestamps")
@@ -119,7 +137,9 @@ def receipt(directory, device, since, record, events):
             "ack_ms": times[-1]}
 
 
-def verify(directory, device, since):
+def verify(directory, device, since, template_id=None):
+    require(template_id is None or template_id in TEMPLATES, "unknown template ID")
+    expected = {template_id} if template_id else set(EXPECTED)
     history = load(directory, "history.json")
     events = load(directory, "display-timings.json")
     require(isinstance(history, dict) and isinstance(history.get("records"), list)
@@ -129,11 +149,11 @@ def verify(directory, device, since):
     selected = {}
     for record in records:
         template = record.get("templateId")
-        if template not in EXPECTED or timestamp(record["date"]) < since:
+        if template not in expected or timestamp(record["date"]) < since:
             continue
         if template not in selected or timestamp(record["date"]) >= timestamp(selected[template]["date"]):
             selected[template] = record
-    missing = EXPECTED.keys() - selected.keys()
+    missing = expected - selected.keys()
     require(not missing, "missing post-release display: " + ", ".join(sorted(missing)))
     result = {}
     for template, record in selected.items():
@@ -143,23 +163,30 @@ def verify(directory, device, since):
                         for row in records) == 1, "task or revision reused")
             require((history.get("pending") or {}).get("timingId") != proof["task"],
                     "task still pending")
+            if template_id:
+                pending = history.get("pending") or {}
+                require(pending.get("templateId") != template, "another display of this template is pending")
+                require(not any(row.get("templateId") == template and row.get("event") == "invoked"
+                                and row.get("id") != proof["task"] and row["atMs"] >= proof["ack_ms"]
+                                for row in events), "newer task has no matching display record")
             result[template] = proof
         except (KeyError, ValueError, TypeError, OSError) as error:
             raise ValueError(f"{template}: {error}") from error
-    first, second = result.values()
-    require(first["ledger"] == second["ledger"], "different source ledgers")
-    require(first["pixels_sha256"] != second["pixels_sha256"], "identical previews")
+    if not template_id:
+        first, second = result.values()
+        require(first["ledger"] == second["ledger"], "different source ledgers")
+        require(first["pixels_sha256"] != second["pixels_sha256"], "identical previews")
     if (directory / "automation.json").exists():
         task = load(directory, "automation.json").get("task")
         if task:
             for template, record in selected.items():
                 if task.get("id") == record["taskId"]:
-                    require(task["mode"] == EXPECTED[template][0] and task["state"] == "succeeded"
+                    require(task["mode"] == TEMPLATES[template][0] and task["state"] == "succeeded"
                             and task.get("templateId", template) == template
                             and task.get("previewUri", record["image"]["uri"]) == record["image"]["uri"]
                             and not task.get("generationFailed") and not task.get("publicationFailed"),
                             "automation contradicts the recorded receipt")
-                elif task.get("mode") == EXPECTED[template][0] and task["startedAt"] >= result[template]["ack_ms"]:
+                elif (task.get("mode") == TEMPLATES[template][0] or task.get("templateId") == template) and task["startedAt"] >= result[template]["ack_ms"]:
                     raise ValueError(template + ": newer task has no matching display record")
     return result
 
@@ -168,10 +195,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="one exported echo-display-* directory")
     parser.add_argument("--device-id", required=True)
+    parser.add_argument("--template-id", choices=sorted(TEMPLATES), help="require just this template (default: original pair)")
     parser.add_argument("--since", type=timestamp, required=True, help="ISO time with offset or epoch ms")
     args = parser.parse_args()
     try:
-        result = verify(args.directory, args.device_id, args.since)
+        result = verify(args.directory, args.device_id, args.since, args.template_id)
     except (ValueError, OSError, TypeError, AttributeError, KeyError, OverflowError,
             SyntaxError, Image.DecompressionBombError) as error:
         print("FAIL", error, file=sys.stderr)

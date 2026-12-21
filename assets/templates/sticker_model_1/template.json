@@ -1,0 +1,18 @@
+{
+  "id": "sticker_model_1",
+  "theme": "daily",
+  "category": "abstract",
+  "title": "镭射贴纸",
+  "packageVersion": "0.2.4",
+  "archive": "sticker_model.zip",
+  "sha256": "fa690f1ac3e1082b7f80e3e22cf833a721bc6bf7728c6b0a2a2e31ca927e2ac9",
+  "canvas": [
+    1800,
+    2400
+  ],
+  "minimumIOS": "17.0",
+  "renderer": "ios-sticker",
+  "contract": "daily-template-v1",
+  "themeLabel": "日常",
+  "categoryLabel": "抽象"
+}

@@ -1,4 +1,4 @@
-"""Check the four released packages offline, without a device or user photos."""
+"""Check the released packages offline, without a device or user photos."""
 
 import hashlib
 import json
@@ -25,9 +25,10 @@ def digest(path):
 class ReleaseCatalogTests(unittest.TestCase):
     def test_catalog_matches_version_and_canvas(self):
         items = load(ROOT / "catalog.json")["templates"]
-        self.assertEqual(len(items), 4)
+        self.assertEqual(len(items), 6)
         self.assertEqual({t["id"] for t in items}, {
-            "template_1", "pets.five_pet_collage", "colorwalk_model_1", "cool_model_1"
+            "template_1", "pets.five_pet_collage", "colorwalk_model_1", "cool_model_1",
+            "sticker_model_1", "colorwalk_model_2",
         })
         self.assertEqual({(ROOT / t["descriptor"]).parent for t in items},
                          {p for p in ASSETS.iterdir() if p.is_dir()})
@@ -75,6 +76,34 @@ class ReleaseCatalogTests(unittest.TestCase):
         self.assertIn(proof["version"], summary)
         self.assertIn(proof["displayAckAt"][11:19], summary)
 
+    def test_new_native_templates_have_separate_current_receipts(self):
+        from datetime import datetime
+        items = {row["id"]: row for row in load(ROOT / "catalog.json")["templates"]}
+        runner = (APP / "modules/local-photo-curation/ios/DailyTemplateRunner.swift").read_text()
+        receipts = set()
+        for key, title, category in (("sticker_model_1", "镭射贴纸", "abstract"),
+                                     ("colorwalk_model_2", "颜色验证码", "color")):
+            with self.subTest(template=key):
+                item = items[key]
+                descriptor = load(ROOT / item["descriptor"])
+                self.assertEqual((item["entry"], item["name"]), (key, title))
+                self.assertEqual((descriptor["category"], descriptor["title"]), (category, title))
+                proof = item["validation"]
+                self.assertEqual(proof["status"], "device_verified")
+                self.assertEqual(proof["version"], item["version"])
+                self.assertIn(f'"{key}": "{item["version"]}"', runner)
+                start, end = map(datetime.fromisoformat, (proof["startedAt"], proof["displayAckAt"]))
+                self.assertIsNotNone(start.tzinfo)
+                self.assertLess(start, end)
+                self.assertEqual(proof["date"], item["displayAckDate"])
+                self.assertEqual(end.date().isoformat(), proof["date"])
+                self.assertNotIn(end, receipts)
+                receipts.add(end)
+                summary = (ROOT / proof["record"]).read_text()
+                for text in (key, title, item["version"], descriptor["sha256"],
+                             start.strftime("%H:%M:%S"), end.strftime("%H:%M:%S")):
+                    self.assertIn(text, summary)
+
     def test_first_display_mirrors_cloud_assets(self):
         base = ASSETS / "template_1"
         for name in ["bg.png", "template.json", "fonts/momo-zhuanji-handwriting-4.0.ttf"]:
@@ -92,7 +121,8 @@ class ReleaseCatalogTests(unittest.TestCase):
 
     def test_daily_bundle_is_complete(self):
         sources, templates = read_bundle(ROOT, ROOT)
-        self.assertEqual(set(templates), {"colorwalk_model_1", "cool_model_1"})
+        self.assertEqual(set(templates), {"colorwalk_model_1", "cool_model_1",
+                                         "sticker_model_1", "colorwalk_model_2"})
         for key in templates:
             for asset in (ASSETS / key).rglob("*"):
                 if asset.is_file() and "__pycache__" not in asset.parts and asset.name != ".DS_Store":

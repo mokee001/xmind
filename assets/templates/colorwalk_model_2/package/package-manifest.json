@@ -1,0 +1,61 @@
+{
+  "format": "echoo-creator-handoff-v1",
+  "template": {
+    "id": "colorwalk_model_2",
+    "theme": "daily",
+    "version": "0.3.3"
+  },
+  "acceptance": "see_delivery_run_record_matching_this_zip_sha256",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "36057c7181d007ee343dd53e1341e2793f34d07944599e34f94f4f6f33687264",
+      "size": 8857
+    },
+    {
+      "path": "设计来源.md",
+      "sha256": "9afd1d881f8ee107b0d6f400e7e8409731e086801470b95e89ecaeccc7758a9a",
+      "size": 1291
+    },
+    {
+      "path": "启动.command",
+      "sha256": "726b313f5f287c95ac2e5b0436000eea9ed9c46803be1f3987dce9fc0eb577ae",
+      "size": 1059
+    },
+    {
+      "path": "config.json",
+      "sha256": "de7f1d8defad8cfe1a9f34fe7fb216a1542444fc39178fae719efc60afa30d19",
+      "size": 3660
+    },
+    {
+      "path": "assets/fixed-design.json",
+      "sha256": "a11a3c5b3b5d195715880a8f2af1bffb26f72c283ed21b85bcf7a71b3aa02a99",
+      "size": 16606
+    },
+    {
+      "path": "runtime/run.py",
+      "sha256": "b4a5eeb6f3ce8628f265403e553aba1bc239419d9f5f677b7847f25463725cef",
+      "size": 37923
+    },
+    {
+      "path": "runtime/native.swift",
+      "sha256": "9cdeac1c8d0b5881c816b5d86bd80b0d03a6991906df6d5c366769549fa4697e",
+      "size": 19207
+    },
+    {
+      "path": "runtime/photo-prompt.txt",
+      "sha256": "0b9d03ffc1a12ee0267497d80c9a05f5d8927163ef2e193fd9346bc696f936ec",
+      "size": 3708
+    },
+    {
+      "path": "runtime/test_pipeline.py",
+      "sha256": "9d1eb1ddc6ac7053c00b9ed10fa1a83c2d54fbc6b91deb4f59c646223dbb1b49",
+      "size": 12689
+    },
+    {
+      "path": "runtime/check_integrity.py",
+      "sha256": "b550aa594bd87c23904bc0b575ee5568ef6781eecfa168cad29640a34067694f",
+      "size": 1039
+    }
+  ]
+}

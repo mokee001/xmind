@@ -1,0 +1,170 @@
+{
+  "id": "colorwalk_model_2",
+  "version": "0.3.3",
+  "theme": "daily",
+  "canvas": [
+    1800,
+    2400
+  ],
+  "slots": [
+    {
+      "name": "photo03",
+      "x": 194,
+      "y": 642,
+      "width": 470,
+      "height": 470,
+      "radius": 12
+    },
+    {
+      "name": "photo02",
+      "x": 676,
+      "y": 642,
+      "width": 470,
+      "height": 470,
+      "radius": 12
+    },
+    {
+      "name": "photo01",
+      "x": 1158,
+      "y": 642,
+      "width": 470,
+      "height": 470,
+      "radius": 12
+    },
+    {
+      "name": "photo06",
+      "x": 194,
+      "y": 1124,
+      "width": 470,
+      "height": 470,
+      "radius": 12
+    },
+    {
+      "name": "photo05",
+      "x": 676,
+      "y": 1124,
+      "width": 470,
+      "height": 470,
+      "radius": 12
+    },
+    {
+      "name": "photo04",
+      "x": 1158,
+      "y": 1124,
+      "width": 470,
+      "height": 470,
+      "radius": 12
+    },
+    {
+      "name": "photo09",
+      "x": 194,
+      "y": 1606,
+      "width": 470,
+      "height": 470,
+      "radius": 12
+    },
+    {
+      "name": "photo08",
+      "x": 676,
+      "y": 1606,
+      "width": 470,
+      "height": 470,
+      "radius": 12
+    },
+    {
+      "name": "photo07",
+      "x": 1158,
+      "y": 1606,
+      "width": 470,
+      "height": 470,
+      "radius": 12
+    }
+  ],
+  "background": {
+    "name": "photo_bg",
+    "rect": [
+      0,
+      0,
+      1800,
+      2400
+    ]
+  },
+  "white_card": {
+    "rect": [
+      166,
+      195,
+      1490,
+      2063
+    ],
+    "radius": 32
+  },
+  "header": {
+    "rect": [
+      194,
+      223,
+      1434,
+      391
+    ],
+    "radius": 32
+  },
+  "text": {
+    "fixed_title": "Select all images with",
+    "fixed_button": "Verity",
+    "color_name": "dynamic_from_current_theme",
+    "font_family": "PingFang SC",
+    "font_roles": {
+      "title": "Thin",
+      "color_name": "Regular",
+      "button": "Medium"
+    },
+    "color_name_font_max": 200,
+    "color_name_fit_width": 900
+  },
+  "confirmed_rules": {
+    "multiple_color_themes": true,
+    "one_color_theme_per_output": true,
+    "prefer_color_family_with_many_usable_photos": true,
+    "prefer_nine_distinct_originals": true,
+    "same_source_different_regions_last_resort": true,
+    "photo_recoloring": false,
+    "head_saturation_boost": true,
+    "fixed_decoration_recoloring": false,
+    "background_preference": [
+      "same-color clear simple nature scenery",
+      "same-color clear simple urban scenery",
+      "same-color other simple photo"
+    ],
+    "object_stars": {
+      "optional": true,
+      "maximum_decorated_slots": 1,
+      "color": "white",
+      "shape": "four-point",
+      "follow_actual_object_contour": true,
+      "avoid_subject_text_and_essential_details": true
+    }
+  },
+  "reference_defaults_not_hard_product_limits": {
+    "extra_zoom_max": 1.25,
+    "saturation_formula": "min(.92,S*1.18+.06)",
+    "value_formula": "min(1,V+.14)",
+    "white_text_contrast_min": 3,
+    "different_crop_max_iou": 0.55,
+    "preferred_star_count": "10..24"
+  },
+  "insufficient_input": "search_other_colors_then_distinct_region_reuse; if still infeasible report needs_more_photos, never invent photos or silently redesign layout",
+  "model_failure": "pending_or_failed_not_empty_library",
+  "zero_photo_visual": "not_yet_confirmed; do not claim production support",
+  "runtime": {
+    "model": "qwen3.8-flash",
+    "region": "cn-beijing",
+    "preview_max": 512,
+    "source_max": 4096,
+    "first_batch": 4,
+    "minimum_color_fraction": 0.16,
+    "maximum_crop_iou": 0.55,
+    "extra_zoom_max": 1.25,
+    "minimum_tile_pixels": 470,
+    "no_retries": true,
+    "development_test_max_calls": 70
+  }
+}

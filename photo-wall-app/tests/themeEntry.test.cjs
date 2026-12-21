@@ -4,7 +4,12 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const ts = require('typescript');
 
-const ids = ['colorwalk_model_1', 'cool_model_1'];
+const modes = {colorwalk_model_1: 'color', cool_model_1: 'abstract',
+  colorwalk_model_2: 'colorwalk_model_2', sticker_model_1: 'sticker_model_1'};
+const ids = Object.keys(modes);
+const modeModule = { exports: {} };
+vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/display/dailyTemplateModes.ts', 'utf8'),
+  {compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020}}).outputText, modeModule);
 const catalog = { contract: 'daily-template-v1', templates: ids.map(id => ({id, qualified: true})) };
 function fixture(response = catalog, wrongId = false) {
   const calls = [];
@@ -30,19 +35,24 @@ function fixture(response = catalog, wrongId = false) {
   vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/display/dailyTemplate.ts', 'utf8'),
     { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText, box);
   const binding = {apiBase: 'https://test', deviceId: 'device'};
-  const signal = new AbortController().signal;
+  const controller = new AbortController();
+  const signal = controller.signal;
   return { calls, available: id => box.exports.dailyTemplateAvailable(binding, signal, id),
-    drop: id => box.exports.prepareDailyTemplate(binding, signal, () => {}, 'user', {}, id, 'task', 1234) };
+    cancel: () => controller.abort(),
+    drop: id => box.exports.prepareDailyTemplate(binding, signal, () => {}, 'user', {}, id, 'task', 1234,
+      () => calls.push('generating')) };
 }
 for (const id of ids) {
   test(id + ' keeps its identity through selection and publication', async () => {
     const f = fixture();
     assert.equal(await f.available(id), true);
     const result = await f.drop(id);
-    assert.equal(f.calls.length, 2);
-    assert.equal(f.calls[1].daily_template, id);
-    assert.equal(f.calls[1].task_id, 'task');
-    assert.equal(f.calls[1].device_id, 'device');
+    assert.equal(f.calls.length, 3);
+    assert.deepEqual(f.calls.slice(0, 2), ['sync', 'generating']);
+    assert.equal(f.calls[2].daily_template, id);
+    assert.equal(f.calls[2].task_id, 'task');
+    assert.equal(f.calls[2].device_id, 'device');
+    assert.equal(f.calls[2].deadlineAt, 1234);
     assert.equal(result.templateId, id);
   });
   test(id + ' rejects missing and unqualified entries before photo access', async () => {
@@ -61,6 +71,13 @@ for (const id of ids) {
   test(id + ' blocks a mismatched result and preserves connection errors', async () => {
     await assert.rejects(fixture(catalog, true).drop(id), /模板任务不匹配/);
     await assert.rejects(fixture(new Error('offline')).available(id), /offline/);
+  });
+  test(id + ' cancellation during catalog lookup never opens Photos or starts generation', async () => {
+    const f = fixture();
+    const drop = f.drop(id);
+    f.cancel();
+    await assert.rejects(drop, /已暂停/);
+    assert.deepEqual(f.calls, []);
   });
 }
 
@@ -84,6 +101,7 @@ async function displayFixture({available = true, version = '18.0', permission = 
     './automation': {isAlbumSyncRunning: () => false, activateAutomation: async () => {}, restoreDisplayTask: async () => {},
       syncAlbum: async (_phone, mode) => events.push('send:' + mode)},
     './dailyTemplate': {dailyTemplateAvailable: async (_binding, _signal, id) => {events.push('check:' + id); return available;}},
+    './dailyTemplateModes': modeModule.exports,
   };
   const box = { exports: {}, require: name => deps[name], AbortController, Error };
   vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/display/useDisplay.ts','utf8'),
@@ -104,7 +122,7 @@ test('offline catalog entries and unsupported iOS never open Photos or replace t
 });
 
 test('granting Photos permission resumes exactly the selected theme, dismissal sends nothing', async () => {
-  for (const [id, mode] of [[ids[0], 'color'], [ids[1], 'abstract']]) {
+  for (const [id, mode] of Object.entries(modes)) {
     for (const granted of [false, true]) {
       let resolve;
       const answer = new Promise(done => { resolve = done; });

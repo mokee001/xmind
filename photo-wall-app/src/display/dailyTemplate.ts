@@ -4,8 +4,9 @@ import { api, headers, imageUrl } from './displayApi';
 import { preferredAlbumIds, preferredCollectionIds, preferenceFilters, preferenceSources, type PhotoPreferences } from './photoPreferences';
 import { selectionContract } from './recognizedContent';
 import { syncRecognizedAlbum } from './syncRecognizedAlbum';
+import type { DailyTemplateId } from './dailyTemplateModes';
 
-export type DailyTemplateId = 'colorwalk_model_1' | 'cool_model_1';
+export type { DailyTemplateId } from './dailyTemplateModes';
 
 // A staged template may be present in the app before its dedicated service goes live.
 export async function dailyTemplateAvailable(binding: Binding, signal: AbortSignal, template: DailyTemplateId): Promise<boolean> {
@@ -21,15 +22,19 @@ export async function dailyTemplateAvailable(binding: Binding, signal: AbortSign
 }
 
 export async function prepareDailyTemplate(binding: Binding, signal: AbortSignal, progress: (text: string) => void,
-  phone: string, preferences: PhotoPreferences, template: DailyTemplateId, taskId: string, deadlineAt: number) {
+  phone: string, preferences: PhotoPreferences, template: DailyTemplateId, taskId: string, deadlineAt: number,
+  onGeneration?: () => void) {
   if (!await dailyTemplateAvailable(binding, signal, template)) {
     throw new Error('此日常模板暂不可用，请稍后重试');
   }
+  if (signal.aborted) throw new Error('本次投屏已暂停，可稍后继续');
   // Reuse resumable, permission-scoped upload and the existing cloud admission.
   await syncRecognizedAlbum(phone, binding, signal, progress, false, false, {
     albumIds: preferredAlbumIds(preferences), collectionIds: preferredCollectionIds(preferences),
     maxPages: 1, maxUploads: 12, pageSize: 24,
   });
+  if (signal.aborted) throw new Error('本次投屏已暂停，可稍后继续');
+  onGeneration?.();
   const wall = await generateDailyTemplate(binding.apiBase, binding.accountToken, progress, {
     template: 'auto', daily_template: template, task_id: taskId, device_id: binding.deviceId,
     selection_contract: selectionContract, selection_sources: preferenceSources(preferences),

@@ -11,6 +11,7 @@ import { AppState, Platform } from 'react-native';
 import type { FoundDevice } from '../device/bleProvisioning';
 import type { Binding, DisplayLedger } from './displayFlow';
 import { dailyTemplateAvailable, type DailyTemplateId } from './dailyTemplate';
+import { dailyModeByTemplate, dailyTemplateForMode } from './dailyTemplateModes';
 import { reuseOrClaimDevice, readDevice } from './displayApi';
 import { ledgerDirectory, loadBinding, loadAccountCredential, loadLedger, saveBinding, saveLedger } from './displayStorage';
 
@@ -121,20 +122,20 @@ export function useDisplay(phone: string, reportError: (message: string) => void
     } finally { changingBinding.current = false; }
   }
   async function run(mode: 'check' | DisplayMode, simulated?: Date, networkConfirmedFor?: string) {
-    if (!current.current) { if (mode === 'manual' || mode === 'default' || mode === 'test' || mode === 'pet' || mode === 'template' || mode === 'color' || mode === 'abstract') reporting.current('请先连接并绑定设备'); return; }
+    const dailyTemplate = dailyTemplateForMode(mode);
+    if (!current.current) { if (mode === 'manual' || mode === 'default' || mode === 'test' || mode === 'pet' || mode === 'template' || dailyTemplate) reporting.current('请先连接并绑定设备'); return; }
     if (changingBinding.current || operation.current || isAlbumSyncRunning() || !active()) return;
     const context = current.current;
     const controller = new AbortController(); operation.current = controller;
 
     try {
-      if (mode === 'color' || mode === 'abstract') {
+      if (dailyTemplate) {
         // Do not replace a retryable task or start photo sync for a theme that isn't live.
         if (Platform.OS === 'ios' && parseInt(String(Platform.Version), 10) < 17) {
           reporting.current('此主题需要 iOS 17 或以上系统'); return;
         }
         try {
-          const available = await dailyTemplateAvailable(context.binding, controller.signal,
-            mode === 'color' ? 'colorwalk_model_1' : 'cool_model_1');
+          const available = await dailyTemplateAvailable(context.binding, controller.signal, dailyTemplate);
           if (!active() || current.current !== context || controller.signal.aborted) return;
           if (!available) { reporting.current('该主题暂未上线'); return; }
         } catch (failure) {
@@ -142,7 +143,7 @@ export function useDisplay(phone: string, reportError: (message: string) => void
           return;
         }
       }
-      if (mode === 'template' || mode === 'pet' || mode === 'color' || mode === 'abstract') {
+      if (mode === 'template' || mode === 'pet' || dailyTemplate) {
         // Keep the explicit theme while the user visits Photos settings. The operation
         // lock prevents foreground polling from starting an unrelated first display.
         if (!await ensureThemePhotos() || !mounted.current || current.current !== context || controller.signal.aborted) return;
@@ -183,7 +184,7 @@ export function useDisplay(phone: string, reportError: (message: string) => void
   const publishDefault = () => run('default');
   const publishPet = () => run('pet');
   const publishTemplate = () => run('template');
-  const publishDaily = (template: DailyTemplateId) => run(template === 'colorwalk_model_1' ? 'color' : 'abstract');
+  const publishDaily = (template: DailyTemplateId) => run(dailyModeByTemplate[template]);
   const refresh = () => run('manual');
   const publish = (first = false) => run(first ? 'first' : 'manual');
   const resume = () => {

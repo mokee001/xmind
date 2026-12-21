@@ -25,22 +25,87 @@ enum DailyTemplateRunner {
     NSError(domain: "DailyTemplate", code: 1, userInfo: [NSLocalizedDescriptionKey: message])
   }
 
+  private static let nativeVersions = ["sticker_model_1": "0.2.4", "colorwalk_model_2": "0.3.3"]
+
+  private static func digest(_ data: Data) -> String {
+    SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+  }
+
+  // Send only bytes or value types across task boundaries. Forward cancellation
+  // so that long-running layout work stops between individual photos.
+  private static func nativeWork(_ operation: @escaping @Sendable () throws -> Data) async throws -> Data {
+    try Task.checkCancellation()
+    let worker = Task.detached(priority: .userInitiated) {
+      try Task.checkCancellation()
+      return try autoreleasepool(invoking: operation)
+    }
+    return try await withTaskCancellationHandler {
+      let result = try await worker.value
+      try Task.checkCancellation()
+      return result
+    } onCancel: { worker.cancel() }
+  }
+
+  private struct Material: Decodable {
+    let id, key, kind, sha256: String
+  }
+
+  private static func nativeArtwork(_ composition: Data, template: String,
+                                    download: (String) async throws -> Data) async throws -> Data {
+    guard let record = try JSONSerialization.jsonObject(with: composition) as? [String: Any],
+          let plan = record["plan"] as? [String: Any],
+          let entries = record["files"] as? [[String: Any]], (1...16).contains(entries.count)
+    else { throw failure("模板任务不匹配，请重新生成") }
+    let planData = try JSONSerialization.data(withJSONObject: plan)
+    let files = try JSONDecoder().decode([Material].self, from: JSONSerialization.data(withJSONObject: entries))
+    let sticker = template == "sticker_model_1"
+    let allowed = sticker ? ["asset", "processed"] : ["source"]
+    var ids = Set<String>()
+    var materials: [String: [String: Data]] = [:]
+    // File names are opaque map keys, never filesystem paths or URL components.
+    for file in files {
+      guard (1...20).contains(file.id.utf8.count), file.id.utf8.allSatisfy({ (48...57).contains($0) }),
+            ids.insert(file.id).inserted, !file.key.isEmpty, allowed.contains(file.kind),
+            materials[file.kind]?[file.key] == nil, file.sha256.count == 64
+      else { throw failure("模板任务不匹配，请重新生成") }
+      let bytes = try await download(file.id)
+      guard !bytes.isEmpty, digest(bytes) == file.sha256 else { throw failure("画面资源读取失败，请重试") }
+      materials[file.kind, default: [:]][file.key] = bytes
+    }
+    return try await nativeWork { [materials] in
+      guard let plan = try JSONSerialization.jsonObject(with: planData) as? [String: Any]
+      else { throw failure("模板任务不匹配，请重新生成") }
+      do {
+        if sticker {
+          return try StickerTemplate.render(plan: plan, assets: materials["asset"] ?? [:],
+                                            processed: materials["processed"] ?? [:])
+        }
+        return try ColorwalkTwo.render(plan: plan, sources: materials["source"] ?? [:]).png
+      } catch is CancellationError { throw CancellationError() }
+      catch { throw failure("画面资源读取失败，请重试") }
+    }
+  }
+
   private static func run(base: String, token: String, body: String,
                           progress: AsyncStream<String>.Continuation) async throws -> [String: String] {
     guard let root = URL(string: base), root.scheme == "https", root.host == "api.mokeedesign.cn",
           !token.isEmpty, let payload = try JSONSerialization.jsonObject(with: Data(body.utf8)) as? [String: Any],
           let template = payload["daily_template"] as? String,
-          ["colorwalk_model_1", "cool_model_1"].contains(template)
+          ["colorwalk_model_1", "cool_model_1"].contains(template) || nativeVersions[template] != nil
     else { throw failure("请先连接设备后再生成") }
     let route = root.appendingPathComponent("api/selection/daily-template")
-    let session = URLSession(configuration: .ephemeral)
+    let expectedVersion = nativeVersions[template]
+    let configuration = URLSessionConfiguration.ephemeral
+    if expectedVersion != nil { configuration.urlCache = nil }
+    let session = URLSession(configuration: configuration)
     defer { session.invalidateAndCancel() }
     let deadline = (payload["deadlineAt"] as? Double).map { Date(timeIntervalSince1970: $0 / 1000) }
 
     func request(_ url: URL, body: Data? = nil, type: String = "application/json") async throws -> Data {
       try Task.checkCancellation()
       if let deadline, Date() >= deadline { throw failure("这次等待较久，请重试") }
-      var req = URLRequest(url: url, timeoutInterval: 180)
+      let timeout = expectedVersion == nil ? 180 : min(180, max(1, deadline?.timeIntervalSinceNow ?? 180))
+      var req = URLRequest(url: url, timeoutInterval: timeout)
       req.setValue(token, forHTTPHeaderField: "X-Account-Token")
       if let body {
         req.httpMethod = "POST"
@@ -57,7 +122,8 @@ enum DailyTemplateRunner {
     }
     func decode(_ data: Data) throws -> [String: Any] {
       guard let job = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-            job["contract"] as? String == "daily-template-v1", job["template"] as? String == template
+            job["contract"] as? String == "daily-template-v1", job["template"] as? String == template,
+            expectedVersion == nil || job["version"] as? String == expectedVersion
       else { throw failure("模板任务不匹配，请重新生成") }
       return job
     }
@@ -72,16 +138,57 @@ enum DailyTemplateRunner {
         return ["terminalError": job["error"] as? String ?? "模板生成未完成，请重试"]
       }
       if job["state"] as? String == "render" {
-        progress.yield("正在合成抽象画面…")
-        let svg = try await request(jobURL.appendingPathComponent("composition"))
-        let png = try await DailySVGRenderer.render(svg)
+        let png: Data
+        if expectedVersion != nil {
+          progress.yield(template == "sticker_model_1" ? "正在合成贴纸画面…" : "正在按颜色选片并生成画面…")
+          let composition = try await request(jobURL.appendingPathComponent("composition"))
+          png = try await nativeArtwork(composition, template: template) { id in
+            try await request(jobURL.appendingPathComponent("material").appendingPathComponent(id))
+          }
+        } else {
+          progress.yield("正在合成抽象画面…")
+          let svg = try await request(jobURL.appendingPathComponent("composition"))
+          png = try await DailySVGRenderer.render(svg)
+        }
         job = try decode(await request(jobURL.appendingPathComponent("artwork"), body: png, type: "image/png"))
       } else if let next = job["next"] as? [String: Any], let id = next["id"] as? String,
                 id.range(of: "^[0-9-]{1,20}$", options: .regularExpression) != nil {
         let data = try await request(jobURL.appendingPathComponent("source").appendingPathComponent(id))
         let result: Data
         let type: String
-        if next["action"] as? String == "color-evidence" {
+        if expectedVersion != nil {
+          let action = next["action"] as? String
+          let sticker = template == "sticker_model_1"
+          let spec: Data?
+          if sticker, action == "sticker-process", let request = next["spec"] as? [String: Any] {
+            progress.yield("正在处理贴纸照片…")
+            spec = try JSONSerialization.data(withJSONObject: request)
+          } else if action == (sticker ? "sticker-evidence" : "captcha-evidence") {
+            let index = (job["completed_count"] as? Int ?? 0) + 1
+            let count = job["candidate_count"] as? Int ?? 0
+            progress.yield(sticker ? "正在分析贴纸照片（\(index)/\(count)）…" : "正在分析颜色照片（\(index)/\(count)）…")
+            spec = nil
+          } else { throw failure("照片处理任务不匹配，请重试") }
+          result = try await nativeWork {
+            do {
+              var reply: [String: Any]
+              if let spec {
+                guard let request = try JSONSerialization.jsonObject(with: spec) as? [String: Any]
+                else { throw failure("照片处理任务不匹配，请重试") }
+                let (png, meta) = try StickerTemplate.process(data, request: request)
+                reply = ["sha256": digest(data), "meta": meta, "png": png?.base64EncodedString() ?? ""]
+              } else if sticker {
+                reply = try StickerTemplate.analyze(data)
+                reply["sha256"] = digest(data)
+              } else {
+                reply = try ColorwalkTwo.analyze(data)
+              }
+              return try JSONSerialization.data(withJSONObject: reply)
+            } catch is CancellationError { throw CancellationError() }
+            catch { throw failure("照片分析暂未完成，请重试") }
+          }
+          type = "application/json"
+        } else if next["action"] as? String == "color-evidence" {
           let index = (job["completed_count"] as? Int ?? 0) + 1
           let count = job["candidate_count"] as? Int ?? 0
           progress.yield("正在分析颜色照片（\(index)/\(count)）…")
@@ -97,13 +204,21 @@ enum DailyTemplateRunner {
         } else { throw failure("照片处理任务不匹配，请重试") }
         job = try decode(await request(jobURL.appendingPathComponent("result").appendingPathComponent(id), body: result, type: type))
       } else {
-        progress.yield(template == "colorwalk_model_1" ? "正在按颜色选片并生成画面…" : "云端正在为抽象模板选片…")
+        if expectedVersion != nil && job["next"] != nil && !(job["next"] is NSNull) {
+          throw failure("照片处理任务不匹配，请重试")
+        }
+        switch template {
+        case "sticker_model_1": progress.yield("正在为贴纸选片…")
+        case "cool_model_1": progress.yield("云端正在为抽象模板选片…")
+        default: progress.yield("正在按颜色选片并生成画面…")
+        }
         job = try decode(await request(jobURL.appendingPathComponent("advance"), body: Data("{}".utf8)))
       }
       guard job["job_id"] as? String == jobID else { throw failure("模板任务不匹配，请重新生成") }
     }
     guard let wall = job["wall"] as? [String: Any], let wallID = wall["wall_id"] as? String,
           let image = wall["image_url"] as? String, wall["template"] as? String == template,
+          expectedVersion == nil || wall["templateVersion"] as? String == expectedVersion,
           image.hasPrefix("/output/"), !image.contains(".."), !image.contains("?")
     else { throw failure("画面保存未完成，请重试") }
     return ["wallId": wallID, "imagePath": image, "title": wall["title"] as? String ?? "日常", "templateId": template]

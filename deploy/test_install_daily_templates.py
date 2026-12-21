@@ -79,8 +79,12 @@ class InstallerTests(unittest.TestCase):
         stream.geturl = lambda: url
         return stream
 
-    def test_two_matching_versions_are_only_catalog_ready(self):
+    def test_four_matching_versions_are_only_catalog_ready(self):
+        self.assertEqual(set(self.expected), {"colorwalk_model_1", "cool_model_1",
+                                              "sticker_model_1", "colorwalk_model_2"})
         backup = deploy.install(self.bundle, self.app)
+        for name, digest in json.loads(self.manifest.read_bytes()).items():
+            self.assertEqual(hashlib.sha256((self.app / name).read_bytes()).hexdigest(), digest, name)
         self.assertEqual((backup / "backend/daily_abstract.py").read_bytes(), b"# previous release\n")
         self.assertEqual(self.gateway.read_bytes().count(deploy.REGISTRATION), 1)
         self.assertEqual(self.old.stat().st_mode & 0o777, 0o640)
@@ -120,7 +124,7 @@ class InstallerTests(unittest.TestCase):
                              ("readiness", "unavailable"), ("available", False),
                              ("packageVersion", "stale"), ("sha256", "0" * 64),
                              ("renderer", "other"), ("width", 1), ("contract", "old")):
-            for index in (0, 1):
+            for index in range(len(rows)):
                 with self.subTest(field=field, value=value, index=index):
                     invalid = deepcopy(self.catalog)
                     invalid["templates"][index][field] = value
@@ -133,12 +137,50 @@ class InstallerTests(unittest.TestCase):
             original = path.read_bytes()
             path.write_text(json.dumps({**json.loads(original), "packageVersion": "wrong"}))
             self.refresh_manifest()
-            with self.assertRaisesRegex(ValueError, "source_package_mismatch"):
+            reason = "wrong_source_zip" if template in deploy.native.NEW else "source_package_mismatch"
+            with self.assertRaisesRegex(ValueError, reason):
                 deploy.install(self.bundle, self.app)
             path.write_bytes(original)
         self.service.assert_not_called()
         self.http.assert_not_called()
         self.assertEqual(self.gateway.read_text(), "import sys\n")
+
+    def test_native_source_tampering_cannot_be_hidden_by_rebuilding_the_release_manifest(self):
+        cases = (
+            ("sticker_model_1", "交付清单.json", "wrong_sticker_inventory"),
+            ("sticker_model_1", "交付校验.json", "wrong_handoff_manifest"),
+            ("sticker_model_1", "assets/background.png", "handoff_file_mismatch"),
+            ("sticker_model_1", "config.json", "handoff_file_mismatch"),
+            ("colorwalk_model_2", "config.json", "handoff_file_mismatch"),
+            ("colorwalk_model_2", "package-manifest.json", "wrong_handoff_manifest"),
+            ("colorwalk_model_2", "runtime/photo-prompt.txt", "handoff_file_mismatch"),
+        )
+        for template, name, error in cases:
+            with self.subTest(template=template, file=name):
+                path = self.bundle / "assets/templates" / template / "package" / name
+                original = path.read_bytes()
+                path.write_bytes(original + b" ")
+                self.refresh_manifest()
+                with self.assertRaisesRegex(ValueError, error):
+                    deploy.install(self.bundle, self.app)
+                path.write_bytes(original)
+        self.service.assert_not_called()
+        self.http.assert_not_called()
+
+    def test_native_packages_reject_incomplete_or_extra_files_before_install(self):
+        path = self.bundle / "assets/templates/sticker_model_1/package"
+        extra = path / "extra.txt"
+        extra.write_text("unexpected")
+        self.refresh_manifest()
+        with self.assertRaisesRegex(ValueError, "unexpected_release_files"):
+            deploy.install(self.bundle, self.app)
+        extra.unlink()
+        (path / "交付校验.json").unlink()
+        self.refresh_manifest()
+        with self.assertRaisesRegex(ValueError, "incomplete_native_package"):
+            deploy.install(self.bundle, self.app)
+        self.service.assert_not_called()
+        self.http.assert_not_called()
 
     def test_missing_modules_tampered_assets_and_unrelated_targets_fail_closed(self):
         name = "backend/daily_model.py"

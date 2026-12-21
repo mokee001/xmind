@@ -64,6 +64,48 @@
       ],
       "descriptor": "assets/templates/cool_model_1/template.json",
       "displayAckDate": "2026-12-18"
+    },
+    {
+      "id": "sticker_model_1",
+      "name": "镭射贴纸",
+      "entry": "sticker_model_1",
+      "version": "0.2.4",
+      "canvas": [
+        1800,
+        2400
+      ],
+      "descriptor": "assets/templates/sticker_model_1/template.json",
+      "displayAckDate": "2026-12-21",
+      "validation": {
+        "status": "device_verified",
+        "date": "2026-12-21",
+        "version": "0.2.4",
+        "scope": "iPhone 15 Pro 新建投屏，云端与手机成图一致，E590 显示回执匹配，现场确认画面正常",
+        "startedAt": "2026-12-21T17:33:26+08:00",
+        "displayAckAt": "2026-12-21T17:38:14+08:00",
+        "record": "docs/daily-native-20261221.md"
+      }
+    },
+    {
+      "id": "colorwalk_model_2",
+      "name": "颜色验证码",
+      "entry": "colorwalk_model_2",
+      "version": "0.3.3",
+      "canvas": [
+        1800,
+        2400
+      ],
+      "descriptor": "assets/templates/colorwalk_model_2/template.json",
+      "displayAckDate": "2026-12-21",
+      "validation": {
+        "status": "device_verified",
+        "date": "2026-12-21",
+        "version": "0.3.3",
+        "scope": "iPhone 15 Pro 新建投屏，云端与手机成图一致，E590 显示回执匹配，现场确认画面正常",
+        "startedAt": "2026-12-21T17:39:51+08:00",
+        "displayAckAt": "2026-12-21T17:50:14+08:00",
+        "record": "docs/daily-native-20261221.md"
+      }
     }
   ]
 }

@@ -1,0 +1,90 @@
+{
+  "template": "sticker",
+  "version": "0.2.4",
+  "slots": {
+    "photo1": [
+      1058,
+      570,
+      680,
+      1740
+    ],
+    "photo3": [
+      88,
+      365,
+      940,
+      535
+    ],
+    "photo4": [
+      93,
+      1548,
+      520,
+      762
+    ],
+    "photo5": [
+      596,
+      1630,
+      490,
+      680
+    ],
+    "photo2": [
+      154,
+      964,
+      367,
+      358
+    ]
+  },
+  "fallback_bounds": {
+    "photo1": [
+      1182.000244,
+      572,
+      551.603271,
+      1739
+    ],
+    "photo3": [
+      5.999878,
+      173.414551,
+      877.140259,
+      877.140137
+    ],
+    "photo4": [
+      -9,
+      1818,
+      686.017578,
+      486
+    ],
+    "photo5": [
+      605,
+      1846,
+      468,
+      458
+    ],
+    "photo2": [
+      154,
+      964,
+      367,
+      358
+    ]
+  },
+  "food_confidence": 0.45,
+  "max_lower_roll": 0.25,
+  "border_px": {
+    "photo1": 15,
+    "photo3": 15,
+    "photo4": 15,
+    "photo5": 15
+  },
+  "layout_margin_px": {
+    "photo1": 24,
+    "photo3": 24,
+    "photo4": 24,
+    "photo5": 24
+  },
+  "identity_matching": false,
+  "selection_rule": "人物构图优先，不保证同一主角",
+  "hat_anchor": [
+    245,
+    338
+  ],
+  "hat_face_width": 255,
+  "hat_rotation_degrees": 10
+}

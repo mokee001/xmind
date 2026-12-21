@@ -1,0 +1,88 @@
+{
+  "format": "echoo-creator-handoff-v1",
+  "template": {
+    "id": "people.sticker",
+    "name": "贴纸包",
+    "theme": "people",
+    "version": "0.2.4",
+    "author": "制作者（未提供署名）"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "role": "documentation"
+    },
+    {
+      "path": "启动.command",
+      "role": "runtime"
+    },
+    {
+      "path": "run.py",
+      "role": "runtime"
+    },
+    {
+      "path": "worker.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "renderer.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "config.json",
+      "role": "runtime"
+    },
+    {
+      "path": "模板说明.md",
+      "role": "documentation"
+    },
+    {
+      "path": "设计来源.md",
+      "role": "documentation"
+    },
+    {
+      "path": "运行材料/运行说明.md",
+      "role": "documentation"
+    },
+    {
+      "path": "运行材料/接入说明.md",
+      "role": "documentation"
+    },
+    {
+      "path": "测试结果/测试记录.md",
+      "role": "test"
+    },
+    {
+      "path": "assets/background.png",
+      "role": "design"
+    },
+    {
+      "path": "assets/silver-glitter.png",
+      "role": "design"
+    },
+    {
+      "path": "assets/fallback/photo1.png",
+      "role": "design"
+    },
+    {
+      "path": "assets/fallback/photo3.png",
+      "role": "design"
+    },
+    {
+      "path": "assets/fallback/photo4.png",
+      "role": "design"
+    },
+    {
+      "path": "assets/fallback/photo5.png",
+      "role": "design"
+    },
+    {
+      "path": "assets/fallback/photo2.png",
+      "role": "design"
+    },
+    {
+      "path": "assets.sha256.json",
+      "role": "runtime"
+    }
+  ]
+}

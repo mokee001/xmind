@@ -54,12 +54,104 @@ class DisplayProofTests(unittest.TestCase):
                 taskId=task, templateId=template, date=date.isoformat(timespec="milliseconds"),
                 image={"uri": f"file:///app/Documents/{self.directory.name}/{path.name}"}))
 
-    def check(self):
+    def check(self, template_id=None):
         for name, value in (("history", self.history), ("display-timings", self.events),
                             ("automation", self.automation)):
             if value is not None:
                 (self.directory / (name + ".json")).write_text(json.dumps(value))
-        return verify(self.directory, self.device, self.since)
+        return verify(self.directory, self.device, self.since, template_id)
+
+    def single(self, template, title):
+        row = self.history["records"][0]
+        row.update(templateId=template, title=title)
+        self.history["records"] = [row]
+        self.events = [event for event in self.events if event["id"] == row["taskId"]]
+        for event in self.events:
+            if event["event"] != "preview_download":
+                event["templateId"] = template
+        self.automation = {"task": {"id": row["taskId"], "mode": template, "state": "succeeded",
+                                    "templateId": template, "previewUri": row["image"]["uri"]}}
+        self.images[1].unlink()
+        return row
+
+    def test_sticker_accepts_its_clear_outer_rim_but_not_invisible_rgb_noise(self):
+        template = "sticker_model_1"
+        self.single(template, "镭射贴纸")
+        with Image.open(self.images[0]) as poster:
+            image = poster.convert("RGBA")
+        alpha = Image.new("L", image.size)
+        alpha.paste(255, (10, 10, 1790, 2390))
+        image.putalpha(alpha)
+        image.save(self.images[0])
+        self.assertEqual(list(self.check(template)), [template])
+        # Clear the only visible detail. Hidden RGB is still varied.
+        alpha.paste(0, (20, 40, 300, 800))
+        image.putalpha(alpha)
+        image.save(self.images[0])
+        with self.assertRaisesRegex(ValueError, "solid-color sticker"):
+            self.check(template)
+
+    def test_color_captcha_requires_opaque_pixels_including_interior(self):
+        template = "colorwalk_model_2"
+        record = self.single(template, "颜色验证码")
+        self.assertEqual(self.check(template)[template]["task"], record["taskId"])
+        with Image.open(self.images[0]) as poster:
+            image = poster.convert("RGBA")
+        image.putpixel((900, 1200), (34, 55, 99, 254))
+        image.save(self.images[0])
+        with self.assertRaisesRegex(ValueError, "fully opaque"):
+            self.check(template)
+
+    def test_new_template_cannot_use_another_identity_or_incomplete_receipt(self):
+        template = "colorwalk_model_2"
+        record = self.single(template, "颜色验证码")
+        with self.assertRaisesRegex(ValueError, "unknown template ID"):
+            self.check("typo")
+        with self.assertRaisesRegex(ValueError, "missing post-release"):
+            self.check("sticker_model_1")
+        with self.assertRaisesRegex(ValueError, "missing post-release"):
+            self.check()
+        record["title"] = "色彩漫步"
+        with self.assertRaisesRegex(ValueError, "unexpected template title"):
+            self.check(template)
+        record["title"] = "颜色验证码"
+        ack = self.events.pop()
+        with self.assertRaisesRegex(ValueError, "stages"):
+            self.check(template)
+        self.events.append({**ack, "templateId": "colorwalk_model_1"})
+        with self.assertRaisesRegex(ValueError, "different template"):
+            self.check(template)
+        self.events[-1].pop("templateId")
+        with self.assertRaisesRegex(ValueError, "missing template ID"):
+            self.check(template)
+        self.events[-1] = {**ack, "revision": "other"}
+        with self.assertRaisesRegex(ValueError, "revisions disagree"):
+            self.check(template)
+        self.events[-1] = ack
+        self.automation["task"]["mode"] = "color"
+        with self.assertRaisesRegex(ValueError, "contradicts"):
+            self.check(template)
+
+    def test_single_template_never_substitutes_an_older_receipt(self):
+        template = "sticker_model_1"
+        record = self.single(template, "镭射贴纸")
+        self.history["pending"] = {"templateId": template, "timingId": "newer"}
+        with self.assertRaisesRegex(ValueError, "pending"):
+            self.check(template)
+        self.history.pop("pending")
+        self.events.append(dict(event="invoked", id="newer", atMs=self.since + 2000, templateId=template))
+        with self.assertRaisesRegex(ValueError, "newer task"):
+            self.check(template)
+        self.events[-1]["templateId"] = "colorwalk_model_2"
+        self.assertEqual(list(self.check(template)), [template])
+        newer = {**record, "date": str(self.since + 3000), "taskId": "echo-" + base36(self.since + 2500) + "-other"}
+        self.history["records"].insert(0, newer)
+        with self.assertRaisesRegex(ValueError, "missing invocation"):
+            self.check(template)
+
+    def test_original_single_template_still_accepts_legacy_journals(self):
+        self.images[1].unlink()
+        self.assertEqual(list(self.check("colorwalk_model_1")), ["colorwalk_model_1"])
 
     def test_two_exact_receipts_and_untouched_old_rows(self):
         self.assertEqual(timestamp(str(self.since)), self.since)

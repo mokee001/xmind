@@ -21,9 +21,11 @@ from PIL import Image, ImageOps
 
 from . import daily_abstract as abstract
 from . import daily_model
+from . import daily_native as native
 
 ROOT = Path(__file__).resolve().parents[1] / "assets/templates"
-IDS = ("colorwalk_model_1", "cool_model_1")
+IDS = ("colorwalk_model_1", "cool_model_1", *native.IDS)
+MODEL_TEMPLATES = ("cool_model_1", native.CAPTCHA)
 ROUTE = "/api/selection/daily-template"
 CONTRACT = "daily-template-v1"
 
@@ -219,7 +221,7 @@ def source(job, directory, photo_id):
         return path
     if jpeg.exists():
         return jpeg
-    color = job.get("template") == "colorwalk_model_1"
+    color = job.get("template") in ("colorwalk_model_1", *native.IDS)
     data = Path(photo["path"]).read_bytes()
     if hashlib.sha256(data).hexdigest() != photo_id:
         raise HTTPException(422, "照片分析结果无法核对，请重试")
@@ -261,7 +263,7 @@ def current(job):
               "version": job["version"], "state": job["state"], "candidate_count": len(job["photos"]),
               "completed_count": job.get("index", 0)}
     if job.get("next"):
-        result["next"] = {key: value for key, value in job["next"].items() if key in ("id", "photo_id", "action", "slot")}
+        result["next"] = {key: value for key, value in job["next"].items() if key in ("id", "photo_id", "action", "slot", "spec")}
     if job.get("wall"):
         result["wall"] = job["wall"]
     if job.get("error"):
@@ -395,6 +397,9 @@ def reuse_analysis(root, job):
 
 def advance(gateway, job, directory):
     if job["state"] in ("completed", "failed", "render") or job.get("next"):
+        return
+    if job["template"] in native.IDS:
+        native.advance(job, directory, write_json)
         return
     package = ROOT / job["template"] / "package"
     if job["template"] == "colorwalk_model_1":
@@ -537,8 +542,10 @@ def register(gateway):
     @app.get(ROUTE + "/catalog")
     def catalog():
         templates = []
+        model_ready = daily_model.unavailable() is None
         for template in IDS:
-            ready = template != "cool_model_1" or daily_model.unavailable() is None
+            ready = (template not in MODEL_TEMPLATES or model_ready) and (
+                template not in native.IDS or native.ready(template))
             templates.append({**metadata(template), "qualified": ready, "available": ready,
                               "readiness": "ready" if ready else "unavailable", "width": 1800, "height": 2400})
         return {"contract": CONTRACT, "templates": templates}
@@ -556,7 +563,8 @@ def register(gateway):
                 if job["request"] != request:
                     raise HTTPException(409, "任务的照片范围已改变，请重新生成")
                 return current(job)
-            if req.daily_template == "cool_model_1" and daily_model.unavailable() is not None:
+            if (req.daily_template in MODEL_TEMPLATES and daily_model.unavailable() is not None
+                    or req.daily_template in native.IDS and not native.ready(req.daily_template)):
                 raise HTTPException(503, "模板暂不可用")
             try:
                 pool = gateway.selection.candidate_pool(scope)["photos"]
@@ -581,6 +589,8 @@ def register(gateway):
                    "selected": [], "audit": [], "receipts": {}}
             if job["template"] == "colorwalk_model_1":
                 next_color_step(job)
+            elif job["template"] in native.IDS:
+                native.next_evidence(job)
             else:
                 reuse_analysis(job_root, job)
             write_json(directory / "job.json", job)
@@ -624,7 +634,12 @@ def register(gateway):
                 next_step = job.get("next")
                 if not next_step or next_step["id"] != step_id:
                     raise HTTPException(409, "照片处理任务已更新，请重试")
-                if next_step["action"] == "color-evidence":
+                if job["template"] in native.IDS:
+                    try:
+                        native.accept(job, directory, next_step, json.loads(body), source)
+                    except (ValueError, TypeError, KeyError, OSError, OverflowError):
+                        raise HTTPException(422, "照片分析结果无法核对，请重试") from None
+                elif next_step["action"] == "color-evidence":
                     color_result(job, directory, next_step, json.loads(body))
                 else:
                     accepted = False
@@ -678,6 +693,8 @@ def register(gateway):
                 job.pop("next", None)
                 if next_step["action"] == "color-evidence":
                     next_color_step(job)
+                elif job["template"] in native.IDS:
+                    native.next_evidence(job)
                 write_json(directory / "job.json", job)
                 return current(job)
         return await run_in_threadpool(accept)
@@ -687,18 +704,46 @@ def register(gateway):
         directory, job = load(job_id, x_account_token)
         if job["state"] != "render":
             raise HTTPException(409, "画面尚未准备完成")
+        if job["template"] in native.IDS:
+            return {"plan": job["plan"], "files": job["files"]}
         return Response(abstract.mobile_composition(directory / "composition.svg"), media_type="image/svg+xml",
+                        headers={"Cache-Control": "no-store"})
+
+    @app.get(ROUTE + "/{job_id}/material/{file_id}")
+    def material(job_id: str, file_id: str, x_account_token: str = Header(default="")):
+        directory, job = load(job_id, x_account_token)
+        if job["template"] not in native.IDS or job["state"] != "render":
+            raise HTTPException(409, "画面尚未准备完成")
+        item = next((f for f in job["files"] if f["id"] == file_id), None)
+        if item is None:
+            raise HTTPException(404, "照片不在当前任务中")
+        return Response(native.material(job, directory, item, source), media_type="application/octet-stream",
                         headers={"Cache-Control": "no-store"})
 
     @app.post(ROUTE + "/{job_id}/artwork")
     async def artwork(job_id: str, request: Request, x_account_token: str = Header(default="")):
+        from starlette.concurrency import run_in_threadpool
         directory, _ = load(job_id, x_account_token)
         body = await bounded_body(request)
+        return await run_in_threadpool(finish, directory, job_id, x_account_token, body)
+
+    def finish(directory, job_id, x_account_token, body):
         with locked(directory):
             _, job = load(job_id, x_account_token)
             if job["state"] == "completed":
                 return current(job)
             if job["state"] != "render":
                 raise HTTPException(409, "画面尚未准备完成")
+            if job["template"] in native.IDS:
+                if job.get("in_flight"):
+                    return step(gateway, job, directory)
+                try:
+                    native.review(job, directory, body, write_json)
+                except HTTPException:
+                    raise
+                except Exception as exc:
+                    fail_job(job, exc)
+                    write_json(directory / "job.json", job)
+                    return current(job)
             save_wall(gateway, job, directory, body)
             return current(job)

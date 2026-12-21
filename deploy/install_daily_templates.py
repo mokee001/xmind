@@ -8,18 +8,25 @@ from pathlib import Path
 import re
 import shutil
 import stat
+import struct
 import subprocess
 import tempfile
 import time
 import urllib.request
 from zoneinfo import ZoneInfo
 
+if __package__:
+    from . import install_daily_extension as native
+else:
+    import install_daily_extension as native
+
 
 COLOR = "colorwalk_model_1"
 ABSTRACT = "cool_model_1"
-TEMPLATES = {COLOR: ("color", "cloud-png"), ABSTRACT: ("abstract", "ios-svg")}
-CONTRACT = "daily-template-v1"
-MODULES = {"backend/daily_" + name + ".py" for name in ("abstract", "color_worker", "model", "template_routes")}
+TEMPLATES = {**native.OLD, **native.NEW}
+CONTRACT = native.CONTRACT
+MODULES = {"backend/daily_abstract.py", "backend/daily_color_worker.py",
+           "backend/daily_model.py", native.ROUTES, native.NATIVE}
 SELECTION = "http://127.0.0.1:8001"
 CJK_FONT = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
 REGISTRATION = ("# daily-templates-v1\n"
@@ -66,6 +73,42 @@ def checked_path(root, name):
     return path
 
 
+def check_native_packages(sources, app):
+    # Use the same pinned ZIPs, full file inventories and service modules as
+    # the incremental installer. Only inspect bytes already verified above.
+    prefixes = tuple(native.base(t) + "/" for t in native.NEW)
+    files = {}
+    for path, data in sources.items():
+        name = path.relative_to(app).as_posix()
+        if name in (native.NATIVE, native.ROUTES) or name.startswith(prefixes):
+            files[name] = data
+    try:
+        expected = native.validate(files)
+        for template, info in expected.items():
+            prefix = native.base(template) + "/package/"
+            config = json.loads(files[prefix + "config.json"])
+            if template == native.STICKER:
+                # This original handoff names the design people.sticker
+                # and defines its canvas in the fixed background PNG.
+                spec = json.loads(files[prefix + "交付清单.json"])["template"]
+                require(spec["id"] == "people.sticker" and config["template"] == "sticker",
+                        "sticker_source_mismatch")
+                png = files[prefix + "assets/background.png"]
+                require(png[:8] == b"\x89PNG\r\n\x1a\n" and png[12:16] == b"IHDR"
+                        and len(png) >= 24, "invalid_sticker_background")
+                canvas = list(struct.unpack(">II", png[16:24]))
+            else:
+                spec = json.loads(files[prefix + "package-manifest.json"])["template"]
+                require(spec["id"] == config["id"] == template
+                        and spec["theme"] == config["theme"] == info["theme"], "grid_source_mismatch")
+                canvas = config["canvas"]
+            require(spec["version"] == config["version"] == info["packageVersion"]
+                    and canvas == info["canvas"], "source_package_mismatch")
+        return expected
+    except (KeyError, TypeError) as exc:
+        raise ValueError("incomplete_native_package") from exc
+
+
 def read_bundle(bundle, app):
     bundle = Path(bundle).resolve()
     manifest = json.loads(checked_path(bundle, "daily-template-files.json").read_bytes())
@@ -81,7 +124,7 @@ def read_bundle(bundle, app):
         sources[checked_path(app, name)] = data
 
     expected = {}
-    for template, (category, renderer) in TEMPLATES.items():
+    for template, (category, renderer) in native.OLD.items():
         base = Path("assets/templates") / template
         package = base / "package"
         info = json.loads(sources[app / base / "template.json"])
@@ -111,6 +154,7 @@ def read_bundle(bundle, app):
                 require(Path(name).name == name and app / package / "Template" / name in sources,
                         "missing_abstract_asset")
         expected[template] = info
+    expected.update(check_native_packages(sources, app))
     return sources, expected
 
 
