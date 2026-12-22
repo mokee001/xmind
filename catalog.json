@@ -160,6 +160,69 @@
         "displayAckAt": "2026-12-22T16:48:31+08:00",
         "record": "docs/christmas-1.0.0-20261222.md"
       }
+    },
+    {
+      "id": "traveljournal_model_1",
+      "name": "旅行日记",
+      "entry": "traveljournal_model_1",
+      "version": "1.0.0",
+      "canvas": [
+        1800,
+        2400
+      ],
+      "descriptor": "assets/templates/traveljournal_model_1/template.json",
+      "displayAckDate": "2026-12-22",
+      "validation": {
+        "status": "device_verified",
+        "date": "2026-12-22",
+        "version": "1.0.0",
+        "scope": "iPhone 15 Pro 手动发起。125 张本机原片都通过初筛，10 张不同照片入画，裁切复核没有失败。未取得可用城市名，按地点特征使用标题「Views Along the Way」。现场确认白底、编号、10 张照片和标题显示正常。手机与云端成图一致，发布版本与 E590 显示回执匹配。",
+        "startedAt": "2026-12-22T17:32:32+08:00",
+        "displayAckAt": "2026-12-22T17:33:58+08:00",
+        "record": "docs/traveljournal-1.0.0-20261222.md"
+      }
+    },
+    {
+      "id": "calendar_model_1",
+      "name": "那年今日老黄历",
+      "entry": "calendar_model_1",
+      "version": "1.0.0",
+      "canvas": [
+        1800,
+        2400
+      ],
+      "descriptor": "assets/templates/calendar_model_1/template.json",
+      "displayAckDate": "2026-12-22",
+      "validation": {
+        "status": "device_verified",
+        "date": "2026-12-22",
+        "version": "1.0.0",
+        "scope": "iPhone 15 Pro 手动发起。125 张本机原片均有日期，往年 12 月 22 日命中 0 张。原版无匹配版显示 2026 年 12 月 22 日、星期二和对应提示，现场确认红白日历正常。有照片的版式只做了离线回放。手机与云端成图一致，发布版本与 E590 显示回执匹配。",
+        "startedAt": "2026-12-22T17:34:17+08:00",
+        "displayAckAt": "2026-12-22T17:35:28+08:00",
+        "record": "docs/calendar-1.0.0-20261222.md"
+      }
+    },
+    {
+      "id": "dailylife_model_1",
+      "name": "我的日常",
+      "entry": "dailylife_model_1",
+      "version": "0.5.15",
+      "canvas": [
+        1800,
+        2400
+      ],
+      "descriptor": "assets/templates/dailylife_model_1/template.json",
+      "displayAckDate": "2026-12-22",
+      "validation": {
+        "status": "device_verified",
+        "date": "2026-12-22",
+        "version": "0.5.15",
+        "scope": "iPhone 15 Pro 手动发起。125 张本机原片产生 96 个完整候选，28 张证据未决、1 张被排除。4 个位置各使用 1 张不同的照片，现场确认四张完整、画面正常。手机与云端成图一致，发布版本与 E590 显示回执匹配。",
+        "startedAt": "2026-12-22T17:36:21+08:00",
+        "displayAckAt": "2026-12-22T17:38:14+08:00",
+        "record": "docs/dailylife-0.5.15-20261222.md"
+      }
     }
   ]
 }

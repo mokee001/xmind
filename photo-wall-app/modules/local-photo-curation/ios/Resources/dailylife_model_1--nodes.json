@@ -1,0 +1,3581 @@
+{
+  "schema": "echoo-daily-life-canonical-runtime-nodes-v1",
+  "version": "2421298173122865485",
+  "derivation": {
+    "source_file_key": "VwmyVqqHNTt8DfZ3dmkGrD",
+    "source_frame": "84:12411",
+    "source_nodes_sha256": "1cdba3b86848d7ba7aab3b7aea0298220ebe785e2ba7a73ec28132e72c79418b",
+    "source_version": "2421298173122865485",
+    "read_at": "2026-11-13T19:42:07.304635+08:00",
+    "current_online_design_verified": false,
+    "notes": [
+      "Canonical 1:* IDs are renderer-only aliases, not Figma node changes.",
+      "All geometry is from the archived 84 source. Global origin (10027,7018) is subtracted from absolute bounds; child transforms are retained.",
+      "User-photo fills, remote URLs and text contents are omitted; static exports carry design text."
+    ]
+  },
+  "nodes": {
+    "1:85": {
+      "document": {
+        "type": "FRAME",
+        "size": {
+          "x": 1800.0,
+          "y": 2400.0
+        },
+        "relativeTransform": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ]
+        ],
+        "clipsContent": true,
+        "blendMode": "PASS_THROUGH",
+        "effects": [],
+        "fillGeometry": [
+          {
+            "path": "M0 0L1800 0L1800 2400L0 2400L0 0Z",
+            "windingRule": "NONZERO"
+          }
+        ],
+        "strokeGeometry": [],
+        "strokes": [],
+        "id": "1:85",
+        "source_node_id": "84:12411",
+        "absoluteBoundingBox": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 1800.0,
+          "height": 2400.0
+        },
+        "absoluteRenderBounds": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 1800.0,
+          "height": 2400.0
+        },
+        "children": [
+          {
+            "type": "TEXT",
+            "size": {
+              "x": 971.0,
+              "y": 296.0
+            },
+            "relativeTransform": [
+              [
+                1.0,
+                0.0,
+                114.0
+              ],
+              [
+                0.0,
+                1.0,
+                122.0
+              ]
+            ],
+            "blendMode": "PASS_THROUGH",
+            "effects": [],
+            "fillGeometry": [],
+            "strokeGeometry": [],
+            "strokes": [],
+            "id": "1:86",
+            "source_node_id": "84:12412",
+            "absoluteBoundingBox": {
+              "x": 114.0,
+              "y": 122.0,
+              "width": 971.0,
+              "height": 296.0
+            },
+            "absoluteRenderBounds": {
+              "x": 118.638671875,
+              "y": 169.5205078125,
+              "width": 951.3525390625,
+              "height": 192.10498046875
+            }
+          },
+          {
+            "type": "RECTANGLE",
+            "size": {
+              "x": 299.0,
+              "y": 299.0
+            },
+            "relativeTransform": [
+              [
+                1.0,
+                0.0,
+                39.0
+              ],
+              [
+                0.0,
+                1.0,
+                1148.0
+              ]
+            ],
+            "blendMode": "PASS_THROUGH",
+            "effects": [],
+            "fillGeometry": [
+              {
+                "path": "M0 0L299 0L299 299L0 299L0 0Z",
+                "windingRule": "NONZERO"
+              }
+            ],
+            "strokeGeometry": [],
+            "strokes": [],
+            "id": "1:87",
+            "source_node_id": "84:12413",
+            "absoluteBoundingBox": {
+              "x": 39.0,
+              "y": 1148.0,
+              "width": 299.0,
+              "height": 299.0
+            },
+            "absoluteRenderBounds": {
+              "x": 39.0,
+              "y": 1148.0,
+              "width": 299.0,
+              "height": 299.0
+            }
+          },
+          {
+            "type": "GROUP",
+            "size": {
+              "x": 293.3988342285156,
+              "y": 87.94219970703125
+            },
+            "relativeTransform": [
+              [
+                1.0,
+                0.0,
+                28.0
+              ],
+              [
+                0.0,
+                1.0,
+                373.0
+              ]
+            ],
+            "clipsContent": false,
+            "blendMode": "PASS_THROUGH",
+            "effects": [],
+            "cornerSmoothing": 0.0,
+            "fillGeometry": [],
+            "strokeGeometry": [],
+            "strokes": [],
+            "id": "1:88",
+            "source_node_id": "84:12414",
+            "absoluteBoundingBox": {
+              "x": 28.0,
+              "y": 373.0,
+              "width": 293.3988342285156,
+              "height": 87.94219970703125
+            },
+            "absoluteRenderBounds": {
+              "x": 28.0,
+              "y": 373.0,
+              "width": 293.3988342285156,
+              "height": 87.9423828125
+            },
+            "children": [
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 32.27383804321289,
+                  "y": 35.20782470703125
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    261.125
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    52.734375
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M0 0L17.6039 0C15.6479 15.6479 20.5379 27.3839 32.2738 35.2078C18.5819 33.2518 7.82396 28.3619 0 20.5379L0 0Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:89",
+                "source_node_id": "84:12415",
+                "absoluteBoundingBox": {
+                  "x": 289.125,
+                  "y": 425.734375,
+                  "width": 32.27383804321289,
+                  "height": 35.20782470703125
+                },
+                "absoluteRenderBounds": {
+                  "x": 289.125,
+                  "y": 425.734375,
+                  "width": 32.2734375,
+                  "height": 35.2080078125
+                }
+              },
+              {
+                "type": "RECTANGLE",
+                "size": {
+                  "x": 293.3985290527344,
+                  "y": 73.2421875
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    0.0
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "cornerRadius": 38.141807556152344,
+                "cornerSmoothing": 0.0,
+                "fillGeometry": [
+                  {
+                    "path": "M0 36.6211C0 16.3958 16.3958 0 36.6211 0L256.777 0C277.003 0 293.399 16.3958 293.399 36.6211L293.399 36.6211C293.399 56.8464 277.003 73.2422 256.777 73.2422L36.6211 73.2422C16.3958 73.2422 0 56.8464 0 36.6211L0 36.6211Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:90",
+                "source_node_id": "84:12416",
+                "absoluteBoundingBox": {
+                  "x": 28.0,
+                  "y": 373.0,
+                  "width": 293.3985290527344,
+                  "height": 73.2421875
+                },
+                "absoluteRenderBounds": {
+                  "x": 28.0,
+                  "y": 373.0,
+                  "width": 293.3984375,
+                  "height": 73.2421875
+                }
+              },
+              {
+                "type": "TEXT",
+                "size": {
+                  "x": 205.0,
+                  "y": 35.0
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    44.0
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    19.12109375
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:91",
+                "source_node_id": "84:12417",
+                "absoluteBoundingBox": {
+                  "x": 72.0,
+                  "y": 392.12109375,
+                  "width": 205.0,
+                  "height": 35.0
+                },
+                "absoluteRenderBounds": {
+                  "x": 74.5322265625,
+                  "y": 398.923828125,
+                  "width": 200.2587890625,
+                  "height": 21.4833984375
+                }
+              }
+            ]
+          },
+          {
+            "type": "RECTANGLE",
+            "size": {
+              "x": 434.54473876953125,
+              "y": 338.43145751953125
+            },
+            "relativeTransform": [
+              [
+                0.9991538524627686,
+                0.04112902656197548,
+                1422.0
+              ],
+              [
+                -0.04112902656197548,
+                0.9991538524627686,
+                -0.1275978982448578
+              ]
+            ],
+            "blendMode": "PASS_THROUGH",
+            "effects": [],
+            "fillGeometry": [
+              {
+                "path": "M0 0L434.545 0L434.545 338.431L0 338.431L0 0Z",
+                "windingRule": "NONZERO"
+              }
+            ],
+            "strokeGeometry": [],
+            "strokes": [],
+            "id": "1:92",
+            "source_node_id": "84:12418",
+            "absoluteBoundingBox": {
+              "x": 1422.0,
+              "y": -17.99984350946852,
+              "width": 448.0964062147341,
+              "height": 356.01749667844797
+            },
+            "absoluteRenderBounds": {
+              "x": 1422.0,
+              "y": 0.0,
+              "width": 378.0,
+              "height": 338.017578125
+            }
+          },
+          {
+            "type": "GROUP",
+            "size": {
+              "x": 765.3333129882812,
+              "y": 574.0
+            },
+            "relativeTransform": [
+              [
+                1.0,
+                0.0,
+                23.83333396911621
+              ],
+              [
+                0.0,
+                1.0,
+                489.0
+              ]
+            ],
+            "clipsContent": false,
+            "blendMode": "PASS_THROUGH",
+            "effects": [],
+            "fillGeometry": [],
+            "strokeGeometry": [],
+            "strokes": [],
+            "id": "1:93",
+            "source_node_id": "84:12419",
+            "absoluteBoundingBox": {
+              "x": 23.8330078125,
+              "y": 489.0,
+              "width": 765.3333129882812,
+              "height": 574.0
+            },
+            "absoluteRenderBounds": {
+              "x": 23.8330078125,
+              "y": 489.0,
+              "width": 765.3333129882812,
+              "height": 574.0
+            },
+            "children": [
+              {
+                "type": "FRAME",
+                "size": {
+                  "x": 765.3333129882812,
+                  "y": 574.0
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    0.00032552084303461015
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    0.0
+                  ]
+                ],
+                "clipsContent": false,
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:94",
+                "source_node_id": "84:12420",
+                "absoluteBoundingBox": {
+                  "x": 23.8330078125,
+                  "y": 489.0,
+                  "width": 765.3333129882812,
+                  "height": 574.0
+                },
+                "absoluteRenderBounds": {
+                  "x": 23.8330078125,
+                  "y": 489.0,
+                  "width": 765.3333129882812,
+                  "height": 574.0
+                },
+                "children": [
+                  {
+                    "type": "RECTANGLE",
+                    "size": {
+                      "x": 765.333251953125,
+                      "y": 573.9999389648438
+                    },
+                    "relativeTransform": [
+                      [
+                        1.0,
+                        0.0,
+                        0.00032552084303461015
+                      ],
+                      [
+                        0.0,
+                        1.0,
+                        -9.094947017729282e-13
+                      ]
+                    ],
+                    "blendMode": "PASS_THROUGH",
+                    "effects": [],
+                    "fillGeometry": [
+                      {
+                        "path": "M0 0L765.333 0L765.333 574L0 574L0 0Z",
+                        "windingRule": "NONZERO"
+                      }
+                    ],
+                    "strokeGeometry": [],
+                    "strokes": [],
+                    "id": "1:95",
+                    "source_node_id": "84:12421",
+                    "absoluteBoundingBox": {
+                      "x": 23.8330078125,
+                      "y": 489.0,
+                      "width": 765.333251953125,
+                      "height": 573.9999389648438
+                    },
+                    "absoluteRenderBounds": {
+                      "x": 23.8330078125,
+                      "y": 489.0,
+                      "width": 765.3330078125,
+                      "height": 574.0
+                    }
+                  },
+                  {
+                    "type": "FRAME",
+                    "size": {
+                      "x": 720.6888427734375,
+                      "y": 456.6488952636719
+                    },
+                    "relativeTransform": [
+                      [
+                        1.0,
+                        0.0,
+                        22.3216495513916
+                      ],
+                      [
+                        0.0,
+                        1.0,
+                        22.321842193603516
+                      ]
+                    ],
+                    "clipsContent": true,
+                    "blendMode": "PASS_THROUGH",
+                    "effects": [],
+                    "cornerRadius": 40.817771911621094,
+                    "cornerSmoothing": 0.0,
+                    "fillGeometry": [
+                      {
+                        "path": "M0 40.8178C0 18.2748 18.2747 0 40.8178 0L679.871 0C702.414 0 720.689 18.2747 720.689 40.8178L720.689 415.831C720.689 438.374 702.414 456.649 679.871 456.649L40.8177 456.649C18.2747 456.649 0 438.374 0 415.831L0 40.8178Z",
+                        "windingRule": "NONZERO"
+                      }
+                    ],
+                    "strokeGeometry": [],
+                    "strokes": [],
+                    "id": "1:96",
+                    "source_node_id": "84:12422",
+                    "absoluteBoundingBox": {
+                      "x": 46.154296875,
+                      "y": 511.32177734375,
+                      "width": 720.6888427734375,
+                      "height": 456.6488952636719
+                    },
+                    "absoluteRenderBounds": {
+                      "x": 46.154296875,
+                      "y": 511.32177734375,
+                      "width": 720.6888427734375,
+                      "height": 456.64892578125
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "FRAME",
+            "size": {
+              "x": 733.7578735351562,
+              "y": 878.3407592773438
+            },
+            "relativeTransform": [
+              [
+                0.9813255071640015,
+                -0.19235438108444214,
+                1130.143798828125
+              ],
+              [
+                0.19235438108444214,
+                0.9813255071640015,
+                235.75802612304688
+              ]
+            ],
+            "clipsContent": false,
+            "blendMode": "PASS_THROUGH",
+            "effects": [],
+            "fillGeometry": [],
+            "strokeGeometry": [],
+            "strokes": [],
+            "id": "1:97",
+            "source_node_id": "84:12423",
+            "absoluteBoundingBox": {
+              "x": 961.1908615554676,
+              "y": 235.7578125,
+              "width": 889.0080105144989,
+              "height": 1003.0797326903448
+            },
+            "absoluteRenderBounds": {
+              "x": 961.1904296875,
+              "y": 235.7578125,
+              "width": 838.8095703125,
+              "height": 1277.6865234375
+            },
+            "children": [
+              {
+                "type": "FRAME",
+                "size": {
+                  "x": 577.3832397460938,
+                  "y": 591.8506469726562
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    -2.614399948052655e-17,
+                    87.6393051147461
+                  ],
+                  [
+                    2.614399948052655e-17,
+                    1.0,
+                    78.91302490234375
+                  ]
+                ],
+                "clipsContent": true,
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M0 0L577.383 0L577.383 591.851L0 591.851L0 0Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:98",
+                "source_node_id": "84:12424",
+                "absoluteBoundingBox": {
+                  "x": 1087.121731982148,
+                  "y": 330.05517578125,
+                  "width": 680.4459654646816,
+                  "height": 691.8603320356742
+                },
+                "absoluteRenderBounds": {
+                  "x": 1087.121731982148,
+                  "y": 330.05517578125,
+                  "width": 680.4459654646816,
+                  "height": 691.8603515625
+                }
+              },
+              {
+                "type": "RECTANGLE",
+                "visible": false,
+                "size": {
+                  "x": 733.7578735351562,
+                  "y": 878.3407592773438
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    -2.5162170835011834e-17,
+                    0.0001663163275225088
+                  ],
+                  [
+                    1.0064868334004734e-16,
+                    1.0,
+                    0.0001327955978922546
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M0 0L733.758 0L733.758 878.341L0 878.341L0 0Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:99",
+                "source_node_id": "84:12425",
+                "absoluteBoundingBox": {
+                  "x": 961.1908615554676,
+                  "y": 235.7578125,
+                  "width": 889.0080105144989,
+                  "height": 1003.0797326903448
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 733.7578735351562,
+                  "y": 878.3407592773438
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    0.00016631631297059357
+                  ],
+                  [
+                    2.5162170835011834e-17,
+                    1.0,
+                    0.0001327955978922546
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M0 0L733.758 0L733.758 878.341L0 878.341L0 0ZM87.6389 406.576L96.2307 404.86L96.2307 401.429L97.9485 401.429L97.9485 391.136L92.7942 387.705L92.7942 380.843L91.0754 380.843L91.0754 377.412L89.3567 377.412L89.3567 367.119L92.7942 365.403L92.7942 361.972L94.512 361.972L94.512 360.257L96.2307 360.257L96.2307 358.541L97.9485 358.541L97.9485 356.826L108.259 348.249L108.259 344.817L109.978 344.817L108.259 339.671L104.823 339.671L104.823 337.955L89.3567 337.955L89.3567 334.524L92.7942 334.524L92.7942 332.809L89.3567 332.809L89.3567 223.016L91.0754 223.016L91.0754 219.585L92.7942 219.585L94.512 216.154L101.386 214.439L101.386 216.154L108.259 216.154L109.978 219.585L116.851 221.3L116.851 224.731L123.725 224.731L123.725 217.87L122.006 217.87L122.006 216.154L123.725 216.154L123.725 209.292L122.006 209.292L122.006 205.862L115.133 200.714L115.133 197.283L123.725 197.283L123.725 195.568L116.851 193.852L116.851 195.568L111.697 197.283L111.697 192.137L115.133 192.137L115.133 188.706L118.57 186.991L118.57 181.844L122.006 180.129L122.006 171.551L111.697 171.551L109.978 174.982L104.823 174.982L104.823 173.266L94.512 174.982L94.512 173.266L92.7942 173.266L94.512 168.12L92.7942 168.12L91.0754 162.974L89.3567 162.974L89.3567 82.3444L91.0754 82.3444L91.0754 80.6293L94.512 80.6293L94.512 78.9133L359.146 78.9133L359.146 80.6293L364.302 80.6293L364.302 78.9133L376.33 78.9133L376.33 80.6293L522.394 80.6293L524.113 85.7756L527.549 85.7756L527.549 89.2067L530.987 89.2067L530.987 90.9218L537.86 87.4907L537.86 82.3444L539.579 82.3444L539.579 80.6293L665.021 80.6293L665.021 574.696L661.585 574.696L661.585 572.98L658.148 571.265L654.712 559.256L647.838 557.54L644.401 552.394L635.809 552.394L635.809 554.109L632.372 555.825L632.372 559.256L634.091 559.256L634.091 560.971L632.372 560.971L632.372 562.688L634.091 562.688L634.091 584.989L632.372 584.989L632.372 588.42L628.935 588.42L628.935 590.136L620.344 590.136L620.344 591.851L610.033 591.851L608.314 596.997L603.159 596.997L601.441 602.144L599.722 602.144L599.722 605.574L601.441 605.574L606.596 612.437L610.033 612.437L610.033 614.153L620.344 614.153L620.344 615.868L623.78 615.868L627.217 621.014L634.091 621.014L634.091 622.73L630.654 622.73L630.654 624.445L632.372 624.445L630.654 629.592L634.091 631.307L632.372 645.032L634.091 645.032L634.091 648.462L635.809 648.462L635.809 653.609L649.556 651.893L649.556 648.462L654.712 646.747L656.43 638.17L663.304 633.023L663.304 636.454L665.021 636.454L665.021 639.885L663.304 639.885L663.304 670.764L137.472 670.764L137.472 669.049L132.317 669.049L132.317 670.764L97.9485 670.764L97.9485 669.049L92.7942 669.049L92.7942 670.764L91.0754 670.764L91.0754 669.049L89.3567 669.049L89.3567 660.471L87.6389 660.471L87.6389 657.04L89.3567 657.04L89.3567 511.221L87.6389 511.221L87.6389 506.075L89.3567 506.075L89.3567 500.929L87.6389 500.929L87.6389 411.722L89.3567 411.722L89.3567 408.291L87.6389 408.291L87.6389 406.576Z",
+                    "windingRule": "EVENODD"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:100",
+                "source_node_id": "84:12426",
+                "absoluteBoundingBox": {
+                  "x": 961.1908615554676,
+                  "y": 235.7578125,
+                  "width": 889.0080105144989,
+                  "height": 1003.0797326903448
+                },
+                "absoluteRenderBounds": {
+                  "x": 961.1904296875,
+                  "y": 235.7578125,
+                  "width": 838.8095703125,
+                  "height": 1003.080078125
+                }
+              },
+              {
+                "type": "RECTANGLE",
+                "size": {
+                  "x": 550.4615478515625,
+                  "y": 550.4615478515625
+                },
+                "relativeTransform": [
+                  [
+                    0.9813255667686462,
+                    0.19235439598560333,
+                    306.4273376464844
+                  ],
+                  [
+                    -0.19235439598560333,
+                    0.9813255667686462,
+                    680.9998779296875
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M0 0L550.462 0L550.462 550.462L0 550.462L0 0Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:101",
+                "source_node_id": "84:12427",
+                "absoluteBoundingBox": {
+                  "x": 1299.85546875,
+                  "y": 962.982908418071,
+                  "width": 550.4615495897415,
+                  "height": 550.4615495897415
+                },
+                "absoluteRenderBounds": {
+                  "x": 1299.85546875,
+                  "y": 962.98291015625,
+                  "width": 500.14453125,
+                  "height": 550.46142578125
+                }
+              }
+            ]
+          },
+          {
+            "type": "TEXT",
+            "size": {
+              "x": 928.0,
+              "y": 291.0
+            },
+            "relativeTransform": [
+              [
+                1.0,
+                0.0,
+                377.0
+              ],
+              [
+                0.0,
+                1.0,
+                1084.0
+              ]
+            ],
+            "blendMode": "PASS_THROUGH",
+            "effects": [],
+            "fillGeometry": [],
+            "strokeGeometry": [],
+            "strokes": [],
+            "id": "1:102",
+            "source_node_id": "84:12428",
+            "absoluteBoundingBox": {
+              "x": 377.0,
+              "y": 1084.0,
+              "width": 928.0,
+              "height": 291.0
+            },
+            "absoluteRenderBounds": {
+              "x": 392.2998046875,
+              "y": 1130.90380859375,
+              "width": 902.5712890625,
+              "height": 235.60693359375
+            }
+          },
+          {
+            "type": "RECTANGLE",
+            "size": {
+              "x": 392.0,
+              "y": 392.0
+            },
+            "relativeTransform": [
+              [
+                1.0,
+                0.0,
+                1533.0
+              ],
+              [
+                0.0,
+                1.0,
+                117.0
+              ]
+            ],
+            "blendMode": "PASS_THROUGH",
+            "effects": [],
+            "fillGeometry": [
+              {
+                "path": "M0 0L392 0L392 392L0 392L0 0Z",
+                "windingRule": "NONZERO"
+              }
+            ],
+            "strokeGeometry": [],
+            "strokes": [],
+            "id": "1:103",
+            "source_node_id": "84:12429",
+            "absoluteBoundingBox": {
+              "x": 1533.0,
+              "y": 117.0,
+              "width": 392.0,
+              "height": 392.0
+            },
+            "absoluteRenderBounds": {
+              "x": 1533.0,
+              "y": 117.0,
+              "width": 267.0,
+              "height": 392.0
+            }
+          },
+          {
+            "type": "TEXT",
+            "size": {
+              "x": 279.0,
+              "y": 296.0
+            },
+            "relativeTransform": [
+              [
+                1.0,
+                0.0,
+                795.0
+              ],
+              [
+                0.0,
+                1.0,
+                577.0
+              ]
+            ],
+            "blendMode": "PASS_THROUGH",
+            "effects": [],
+            "fillGeometry": [],
+            "strokeGeometry": [],
+            "strokes": [],
+            "id": "1:104",
+            "source_node_id": "84:12430",
+            "absoluteBoundingBox": {
+              "x": 795.0,
+              "y": 577.0,
+              "width": 279.0,
+              "height": 296.0
+            },
+            "absoluteRenderBounds": {
+              "x": 807.6416015625,
+              "y": 652.54541015625,
+              "width": 262.6904296875,
+              "height": 186.36376953125
+            }
+          },
+          {
+            "type": "FRAME",
+            "size": {
+              "x": 1000.0,
+              "y": 645.3488159179688
+            },
+            "relativeTransform": [
+              [
+                1.0,
+                0.0,
+                746.0
+              ],
+              [
+                0.0,
+                1.0,
+                1403.0
+              ]
+            ],
+            "clipsContent": false,
+            "blendMode": "PASS_THROUGH",
+            "effects": [
+              {
+                "type": "DROP_SHADOW",
+                "visible": true,
+                "color": {
+                  "r": 0.0,
+                  "g": 0.0,
+                  "b": 0.0,
+                  "a": 0.14000000059604645
+                },
+                "blendMode": "NORMAL",
+                "offset": {
+                  "x": 5.0,
+                  "y": 4.0
+                },
+                "radius": 4.699999809265137,
+                "showShadowBehindNode": false
+              }
+            ],
+            "fillGeometry": [
+              {
+                "path": "M0 0L1000 0L1000 645.349L0 645.349L0 0Z",
+                "windingRule": "NONZERO"
+              }
+            ],
+            "strokeGeometry": [],
+            "strokes": [],
+            "id": "1:105",
+            "source_node_id": "84:12431",
+            "absoluteBoundingBox": {
+              "x": 746.0,
+              "y": 1403.0,
+              "width": 1000.0,
+              "height": 645.3488159179688
+            },
+            "absoluteRenderBounds": {
+              "x": 746.0,
+              "y": 1402.2998046875,
+              "width": 1009.5361328125,
+              "height": 654.7490234375
+            },
+            "children": [
+              {
+                "type": "RECTANGLE",
+                "size": {
+                  "x": 999.836181640625,
+                  "y": 645.3488159179688
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    0.0
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M0 0L999.836 0L999.836 645.349L0 645.349L0 0Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:106",
+                "source_node_id": "84:12432",
+                "absoluteBoundingBox": {
+                  "x": 746.0,
+                  "y": 1403.0,
+                  "width": 999.836181640625,
+                  "height": 645.3488159179688
+                },
+                "absoluteRenderBounds": {
+                  "x": 746.0,
+                  "y": 1403.0,
+                  "width": 999.8359375,
+                  "height": 645.3486328125
+                }
+              },
+              {
+                "type": "FRAME",
+                "size": {
+                  "x": 936.4341430664062,
+                  "y": 482.5581359863281
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    31.783084869384766
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    31.783843994140625
+                  ]
+                ],
+                "clipsContent": true,
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "cornerRadius": 71.70542907714844,
+                "cornerSmoothing": 0.0,
+                "fillGeometry": [
+                  {
+                    "path": "M0 71.7054C0 32.1036 32.1036 0 71.7054 0L864.729 0C904.331 0 936.434 32.1036 936.434 71.7054L936.434 410.853C936.434 450.455 904.331 482.558 864.729 482.558L71.7055 482.558C32.1037 482.558 0 450.455 0 410.853L0 71.7054Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:107",
+                "source_node_id": "84:12433",
+                "absoluteBoundingBox": {
+                  "x": 777.783203125,
+                  "y": 1434.7841796875,
+                  "width": 936.4341430664062,
+                  "height": 482.5581359863281
+                },
+                "absoluteRenderBounds": {
+                  "x": 777.783203125,
+                  "y": 1434.7841796875,
+                  "width": 936.4345703125,
+                  "height": 482.55859375
+                }
+              }
+            ]
+          },
+          {
+            "type": "RECTANGLE",
+            "size": {
+              "x": 468.0,
+              "y": 828.0
+            },
+            "relativeTransform": [
+              [
+                1.0,
+                0.0,
+                1246.0
+              ],
+              [
+                0.0,
+                1.0,
+                1806.0
+              ]
+            ],
+            "blendMode": "PASS_THROUGH",
+            "effects": [],
+            "fillGeometry": [
+              {
+                "path": "M0 0L468 0L468 828L0 828L0 0Z",
+                "windingRule": "NONZERO"
+              }
+            ],
+            "strokeGeometry": [],
+            "strokes": [],
+            "id": "1:108",
+            "source_node_id": "84:12434",
+            "absoluteBoundingBox": {
+              "x": 1246.0,
+              "y": 1806.0,
+              "width": 468.0,
+              "height": 828.0
+            },
+            "absoluteRenderBounds": {
+              "x": 1246.0,
+              "y": 1806.0,
+              "width": 468.0,
+              "height": 594.0
+            }
+          },
+          {
+            "type": "GROUP",
+            "size": {
+              "x": 300.3985290527344,
+              "y": 81.2421875
+            },
+            "relativeTransform": [
+              [
+                1.0,
+                0.0,
+                1480.0
+              ],
+              [
+                0.0,
+                1.0,
+                2277.0
+              ]
+            ],
+            "clipsContent": false,
+            "blendMode": "PASS_THROUGH",
+            "effects": [],
+            "cornerSmoothing": 0.0,
+            "fillGeometry": [],
+            "strokeGeometry": [],
+            "strokes": [],
+            "id": "1:109",
+            "source_node_id": "84:12435",
+            "absoluteBoundingBox": {
+              "x": 1480.0,
+              "y": 2277.0,
+              "width": 300.3985290527344,
+              "height": 81.2421875
+            },
+            "absoluteRenderBounds": {
+              "x": 1480.0,
+              "y": 2277.0,
+              "width": 300.3985290527344,
+              "height": 81.2421875
+            },
+            "children": [
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 38.141807556152344,
+                  "y": 32.27383804321289
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    0.0
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M0 0C17.6039 1.95599 30.3178 9.77995 38.1418 23.4719L17.6039 32.2738C17.6039 22.4939 11.7359 11.7359 0 0Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:110",
+                "source_node_id": "84:12436",
+                "absoluteBoundingBox": {
+                  "x": 1480.0,
+                  "y": 2277.0,
+                  "width": 38.141807556152344,
+                  "height": 32.27383804321289
+                },
+                "absoluteRenderBounds": {
+                  "x": 1480.0,
+                  "y": 2277.0,
+                  "width": 38.1416015625,
+                  "height": 32.2734375
+                }
+              },
+              {
+                "type": "RECTANGLE",
+                "size": {
+                  "x": 293.3985290527344,
+                  "y": 73.2421875
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    7.0
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    8.0
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "cornerRadius": 38.141807556152344,
+                "cornerSmoothing": 0.0,
+                "fillGeometry": [
+                  {
+                    "path": "M0 36.6211C0 16.3958 16.3958 0 36.6211 0L256.777 0C277.003 0 293.399 16.3958 293.399 36.6211L293.399 36.6211C293.399 56.8464 277.003 73.2422 256.777 73.2422L36.6211 73.2422C16.3958 73.2422 0 56.8464 0 36.6211L0 36.6211Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:111",
+                "source_node_id": "84:12437",
+                "absoluteBoundingBox": {
+                  "x": 1487.0,
+                  "y": 2285.0,
+                  "width": 293.3985290527344,
+                  "height": 73.2421875
+                },
+                "absoluteRenderBounds": {
+                  "x": 1487.0,
+                  "y": 2285.0,
+                  "width": 293.3984375,
+                  "height": 73.2421875
+                }
+              },
+              {
+                "type": "TEXT",
+                "size": {
+                  "x": 68.0,
+                  "y": 35.0
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    113.0
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    27.91015625
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:112",
+                "source_node_id": "84:12438",
+                "absoluteBoundingBox": {
+                  "x": 1593.0,
+                  "y": 2304.91015625,
+                  "width": 68.0,
+                  "height": 35.0
+                },
+                "absoluteRenderBounds": {
+                  "x": 1595.5322265625,
+                  "y": 2311.345703125,
+                  "width": 64.162109375,
+                  "height": 27.4453125
+                }
+              }
+            ]
+          },
+          {
+            "type": "RECTANGLE",
+            "size": {
+              "x": 440.70001220703125,
+              "y": 171.7012939453125
+            },
+            "relativeTransform": [
+              [
+                1.0,
+                0.0,
+                666.0
+              ],
+              [
+                0.0,
+                1.0,
+                2207.0
+              ]
+            ],
+            "blendMode": "PASS_THROUGH",
+            "effects": [],
+            "fillGeometry": [
+              {
+                "path": "M0 0L440.7 0L440.7 171.701L0 171.701L0 0Z",
+                "windingRule": "NONZERO"
+              }
+            ],
+            "strokeGeometry": [],
+            "strokes": [],
+            "id": "1:113",
+            "source_node_id": "84:12439",
+            "absoluteBoundingBox": {
+              "x": 666.0,
+              "y": 2207.0,
+              "width": 440.70001220703125,
+              "height": 171.7012939453125
+            },
+            "absoluteRenderBounds": {
+              "x": 666.0,
+              "y": 2207.0,
+              "width": 440.7001953125,
+              "height": 171.701171875
+            }
+          },
+          {
+            "type": "GROUP",
+            "size": {
+              "x": 648.5755615234375,
+              "y": 785.6798706054688
+            },
+            "relativeTransform": [
+              [
+                0.9854024648666382,
+                0.17024095356464386,
+                39.0
+              ],
+              [
+                -0.17024095356464386,
+                0.9854024648666382,
+                1600.4140625
+              ]
+            ],
+            "clipsContent": false,
+            "blendMode": "PASS_THROUGH",
+            "effects": [],
+            "fillGeometry": [],
+            "strokeGeometry": [],
+            "strokes": [],
+            "id": "1:114",
+            "source_node_id": "84:12440",
+            "absoluteBoundingBox": {
+              "x": 39.0,
+              "y": 1489.9999404475257,
+              "width": 772.8628473458812,
+              "height": 884.6250031432046
+            },
+            "absoluteRenderBounds": {
+              "x": 39.0,
+              "y": 1489.9999404475257,
+              "width": 772.86328125,
+              "height": 884.6250595524743
+            },
+            "children": [
+              {
+                "type": "RECTANGLE",
+                "size": {
+                  "x": 648.5755615234375,
+                  "y": 785.6798706054688
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    0.0
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M0 0L648.576 0L648.576 785.68L0 785.68L0 0Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:115",
+                "source_node_id": "84:12441",
+                "absoluteBoundingBox": {
+                  "x": 39.0,
+                  "y": 1489.9999404475257,
+                  "width": 772.8628473458812,
+                  "height": 884.6250031432046
+                },
+                "absoluteRenderBounds": {
+                  "x": 39.0,
+                  "y": 1490.0,
+                  "width": 772.86328125,
+                  "height": 884.625
+                }
+              },
+              {
+                "type": "FRAME",
+                "size": {
+                  "x": 539.9237670898438,
+                  "y": 555.6718139648438
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    1.014233148226461e-16,
+                    53.09486389160156
+                  ],
+                  [
+                    6.76155763023219e-17,
+                    1.0,
+                    56.20819091796875
+                  ]
+                ],
+                "clipsContent": true,
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M0 0L539.924 0L539.924 555.672L0 555.672L0 0Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:116",
+                "source_node_id": "84:12442",
+                "absoluteBoundingBox": {
+                  "x": 100.888671875,
+                  "y": 1554.8455583509094,
+                  "width": 626.640310408784,
+                  "height": 639.4775120994636
+                },
+                "absoluteRenderBounds": {
+                  "x": 100.888671875,
+                  "y": 1554.8455583509094,
+                  "width": 626.640625,
+                  "height": 639.4776838365906
+                }
+              }
+            ]
+          },
+          {
+            "type": "RECTANGLE",
+            "size": {
+              "x": 171.03448486328125,
+              "y": 240.0
+            },
+            "relativeTransform": [
+              [
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                2160.0
+              ]
+            ],
+            "blendMode": "PASS_THROUGH",
+            "effects": [],
+            "fillGeometry": [
+              {
+                "path": "M0 0L171.034 0L171.034 240L0 240L0 0Z",
+                "windingRule": "NONZERO"
+              }
+            ],
+            "strokeGeometry": [],
+            "strokes": [],
+            "id": "1:117",
+            "source_node_id": "84:12443",
+            "absoluteBoundingBox": {
+              "x": 0.0,
+              "y": 2160.0,
+              "width": 171.03448486328125,
+              "height": 240.0
+            },
+            "absoluteRenderBounds": {
+              "x": 0.0,
+              "y": 2160.0,
+              "width": 171.0341796875,
+              "height": 240.0
+            }
+          },
+          {
+            "type": "TEXT",
+            "size": {
+              "x": 304.0,
+              "y": 60.0
+            },
+            "relativeTransform": [
+              [
+                1.0,
+                0.0,
+                1184.0
+              ],
+              [
+                0.0,
+                1.0,
+                92.0
+              ]
+            ],
+            "blendMode": "PASS_THROUGH",
+            "effects": [],
+            "fillGeometry": [],
+            "strokeGeometry": [],
+            "strokes": [],
+            "id": "1:118",
+            "source_node_id": "84:12444",
+            "absoluteBoundingBox": {
+              "x": 1184.0,
+              "y": 92.0,
+              "width": 304.0,
+              "height": 60.0
+            },
+            "absoluteRenderBounds": {
+              "x": 1185.0498046875,
+              "y": 102.03173828125,
+              "width": 298.228515625,
+              "height": 47.61083984375
+            }
+          },
+          {
+            "type": "TEXT",
+            "size": {
+              "x": 152.0,
+              "y": 60.0
+            },
+            "relativeTransform": [
+              [
+                1.0,
+                0.0,
+                72.0
+              ],
+              [
+                0.0,
+                1.0,
+                79.0
+              ]
+            ],
+            "blendMode": "PASS_THROUGH",
+            "effects": [],
+            "fillGeometry": [],
+            "strokeGeometry": [],
+            "strokes": [],
+            "id": "1:119",
+            "source_node_id": "84:12445",
+            "absoluteBoundingBox": {
+              "x": 72.0,
+              "y": 79.0,
+              "width": 152.0,
+              "height": 60.0
+            },
+            "absoluteRenderBounds": {
+              "x": 76.7939453125,
+              "y": 85.76708984375,
+              "width": 143.1708984375,
+              "height": 44.82958984375
+            }
+          },
+          {
+            "type": "GROUP",
+            "size": {
+              "x": 263.88958740234375,
+              "y": 247.99990844726562
+            },
+            "relativeTransform": [
+              [
+                1.0,
+                0.0,
+                673.0
+              ],
+              [
+                0.0,
+                1.0,
+                940.0
+              ]
+            ],
+            "clipsContent": false,
+            "blendMode": "PASS_THROUGH",
+            "effects": [],
+            "fillGeometry": [],
+            "strokeGeometry": [],
+            "strokes": [],
+            "id": "1:120",
+            "source_node_id": "84:12446",
+            "absoluteBoundingBox": {
+              "x": 673.0,
+              "y": 940.0,
+              "width": 263.88958740234375,
+              "height": 247.99990844726562
+            },
+            "absoluteRenderBounds": {
+              "x": 673.0,
+              "y": 940.0,
+              "width": 263.88958740234375,
+              "height": 248.0
+            },
+            "children": [
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 203.1473846435547,
+                  "y": 247.9998321533203
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    60.741458892822266
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    0.0
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M91.1019 8.77159C97.687 2.99307 103.381 -0.59839 112.302 0.082465C123.727 0.954187 136.116 8.30074 134.943 21.193C134.288 28.4098 130.939 31.3517 127.923 37.2458C125.961 42.4835 126.221 47.8074 124.349 52.7598C123.002 56.3158 119.071 57.8688 119.355 62.4041C120.076 65.0217 120.617 68.4467 121.627 70.8425C126.991 83.5786 134.296 97.4805 136.36 111.399C136.714 116.795 136.523 122.957 134.935 128.137C139.583 134.156 161.223 123.327 163.596 129.586C168.716 131.267 171.243 133.635 173.921 138.344C174.581 139.569 175.252 140.79 175.851 142.047C176.994 148.217 174.719 152.62 169.664 156.185C167.157 158.114 166.192 158.688 163.368 160.125C159.278 161.578 152.652 163.381 150.027 166.742C150.181 169.636 150.234 172.558 150.914 175.37C152.766 178.345 154.316 178.849 157.776 179.11C162.843 179.191 168.545 179.024 173.4 180.253C181.296 181.01 194.483 186.883 199.562 193.048C209.879 205.567 196.139 224.108 181.036 221.141C174.975 219.949 169.371 218.427 163.417 216.832C158.777 215.651 143.441 212.725 139.917 210.792C132.908 210.076 130.129 210.316 123.373 212.693C122.099 213.144 118.993 214.353 117.89 214.548C115.855 214.78 114.37 215.444 112.709 215.476C110.662 212.945 110.117 213.002 107.032 213.743L106.014 216.534C106.625 220.226 106.82 222.269 107.015 225.964C103.43 233.131 102.831 235.633 98.0289 242.466C92.3147 250.016 82.9335 248.762 75.2942 245.075C67.2397 241.311 62.1482 234.111 61.7534 225.3C61.1796 212.44 71.5661 206.25 75.1354 195.45C75.1599 193.854 75.0377 192.182 74.9563 190.582C75.0052 190.688 73.3324 184.421 73.1574 183.827C72.4167 180.607 70.7806 178.947 67.545 180.18C63.2105 181.759 54.456 184.063 49.8488 184.295C33.4794 186.443 22.7877 182.199 25.1197 163.747C25.4901 160.825 29.4461 158.338 29.4217 152.848C26.7681 150.911 23.5732 147.008 21.2208 144.648C8.32306 131.723 6.50378 125.097 2.84082 108.542C2.08381 106.967 1.19657 106.186 0 104.948L0.988971 104.399C1.59946 103.129 0.875044 100.337 0.614567 98.7543C1.59136 98.0991 5.8607 94.5137 5.91361 93.6265C6.15373 89.3371 8.11139 87.7906 9.58471 84.3233C12.0999 78.3938 13.9192 76.7456 17.7694 72.0707C17.6107 71.0704 17.224 70.8568 16.5159 69.9753C18.1805 69.8813 18.9009 69.7246 20.537 69.3571C21.7051 68.1684 24.9162 66.8539 26.5686 66.0228C34.7085 61.9348 42.9095 57.844 51.2204 54.1081C53.5362 53.0666 56.67 52.3675 59.0428 51.3903C63.2227 49.666 63.4872 49.664 64.7326 45.4275C65.0785 43.4374 64.985 41.5483 65.5303 39.3368C67.6304 30.8402 74.7447 32.9975 78.7251 26.7965C80.0071 23.623 81.8712 20.2546 83.723 17.3793C85.6156 13.9865 88.3384 11.4421 91.1019 8.77159Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:121",
+                "source_node_id": "84:12447",
+                "absoluteBoundingBox": {
+                  "x": 733.7412109375,
+                  "y": 940.0,
+                  "width": 203.1473846435547,
+                  "height": 247.9998321533203
+                },
+                "absoluteRenderBounds": {
+                  "x": 733.7412109375,
+                  "y": 940.0,
+                  "width": 203.1474609375,
+                  "height": 248.0
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 178.3463134765625,
+                  "y": 125.26895904541016
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    85.54198455810547
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    122.73097229003906
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M72.072 5.49596C77.074 1.5321 86.6099 -0.0632048 93.0038 0.00190983C96.9109 0.758867 107.078 3.84367 109.548 7.07091C107.68 7.60404 107.607 7.03833 106.215 8.25922C105.747 9.61849 105.759 9.5412 106.129 10.933C107.297 7.69357 107.562 8.12088 110.969 7.72205C109.951 6.43197 110.195 7.05867 110.134 5.40639C114.782 11.4254 136.422 0.596067 138.795 6.85521C143.915 8.53598 146.442 10.9045 149.12 15.6131C149.78 16.8381 150.451 18.059 151.049 19.3165C152.193 25.4861 149.918 29.8895 144.863 33.4545C142.356 35.3836 141.391 35.9574 138.567 37.394C134.477 38.8469 127.851 40.6497 125.226 44.0113C125.38 46.9048 125.433 49.8268 126.113 52.6389C127.965 55.6139 129.515 56.1185 132.975 56.3789C138.042 56.4603 143.744 56.2935 148.599 57.5225C156.495 58.2795 169.682 64.152 174.761 70.3175C185.078 82.8358 171.338 101.377 156.235 98.4104C150.174 97.218 144.57 95.696 138.616 94.1007C133.976 92.9205 118.64 89.9944 115.116 88.0613C108.107 87.3451 105.328 87.5851 98.5715 89.9618C97.2976 90.4136 94.1922 91.6223 93.0892 91.8176C91.0542 92.0496 89.5687 92.7129 87.9082 92.7455C85.861 90.2142 85.3156 90.2711 82.2306 91.0118L81.2131 93.8036C81.8236 97.4948 82.0189 99.5377 82.2143 103.233C78.6287 110.4 78.0304 112.903 73.2279 119.735C67.5136 127.285 58.1324 126.031 50.4931 122.344C42.4386 118.58 37.3471 111.38 36.9523 102.57C36.3785 89.7095 46.765 83.5195 50.3344 72.7187C50.3588 71.1233 50.2367 69.4507 50.1553 67.8513C50.2041 67.9572 48.5314 61.6899 48.3564 61.0957C47.6156 57.8766 45.9795 56.2162 42.7439 57.4493C38.4094 59.0283 29.6549 61.3318 25.0477 61.5637C8.67837 63.7125 -2.01341 59.4678 0.318674 41.0159C0.68904 38.0939 4.64501 35.6074 4.62059 30.1174C4.9991 29.3971 5.08867 29.4052 5.71951 28.8639C15.6258 30.5366 25.821 15.4463 39.8461 22.1083C42.0235 22.442 43.6515 21.6606 45.601 20.8345C46.6307 19.3531 49.036 18.295 50.6437 17.2939C53.8345 15.2998 56.1951 13.1551 58.8813 10.522C63.753 9.81793 63.6797 9.43538 65.9589 5.02794C67.9858 5.24363 70.037 5.35759 72.072 5.49596Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:122",
+                "source_node_id": "84:12448",
+                "absoluteBoundingBox": {
+                  "x": 758.5419921875,
+                  "y": 1062.73095703125,
+                  "width": 178.3463134765625,
+                  "height": 125.26895904541016
+                },
+                "absoluteRenderBounds": {
+                  "x": 758.5419921875,
+                  "y": 1062.73095703125,
+                  "width": 178.3466796875,
+                  "height": 125.26904296875
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 65.2206802368164,
+                  "y": 42.34811782836914
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    198.66741943359375
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    179.1096954345703
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M19.8491 0C24.9162 0.0813933 30.6182 -0.0854391 35.4737 1.1436C43.3694 1.90056 56.5561 7.77306 61.6354 13.9386C71.9527 26.4569 58.2125 44.9983 43.1089 42.0315C37.0488 40.8391 31.4445 39.3171 25.4901 37.7217C20.8504 36.5415 5.51475 33.6155 1.99016 31.6824C1.2128 30.4004 0.89132 29.9324 0 28.7319L0.183128 28.2516L2.52743 28.7034L2.89373 28.3819C2.00241 27.0023 1.75821 26.9209 0.248261 26.2372L0.712242 24.5808L1.00934 24.7232L5.30719 24.536C7.19972 22.2448 8.46955 23.1361 9.48704 21.1785C11.929 18.1344 12.5069 16.4374 14.2123 13.1816C16.0356 9.69802 14.0779 6.1208 16.0315 3.69121C18.5142 2.65345 18.4857 2.85693 18.7421 0.329667L19.8491 0Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:123",
+                "source_node_id": "84:12449",
+                "absoluteBoundingBox": {
+                  "x": 871.6669921875,
+                  "y": 1119.10986328125,
+                  "width": 65.2206802368164,
+                  "height": 42.34811782836914
+                },
+                "absoluteRenderBounds": {
+                  "x": 871.6669921875,
+                  "y": 1119.10986328125,
+                  "width": 65.220703125,
+                  "height": 42.34814453125
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 41.6047248840332,
+                  "y": 31.02922248840332
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    203.9746551513672
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    179.1096954345703
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M14.5419 0C19.609 0.0813933 25.311 -0.0854391 30.1665 1.1436C28.7705 1.73777 28.4693 1.40811 26.7477 1.17207L27.0001 1.96161C29.8979 2.85693 38.457 10.3939 39.9832 13.2305C41.9327 16.8525 42.1078 23.9052 40.5978 27.8487C40.3577 28.4795 40.1053 29.1063 39.8489 29.7289C32.3928 33.2003 34.5743 28.7481 31.6683 27.6168C28.7624 26.4895 19.5806 28.5772 16.1374 29.326L16.9921 29.2609C8.76668 30.8603 6.69915 28.158 0 24.536C1.89253 22.2448 3.16236 23.1361 4.17985 21.1785C6.62182 18.1344 7.19975 16.4374 8.90506 13.1816C10.7284 9.69802 8.77074 6.1208 10.7243 3.69121C13.207 2.65345 13.1785 2.85693 13.4349 0.329667L14.5419 0Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:124",
+                "source_node_id": "84:12450",
+                "absoluteBoundingBox": {
+                  "x": 876.974609375,
+                  "y": 1119.10986328125,
+                  "width": 41.6047248840332,
+                  "height": 31.02922248840332
+                },
+                "absoluteRenderBounds": {
+                  "x": 876.974609375,
+                  "y": 1119.10986328125,
+                  "width": 41.6044921875,
+                  "height": 31.029296875
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 45.30110549926758,
+                  "y": 54.33256530761719
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    122.47154998779297
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    193.66741943359375
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M13.4049 1.78226C17.0353 -0.464192 18.0202 0.00789933 22.5012 0.113711C26.6933 5.02986 28.9358 1.45261 28.5736 6.20191L28.5369 6.61295C29.7416 8.95708 32.7982 7.76467 33.2011 8.24489C36.1681 11.8262 44.1859 15.7494 45.3011 20.0754L44.2836 22.8672C44.8941 26.5584 45.0895 28.6013 45.2848 32.2966C41.6992 39.4633 41.1009 41.9661 36.2984 48.7991C30.5842 56.3483 21.2029 55.0949 13.5636 51.4078C5.50917 47.6433 0.41765 40.4441 0.0228643 31.6332C-0.550999 18.7731 9.83553 12.5832 13.4049 1.78226Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:125",
+                "source_node_id": "84:12451",
+                "absoluteBoundingBox": {
+                  "x": 795.4716796875,
+                  "y": 1133.66748046875,
+                  "width": 45.30110549926758,
+                  "height": 54.33256530761719
+                },
+                "absoluteRenderBounds": {
+                  "x": 795.4716796875,
+                  "y": 1133.66748046875,
+                  "width": 45.30078125,
+                  "height": 54.33251953125
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 34.770423889160156,
+                  "y": 42.56539535522461
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    127.13038635253906
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    197.38865661621094
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M13.0196 0.00622435C14.7941 -0.0222633 16.2715 0.00217256 17.6797 1.09284C18.5466 2.85501 18.7297 3.24568 20.0403 4.79215C21.2205 4.95494 21.8473 4.92646 23.048 4.90612L23.5933 5.50434C23.8131 6.7171 23.4346 7.20548 22.9015 8.36533L22.6939 8.81298C23.9556 10.4571 26.1045 10.2658 28.4773 13.1838L27.6796 14.189C29.0389 14.7954 30.846 13.6722 31.7943 14.2257C39.1365 18.4825 30.8867 29.8287 28.4284 34.9728C27.5249 36.8652 26.1167 37.0239 25.1602 39.8279L24.334 39.9988C22.3194 40.8779 16.3407 43.3685 15.0505 42.3063C11.7905 39.6244 5.16865 35.9942 2.64528 32.592C0.439362 29.6741 -0.44381 25.9666 0.211453 22.369C0.512629 20.7452 3.17031 12.8013 4.63549 11.8286C5.68554 11.1286 8.27403 10.5833 9.11244 9.73273C12.5149 6.27352 8.10715 3.13987 13.0196 0.00622435Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:126",
+                "source_node_id": "84:12452",
+                "absoluteBoundingBox": {
+                  "x": 800.130859375,
+                  "y": 1137.388671875,
+                  "width": 34.770423889160156,
+                  "height": 42.56539535522461
+                },
+                "absoluteRenderBounds": {
+                  "x": 800.130859375,
+                  "y": 1137.388671875,
+                  "width": 34.7705078125,
+                  "height": 42.5654296875
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 45.299686431884766,
+                  "y": 41.672855377197266
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    85.54198455810547
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    143.1312713623047
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M4.62059 9.71723C4.9991 8.9969 5.08867 9.00501 5.71951 8.46374C15.6258 10.1364 25.821 -4.95393 39.8461 1.70811C40.5095 3.18947 40.3548 4.22726 40.3426 5.8592C44.673 9.7498 45.3039 10.5596 45.2062 16.656C45.2184 20.9047 45.4179 26.7203 45.194 30.8428C44.3637 32.1003 43.5497 33.3701 42.7561 34.648L42.7439 37.0491C38.4094 38.6281 29.6549 40.9316 25.0477 41.1635C8.67837 43.3123 -2.01341 39.0676 0.318674 20.6158C0.68904 17.6937 4.64501 15.2072 4.62059 9.71723Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:127",
+                "source_node_id": "84:12453",
+                "absoluteBoundingBox": {
+                  "x": 758.5419921875,
+                  "y": 1083.13134765625,
+                  "width": 45.299686431884766,
+                  "height": 41.672855377197266
+                },
+                "absoluteRenderBounds": {
+                  "x": 758.5419921875,
+                  "y": 1083.13134765625,
+                  "width": 45.2998046875,
+                  "height": 41.6728515625
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 8.682169914245605,
+                  "y": 24.128007888793945
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    122.07490539550781
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    148.21507263183594
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M8.6731 11.5721C8.08702 15.2836 9.16554 18.5801 8.24573 22.0841C7.86316 23.5532 5.64909 24.5381 4.31414 23.9602C5.12406 22.1288 4.33857 18.7103 4.26938 16.6144C4.06181 10.4407 4.27752 4.75134 0 0.0386671C1.22099 -0.152607 2.58442 0.40903 3.80947 0.7753C8.1399 4.6659 8.77078 5.47572 8.6731 11.5721Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:128",
+                "source_node_id": "84:12454",
+                "absoluteBoundingBox": {
+                  "x": 795.0751953125,
+                  "y": 1088.21484375,
+                  "width": 8.682169914245605,
+                  "height": 24.128007888793945
+                },
+                "absoluteRenderBounds": {
+                  "x": 795.0751953125,
+                  "y": 1088.21484375,
+                  "width": 8.6826171875,
+                  "height": 24.1279296875
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 22.75105857849121,
+                  "y": 6.515536785125732
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    105.5474853515625
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    177.7792205810547
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M5.04268 6.51554C2.91409 5.79928 1.43262 6.33237 0 5.35972L0.211646 4.81032C2.38907 4.05336 7.17127 4.54173 10.8953 3.6464C14.953 2.67375 19.5317 0.11802 22.7511 0L22.7388 2.40106C18.4043 3.98009 9.64987 6.28357 5.04268 6.51554Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:129",
+                "source_node_id": "84:12455",
+                "absoluteBoundingBox": {
+                  "x": 778.5478515625,
+                  "y": 1117.779296875,
+                  "width": 22.75105857849121,
+                  "height": 6.515536785125732
+                },
+                "absoluteRenderBounds": {
+                  "x": 778.5478515625,
+                  "y": 1117.779296875,
+                  "width": 22.7509765625,
+                  "height": 6.515625
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 35.495975494384766,
+                  "y": 27.4149227142334
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    89.28878021240234
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    150.2567596435547
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M27.9713 0.0234974C28.7731 -0.0294082 32.2162 -0.0456968 32.6151 0.572892C35.8344 5.55823 36.6321 18.6788 33.5837 23.827C32.9773 24.8566 29.5789 25.2107 28.3661 25.0031C25.8142 24.5595 24.1211 26.0572 21.732 26.6473C18.3133 27.6158 10.4298 27.7664 7.18193 26.5251C4.3004 24.5595 3.29922 26.3095 0.295596 23.5746C-0.08698 22.5003 -0.127678 21.6985 0.348507 20.6364C0.910161 19.387 -0.856215 12.6639 0.637458 11.3942C6.25807 6.62045 21.785 2.56297 27.9713 0.0234974Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:130",
+                "source_node_id": "84:12456",
+                "absoluteBoundingBox": {
+                  "x": 762.2890625,
+                  "y": 1090.2568359375,
+                  "width": 35.495975494384766,
+                  "height": 27.4149227142334
+                },
+                "absoluteRenderBounds": {
+                  "x": 762.2890625,
+                  "y": 1090.2568359375,
+                  "width": 35.49609375,
+                  "height": 27.4150390625
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 45.21009063720703,
+                  "y": 33.09064865112305
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    191.67137145996094
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    127.5632553100586
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M4.83918 2.88969C3.82169 1.5996 4.06587 2.22631 4.00482 0.574021C8.65271 6.59305 30.2927 -4.2363 32.6655 2.02285C37.7855 3.70362 40.3129 6.07217 42.9909 10.7808C43.6503 12.0057 44.3218 13.2266 44.9201 14.4842C46.0637 20.6538 43.7887 25.0571 38.7338 28.6222C36.2267 30.5512 35.2621 31.125 32.4375 32.5616C31.4607 32.4762 25.1239 30.8401 24.2895 30.4494C22.8772 31.5116 21.8435 32.4192 20.2073 33.0906C18.2293 32.5005 13.9314 28.3495 13.7157 26.4083C12.9587 25.7327 10.6185 22.5787 9.70276 21.4799C9.11668 21.1218 9.38127 21.2927 9.03126 20.434C7.70445 19.7299 6.76426 19.3515 5.79561 18.1753C3.29666 15.1475 4.84323 15.6359 1.4611 15.0132C0.435471 13.9755 0.00406995 7.73666 0 6.10066C1.16808 2.8612 1.43263 3.28851 4.83918 2.88969Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:131",
+                "source_node_id": "84:12457",
+                "absoluteBoundingBox": {
+                  "x": 864.6708984375,
+                  "y": 1067.5634765625,
+                  "width": 45.21009063720703,
+                  "height": 33.09064865112305
+                },
+                "absoluteRenderBounds": {
+                  "x": 864.6708984375,
+                  "y": 1067.5634765625,
+                  "width": 45.2099609375,
+                  "height": 33.0908203125
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 32.665462493896484,
+                  "y": 20.434001922607422
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    191.67137145996094
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    127.5632553100586
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M4.83918 2.88969C3.82169 1.5996 4.06587 2.22631 4.00482 0.574021C8.65271 6.59305 30.2927 -4.2363 32.6655 2.02285L32.1852 2.09612C26.3814 2.36065 17.4113 3.91115 13.1622 3.88266C14.1756 5.1524 13.6832 3.67918 15.2339 4.90822C12.5396 5.9582 5.73049 8.12326 4.4688 10.6627C2.89373 13.8289 7.98528 18.2364 9.03126 20.434C7.70445 19.7299 6.76426 19.3515 5.79561 18.1753C3.29666 15.1475 4.84323 15.6359 1.4611 15.0132C0.435471 13.9755 0.00406996 7.73666 0 6.10066C1.16808 2.8612 1.43263 3.28851 4.83918 2.88969Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:132",
+                "source_node_id": "84:12458",
+                "absoluteBoundingBox": {
+                  "x": 864.6708984375,
+                  "y": 1067.5634765625,
+                  "width": 32.665462493896484,
+                  "height": 20.434001922607422
+                },
+                "absoluteRenderBounds": {
+                  "x": 864.6708984375,
+                  "y": 1067.5634765625,
+                  "width": 32.6650390625,
+                  "height": 20.43408203125
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 28.660640716552734,
+                  "y": 3.3083455562591553
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    195.6763153076172
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    127.5632553100586
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M0.834361 2.88969C-0.183128 1.5996 0.0610493 2.22631 0 0.574021C4.64789 6.59305 26.2879 -4.2363 28.6606 2.02285L28.1804 2.09612C22.9871 0.606624 12.9994 2.7676 7.53756 3.24782C5.2299 3.4513 3.1461 3.09317 0.834361 2.88969Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:133",
+                "source_node_id": "84:12459",
+                "absoluteBoundingBox": {
+                  "x": 868.6767578125,
+                  "y": 1067.5634765625,
+                  "width": 28.660640716552734,
+                  "height": 3.3083455562591553
+                },
+                "absoluteRenderBounds": {
+                  "x": 868.6767578125,
+                  "y": 1067.5634765625,
+                  "width": 28.66015625,
+                  "height": 3.30810546875
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 20.920576095581055,
+                  "y": 21.78084945678711
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    215.96107482910156
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    138.3441619873047
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M18.7014 0C19.3608 1.22497 20.0323 2.44586 20.6306 3.70338C21.7742 9.87299 19.4991 14.2764 14.4443 17.8414C11.9372 19.7704 10.9726 20.3443 8.14801 21.7808C7.17122 21.6954 0.834341 20.0594 0 19.6687C4.02519 16.0385 5.934 15.7496 11.2494 14.8827C16.2839 8.998 17.8427 7.6998 18.7014 0Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:134",
+                "source_node_id": "84:12460",
+                "absoluteBoundingBox": {
+                  "x": 888.9609375,
+                  "y": 1078.34423828125,
+                  "width": 20.920576095581055,
+                  "height": 21.78084945678711
+                },
+                "absoluteRenderBounds": {
+                  "x": 888.9609375,
+                  "y": 1078.34423828125,
+                  "width": 20.9208984375,
+                  "height": 21.78076171875
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 6.476311206817627,
+                  "y": 14.138009071350098
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    230.4053192138672
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    142.04739379882812
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M6.18631 0C7.32997 6.16961 5.05488 10.573 0 14.138C1.2332 10.7073 3.899 2.07146 6.18631 0Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:135",
+                "source_node_id": "84:12461",
+                "absoluteBoundingBox": {
+                  "x": 903.4052734375,
+                  "y": 1082.04736328125,
+                  "width": 6.476311206817627,
+                  "height": 14.138009071350098
+                },
+                "absoluteRenderBounds": {
+                  "x": 903.4052734375,
+                  "y": 1082.04736328125,
+                  "width": 6.4765625,
+                  "height": 14.13818359375
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 20.547914505004883,
+                  "y": 23.15639877319336
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    195.84048461914062
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    130.81515502929688
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M11.0649 1.65633L11.4882 2.7348L12.3551 2.83247C13.4296 1.6482 17.1902 0.073254 18.81 0C20.1898 0.586032 19.7095 0.219756 20.5479 1.57088C18.8874 6.76785 -0.448951 1.02555 4.09719 13.2183C5.24085 16.2868 9.48577 21.1053 9.54682 23.1564C8.7898 22.4808 6.44959 19.3269 5.53385 18.228C4.94777 17.8699 5.21236 18.0408 4.86234 17.1821C3.81636 14.9845 -1.27518 10.577 0.299889 7.41084C1.56158 4.87137 8.37064 2.7063 11.0649 1.65633Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:136",
+                "source_node_id": "84:12462",
+                "absoluteBoundingBox": {
+                  "x": 868.8408203125,
+                  "y": 1070.81494140625,
+                  "width": 20.547914505004883,
+                  "height": 23.15639877319336
+                },
+                "absoluteRenderBounds": {
+                  "x": 868.8408203125,
+                  "y": 1070.81494140625,
+                  "width": 20.5478515625,
+                  "height": 23.15625
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 11.448957443237305,
+                  "y": 40.261207580566406
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    125.38790893554688
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    143.56552124023438
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M0 1.27381C2.17743 1.60752 3.80541 0.826142 5.75492 0C7.30558 2.56796 6.61369 12.3799 6.11715 15.3223C6.71137 16.417 8.18061 18.5495 9.56439 17.699C9.63358 15.1514 9.28762 11.9201 9.39344 9.95036C9.67426 10.6015 11.4691 14.8177 11.4488 15.3304C11.229 20.8937 10.6348 27.2301 9.86557 32.7323C9.55218 34.991 8.59169 38.4868 8.51029 40.2612C7.76956 37.0421 6.13342 35.3816 2.89781 36.6148L2.91003 34.2137C3.70367 32.9358 4.51766 31.666 5.34793 30.4085C5.57177 26.2859 5.37236 20.4704 5.36015 16.2217C5.45783 10.1253 4.82695 9.31549 0.496523 5.42489C0.508732 3.79296 0.663403 2.75516 0 1.27381Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:137",
+                "source_node_id": "84:12463",
+                "absoluteBoundingBox": {
+                  "x": 798.3876953125,
+                  "y": 1083.5654296875,
+                  "width": 11.448957443237305,
+                  "height": 40.261207580566406
+                },
+                "absoluteRenderBounds": {
+                  "x": 798.3876953125,
+                  "y": 1083.5654296875,
+                  "width": 11.44921875,
+                  "height": 40.26123046875
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 41.432159423828125,
+                  "y": 26.428422927856445
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    135.69696044921875
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    189.0481414794922
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M0 1.53427C0.846551 0.447671 2.15304 0.618589 4.05371 0C6.15381 0.305225 19.3119 6.44638 21.7173 8.26958C22.3603 8.75387 22.6697 11.9526 23.4837 12.445C25.3762 13.5845 30.1828 13.6578 29.4909 17.1943L28.4978 17.7478C30.2968 19.2088 31.5218 18.5577 33.3858 20.2059C32.4172 21.1012 31.6398 19.9902 31.0945 21.085C31.7416 21.8582 31.8881 22.1431 32.8242 22.5663C35.022 21.5855 38.1518 19.9495 40.4798 19.921L41.3915 20.3768L41.4322 21.032C39.9792 21.9477 39.4501 22.0617 37.8343 22.5907L38.3349 23.1279C38.0338 24.8046 37.6674 24.4302 37.7529 26.4284C35.7057 23.8971 35.1604 23.9541 32.0753 24.6947C30.9602 20.3687 22.9424 16.4455 19.9754 12.8642C19.5724 12.384 16.5159 13.5764 15.3112 11.2323L15.3478 10.8212C15.7101 6.07192 13.4675 9.64917 9.27544 4.73302C4.79442 4.62721 3.8095 4.15512 0.179104 6.40157C0.203524 4.80626 0.0813991 3.13365 0 1.53427Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:138",
+                "source_node_id": "84:12464",
+                "absoluteBoundingBox": {
+                  "x": 808.697265625,
+                  "y": 1129.04833984375,
+                  "width": 41.432159423828125,
+                  "height": 26.428422927856445
+                },
+                "absoluteRenderBounds": {
+                  "x": 808.697265625,
+                  "y": 1129.04833984375,
+                  "width": 41.4326171875,
+                  "height": 26.42822265625
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 17.732772827148438,
+                  "y": 24.393543243408203
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    199.6766815185547
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    179.43951416015625
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M13.8622 2.16911C15.3315 1.42843 16.3327 0.854629 17.7328 0C17.4764 2.52726 17.5048 2.32378 15.0222 3.36155C13.0686 5.79114 15.0262 9.36835 13.2029 12.852C11.4976 16.1077 10.9197 17.8048 8.4777 20.8489C7.46021 22.8064 6.19038 21.9151 4.29785 24.2064L0 24.3935C0.533164 23.8075 0.789545 23.6081 1.04188 22.8593C2.47858 18.6187 5.53921 17.0967 7.52942 12.4125C9.69056 6.00275 11.3144 7.45561 13.8622 2.16911Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:139",
+                "source_node_id": "84:12465",
+                "absoluteBoundingBox": {
+                  "x": 872.6767578125,
+                  "y": 1119.439453125,
+                  "width": 17.732772827148438,
+                  "height": 24.393543243408203
+                },
+                "absoluteRenderBounds": {
+                  "x": 872.6767578125,
+                  "y": 1119.439453125,
+                  "width": 17.732421875,
+                  "height": 24.3935546875
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 8.47769832611084,
+                  "y": 11.981067657470703
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    199.6766815185547
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    191.85203552246094
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M7.52942 0C7.0166 2.65342 6.53224 5.3109 6.06827 7.97246L7.00845 5.66092L7.60265 5.61208L7.74916 4.55393C7.72067 7.00387 7.41137 6.43006 8.4777 8.43641C7.46021 10.3939 6.19038 9.50266 4.29785 11.7939L0 11.9811C0.533164 11.395 0.789545 11.1957 1.04188 10.4468C2.47858 6.20626 5.53921 4.68418 7.52942 0Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:140",
+                "source_node_id": "84:12466",
+                "absoluteBoundingBox": {
+                  "x": 872.6767578125,
+                  "y": 1131.85205078125,
+                  "width": 8.47769832611084,
+                  "height": 11.981067657470703
+                },
+                "absoluteRenderBounds": {
+                  "x": 872.6767578125,
+                  "y": 1131.85205078125,
+                  "width": 8.4775390625,
+                  "height": 11.98095703125
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 20.87015151977539,
+                  "y": 28.463207244873047
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    197.64669799804688
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    175.36990356445312
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M14.0082 0C15.86 2.97492 17.4107 3.47954 20.8702 3.74L19.7631 4.06966C18.3631 4.92429 17.3619 5.4981 15.8926 6.23878C13.3448 11.5253 11.7209 10.0724 9.55978 16.4821C7.56957 21.1663 4.50894 22.6884 3.07225 26.929C2.81991 27.6778 2.56353 27.8772 2.03036 28.4632L1.73327 28.3208C1.33441 28.0033 0.968099 27.8772 0.495984 27.6493C-1.23782 23.8034 1.95708 18.9036 4.18741 15.7455C5.04617 14.5368 6.54801 14.8258 7.92365 14.7973C10.5284 13.2671 7.53293 7.41086 10.972 5.90509L12.1971 7.69168L12.6855 7.64284C15.3676 5.00163 15.5426 4.11442 13.589 0.447653L14.0082 0Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:141",
+                "source_node_id": "84:12467",
+                "absoluteBoundingBox": {
+                  "x": 870.646484375,
+                  "y": 1115.3701171875,
+                  "width": 20.87015151977539,
+                  "height": 28.463207244873047
+                },
+                "absoluteRenderBounds": {
+                  "x": 870.646484375,
+                  "y": 1115.3701171875,
+                  "width": 20.8701171875,
+                  "height": 28.46337890625
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 22.73476219177246,
+                  "y": 19.896543502807617
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    201.3742218017578
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    149.0433349609375
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M0 0C0.91574 1.09881 3.25596 4.25279 4.01297 4.92836C4.22868 6.86959 8.52658 11.0206 10.5046 11.6107C12.1407 10.9392 13.1745 10.0317 14.5868 8.96951C15.4211 9.36019 21.758 10.9962 22.7348 11.0817C18.6445 12.5346 12.0186 14.3374 9.39349 17.699C9.27139 18.4803 9.16553 19.1152 8.99866 19.8965C8.84401 18.5332 9.05566 17.5606 7.74106 16.5798C4.61534 14.2479 4.06999 7.95616 2.2263 4.54986C1.18846 2.62898 0.386646 1.98193 0 0Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:142",
+                "source_node_id": "84:12468",
+                "absoluteBoundingBox": {
+                  "x": 874.3740234375,
+                  "y": 1089.04345703125,
+                  "width": 22.73476219177246,
+                  "height": 19.896543502807617
+                },
+                "absoluteRenderBounds": {
+                  "x": 874.3740234375,
+                  "y": 1089.04345703125,
+                  "width": 22.734375,
+                  "height": 19.896484375
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 17.708377838134766,
+                  "y": 13.372430801391602
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    181.67137145996094
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    194.91249084472656
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M5.91361 6.68236C6.56887 4.7981 8.13987 1.59938 9.32423 0L9.70276 0.752878L10.6592 0.952287L10.8424 1.31857C9.94291 1.49356 8.12767 1.91681 8.00557 2.84876C7.02064 10.3492 12.279 9.85262 16.4711 8.10674C16.9432 8.33464 17.3095 8.46081 17.7084 8.77824L17.2444 10.4346C13.089 9.70208 2.00242 16.2054 0 11.8712C0.170938 10.1253 0.476189 9.78348 1.32681 8.24922C2.56001 7.40273 4.41179 7.07304 5.91361 6.68236Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:143",
+                "source_node_id": "84:12469",
+                "absoluteBoundingBox": {
+                  "x": 854.6708984375,
+                  "y": 1134.91259765625,
+                  "width": 17.708377838134766,
+                  "height": 13.372430801391602
+                },
+                "absoluteRenderBounds": {
+                  "x": 854.6708984375,
+                  "y": 1134.91259765625,
+                  "width": 17.7080078125,
+                  "height": 13.37255859375
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 70.28799438476562,
+                  "y": 63.53677749633789
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    125.4736557006836
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    0.0
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M26.3693 8.77159C32.9544 2.99307 38.6483 -0.59839 47.5696 0.082465C58.994 0.954187 71.3829 8.30074 70.2108 21.193C69.5555 28.4098 66.206 31.3517 63.1901 37.2458C61.2284 42.4835 61.4889 47.8074 59.6167 52.7598C58.2695 56.3159 54.338 57.8688 54.6229 62.4041C52.6083 63.5428 47.5941 64.2212 45.7707 62.4619C43.0683 59.8544 40.8542 56.2796 37.3337 54.6782C35.197 53.7064 27.3461 52.8575 25.9338 51.6626C17.7369 51.5808 14.66 48.2852 7.32592 46.7501C4.02925 47.503 2.19371 48.236 0 45.4275C0.345946 43.4374 0.252371 41.5483 0.797745 39.3368C2.89784 30.8402 10.0121 32.9975 13.9925 26.7965C15.2745 23.623 17.1386 20.2546 18.9904 17.3793C20.883 13.9865 23.6058 11.4421 26.3693 8.77159Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:144",
+                "source_node_id": "84:12470",
+                "absoluteBoundingBox": {
+                  "x": 798.4736328125,
+                  "y": 940.0,
+                  "width": 70.28799438476562,
+                  "height": 63.53677749633789
+                },
+                "absoluteRenderBounds": {
+                  "x": 798.4736328125,
+                  "y": 940.0,
+                  "width": 70.2880859375,
+                  "height": 63.53662109375
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 51.29757308959961,
+                  "y": 38.17694854736328
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    144.46438598632812
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    0.0
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M7.37883 8.77159C13.964 2.99307 19.6579 -0.59839 28.5792 0.082465C40.0036 0.954187 52.3925 8.30074 51.2204 21.193C50.5651 28.4098 47.2155 31.3517 44.1997 37.2458L41.4729 38.1769L39.039 34.8333L37.9523 33.3361C32.8201 30.961 27.6676 31.2618 22.1324 31.4478L24.143 26.6297C21.5463 17.9857 19.0271 14.5204 9.33243 14.8154C6.8172 15.9151 5.70608 16.5093 3.67111 18.4965C2.02278 17.5157 1.95358 17.3484 0 17.3793C1.89253 13.9865 4.61533 11.4421 7.37883 8.77159Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:145",
+                "source_node_id": "84:12471",
+                "absoluteBoundingBox": {
+                  "x": 817.46484375,
+                  "y": 940.0,
+                  "width": 51.29757308959961,
+                  "height": 38.17694854736328
+                },
+                "absoluteRenderBounds": {
+                  "x": 817.46484375,
+                  "y": 940.0,
+                  "width": 51.2978515625,
+                  "height": 38.1767578125
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 43.918739318847656,
+                  "y": 38.17694854736328
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    151.84242248535156
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    0.0
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M0 8.77159C6.58519 2.99307 12.279 -0.59839 21.2004 0.082465C32.6247 0.954187 45.0137 8.30074 43.8415 21.193C43.1863 28.4098 39.8367 31.3517 36.8209 37.2458L34.094 38.1769L31.6602 34.8333L30.5735 33.3361C33.0317 33.3418 33.9149 33.0301 35.4656 30.5353C41.3711 21.0302 41.3711 9.75075 31.2654 3.29748C28.5507 1.56177 14.4646 -1.42902 12.4581 3.32394L13.4186 3.57708C11.4691 5.20698 5.61655 7.09204 3.36586 9.68604C2.83677 10.2997 2.51523 10.0971 1.52216 10.0991C0.663399 10.9257 0.91574 11.5011 0.813991 12.987L0.264557 12.5267C0.569804 10.8016 0.785501 10.2949 0 8.77159Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:146",
+                "source_node_id": "84:12472",
+                "absoluteBoundingBox": {
+                  "x": 824.8427734375,
+                  "y": 940.0,
+                  "width": 43.918739318847656,
+                  "height": 38.17694854736328
+                },
+                "absoluteRenderBounds": {
+                  "x": 824.8427734375,
+                  "y": 940.0,
+                  "width": 43.9189453125,
+                  "height": 38.1767578125
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 9.332427978515625,
+                  "y": 9.724892616271973
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    144.46438598632812
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    8.771550178527832
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M0 8.60775C1.89253 5.21487 4.61533 2.67051 7.37883 0C8.16433 1.52328 7.94863 2.02997 7.64339 3.7551C7.66374 5.15751 7.46021 5.55958 6.23922 6.44514C6.86193 6.25021 7.18345 6.27422 7.50905 5.90876C8.14396 5.9637 8.69345 6.01212 9.33243 6.04386C6.8172 7.14349 5.70608 7.73768 3.67111 9.72489C2.02278 8.7441 1.95358 8.57682 0 8.60775Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:147",
+                "source_node_id": "84:12473",
+                "absoluteBoundingBox": {
+                  "x": 817.46484375,
+                  "y": 948.771484375,
+                  "width": 9.332427978515625,
+                  "height": 9.724892616271973
+                },
+                "absoluteRenderBounds": {
+                  "x": 817.46484375,
+                  "y": 948.771484375,
+                  "width": 9.33203125,
+                  "height": 9.72509765625
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 37.25633239746094,
+                  "y": 28.703468322753906
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    151.40771484375
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    34.83331298828125
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M16.5077 22.2204C18.5386 22.7669 21.6318 24.0582 23.3819 22.7144C24.5011 13.0453 25.7384 17.6876 28.9577 13.799C30.4025 12.0527 29.4868 4.21902 32.0957 0L34.5295 3.34364L37.2563 2.41251C35.2946 7.65017 35.5551 12.9741 33.6829 17.9265C32.3357 21.4825 28.4042 23.0355 28.6891 27.5708C26.6745 28.7094 21.6603 29.3879 19.837 27.6286C17.1345 25.0211 14.9204 21.4463 11.3999 19.8449C9.26317 18.8731 1.41227 18.0241 0 16.8293C6.23517 16.6376 11.7662 18.0392 16.5077 22.2204Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:148",
+                "source_node_id": "84:12474",
+                "absoluteBoundingBox": {
+                  "x": 824.408203125,
+                  "y": 974.83349609375,
+                  "width": 37.25633239746094,
+                  "height": 28.703468322753906
+                },
+                "absoluteRenderBounds": {
+                  "x": 824.408203125,
+                  "y": 974.83349609375,
+                  "width": 37.255859375,
+                  "height": 28.70361328125
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 18.021772384643555,
+                  "y": 25.59011459350586
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    167.91494750976562
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    34.83331298828125
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M0 22.2204C2.03091 22.7669 5.12408 24.0582 6.87416 22.7144C7.9934 13.0453 9.23064 17.6876 12.45 13.799C13.8948 12.0527 12.9791 4.21902 15.5879 0L18.0218 3.34364C17.3258 4.36838 12.9262 19.3602 12.0227 21.9046C9.91036 23.283 8.43703 25.3719 6.2189 25.5852C4.83512 25.7183 0.89946 23.1222 0 22.2204Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:149",
+                "source_node_id": "84:12475",
+                "absoluteBoundingBox": {
+                  "x": 840.9150390625,
+                  "y": 974.83349609375,
+                  "width": 18.021772384643555,
+                  "height": 25.59011459350586
+                },
+                "absoluteRenderBounds": {
+                  "x": 840.9150390625,
+                  "y": 974.83349609375,
+                  "width": 18.021484375,
+                  "height": 25.59033203125
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 15.136187553405762,
+                  "y": 20.637187957763672
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    125.4736557006836
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    26.79658317565918
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M0 18.6309C0.345946 16.6409 0.252371 14.7517 0.797745 12.5403C2.89784 4.04363 10.0121 6.20095 13.9925 0L15.1362 3.70299C11.5383 5.19615 9.51558 5.90062 5.77122 6.96118C2.09605 11.2994 2.442 11.8208 3.23157 17.3722C4.91653 18.8657 5.17698 19.1372 7.32592 19.9536C4.02925 20.7065 2.19371 21.4394 0 18.6309Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:150",
+                "source_node_id": "84:12476",
+                "absoluteBoundingBox": {
+                  "x": 798.4736328125,
+                  "y": 966.79638671875,
+                  "width": 15.136187553405762,
+                  "height": 20.637187957763672
+                },
+                "absoluteRenderBounds": {
+                  "x": 798.4736328125,
+                  "y": 966.79638671875,
+                  "width": 15.1357421875,
+                  "height": 20.63720703125
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 8.669023513793945,
+                  "y": 13.123566627502441
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    139.46575927734375
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    17.375844955444336
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M4.99792 0.00337046C6.95149 -0.027559 7.02069 0.139727 8.66902 1.12052C7.37478 3.1525 6.74394 4.28507 5.01014 5.96991C5.05084 7.98928 5.05082 9.9537 5.29909 11.9588C4.17985 12.2478 2.12861 12.704 1.14368 13.1236L0 9.42058C1.28204 6.24706 3.14609 2.87859 4.99792 0.00337046Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:151",
+                "source_node_id": "84:12477",
+                "absoluteBoundingBox": {
+                  "x": 812.4658203125,
+                  "y": 957.3759765625,
+                  "width": 8.669023513793945,
+                  "height": 13.123566627502441
+                },
+                "absoluteRenderBounds": {
+                  "x": 812.4658203125,
+                  "y": 957.3759765625,
+                  "width": 8.6689453125,
+                  "height": 13.12353515625
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 22.274219512939453,
+                  "y": 12.201862335205078
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    146.88185119628906
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    36.7997932434082
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M11.6075 10.062C7.46431 8.45859 0.317456 8.39226 0 2.86769C1.48553 -0.317635 11.1598 -0.148353 14.3507 0.149953C17.8793 1.30696 23.2924 3.33773 22.108 8.06098L21.2615 7.67518C20.6917 9.19276 20.7365 9.45239 20.651 11.1096C19.5114 11.8515 17.5456 11.9825 16.1171 12.2019C14.1106 11.4771 13.3739 11.2781 11.6075 10.062Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:152",
+                "source_node_id": "84:12478",
+                "absoluteBoundingBox": {
+                  "x": 819.8818359375,
+                  "y": 976.7998046875,
+                  "width": 22.274219512939453,
+                  "height": 12.201862335205078
+                },
+                "absoluteRenderBounds": {
+                  "x": 819.8818359375,
+                  "y": 976.7998046875,
+                  "width": 22.2744140625,
+                  "height": 12.20166015625
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 10.666699409484863,
+                  "y": 12.051909446716309
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    158.48951721191406
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    36.949851989746094
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M2.74315 0C6.2718 1.15701 11.6849 3.18778 10.5005 7.91103L9.65397 7.52523C9.08418 9.0428 9.12895 9.30243 9.04348 10.9596C7.90389 11.7015 5.9381 11.8326 4.50954 12.0519C2.50305 11.3271 1.76636 11.1281 0 9.91208C10.2359 12.1341 6.08458 5.07121 2.74315 0Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:153",
+                "source_node_id": "84:12479",
+                "absoluteBoundingBox": {
+                  "x": 831.4892578125,
+                  "y": 976.94970703125,
+                  "width": 10.666699409484863,
+                  "height": 12.051909446716309
+                },
+                "absoluteRenderBounds": {
+                  "x": 831.4892578125,
+                  "y": 976.94970703125,
+                  "width": 10.6669921875,
+                  "height": 12.0517578125
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 18.70570945739746,
+                  "y": 22.26511573791504
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    178.5454559326172
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    111.3987808227539
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M18.5549 0C18.909 5.39637 18.7177 11.5578 17.1304 16.7385C17.1915 18.3908 16.9473 17.7641 17.9648 19.0541C14.5582 19.453 14.2937 19.0257 13.1256 22.2651C12.7552 20.8733 12.743 20.9506 13.2111 19.5913C14.603 18.3704 14.6763 18.9361 16.5444 18.403C14.0739 15.1758 3.90716 12.091 0 11.334C3.39841 10.4427 3.2356 8.23292 5.68571 7.56549L5.74677 7.97246L3.74434 10.0887C5.73048 10.2026 6.73173 11.688 7.6027 11.7531C23.1662 12.9089 15.6897 7.21144 18.5549 0Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:154",
+                "source_node_id": "84:12480",
+                "absoluteBoundingBox": {
+                  "x": 851.5458984375,
+                  "y": 1051.39892578125,
+                  "width": 18.70570945739746,
+                  "height": 22.26511573791504
+                },
+                "absoluteRenderBounds": {
+                  "x": 851.5458984375,
+                  "y": 1051.39892578125,
+                  "width": 18.7060546875,
+                  "height": 22.26513671875
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 20.53697395324707,
+                  "y": 39.184776306152344
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    60.741458892822266
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    69.35710144042969
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M20.537 0L20.2969 0.38702C18.2497 3.66473 15.4332 6.43617 13.3983 9.61051C10.4353 14.2336 8.35559 19.3777 6.54039 24.4241C5.11998 28.3635 0.427317 30.9071 3.02395 35.8517C3.57746 36.9017 3.16642 38.0697 2.84082 39.1848C2.08381 37.6098 1.19657 36.8284 0 35.5912L0.988971 35.0418C1.59946 33.7721 0.875044 30.9803 0.614567 29.3972C1.59136 28.742 5.8607 25.1566 5.91361 24.2694C6.15373 19.98 8.11139 18.4336 9.58471 14.9662C12.0999 9.0367 13.9192 7.38846 17.7694 2.71364C17.6107 1.71332 17.224 1.49966 16.5159 0.618175C18.1805 0.524165 18.9009 0.367491 20.537 0Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:155",
+                "source_node_id": "84:12481",
+                "absoluteBoundingBox": {
+                  "x": 733.7412109375,
+                  "y": 1009.35693359375,
+                  "width": 20.53697395324707,
+                  "height": 39.184776306152344
+                },
+                "absoluteRenderBounds": {
+                  "x": 733.7412109375,
+                  "y": 1009.35693359375,
+                  "width": 20.537109375,
+                  "height": 39.1845703125
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 17.679832458496094,
+                  "y": 17.72575569152832
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    92.47063446044922
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    94.17952728271484
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M13.9961 17.5734C10.5732 18.5013 -1.55522 15.0909 0.166371 10.073C1.66005 10.5329 1.0577 13.577 5.26196 14.7002L5.5916 14.1874C5.05437 11.8351 2.85659 11.2247 2.42924 7.97302C1.00883 -2.84008 13.4466 -2.00171 15.9659 6.56493C16.6049 8.72999 18.9451 13.1171 16.7799 15.0013C15.7665 16.4542 15.5874 16.8571 13.9961 17.5734Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:156",
+                "source_node_id": "84:12482",
+                "absoluteBoundingBox": {
+                  "x": 765.470703125,
+                  "y": 1034.1796875,
+                  "width": 17.679832458496094,
+                  "height": 17.72575569152832
+                },
+                "absoluteRenderBounds": {
+                  "x": 765.470703125,
+                  "y": 1034.1796875,
+                  "width": 17.6796875,
+                  "height": 17.7255859375
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 17.679832458496094,
+                  "y": 17.72575569152832
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    92.47063446044922
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    94.17952728271484
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M13.9961 17.5734C10.5732 18.5013 -1.55522 15.0909 0.166371 10.073C1.66005 10.5329 1.0577 13.577 5.26196 14.7002L5.5916 14.1874C5.05437 11.8351 2.85659 11.2247 2.42924 7.97302C1.00883 -2.84008 13.4466 -2.00171 15.9659 6.56493C16.6049 8.72999 18.9451 13.1171 16.7799 15.0013C16.7718 11.4648 16.7758 9.31195 14.9606 6.14982C13.0111 2.75572 8.43653 -1.95695 4.75322 2.18189C1.04142 6.3533 6.14917 13.1944 9.53944 15.9415C10.9924 17.1135 12.1849 17.3089 13.9961 17.5734Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:157",
+                "source_node_id": "84:12483",
+                "absoluteBoundingBox": {
+                  "x": 765.470703125,
+                  "y": 1034.1796875,
+                  "width": 17.679832458496094,
+                  "height": 17.72575569152832
+                },
+                "absoluteRenderBounds": {
+                  "x": 765.470703125,
+                  "y": 1034.1796875,
+                  "width": 17.6796875,
+                  "height": 17.7255859375
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 19.163394927978516,
+                  "y": 14.555231094360352
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    128.87974548339844
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    85.80874633789062
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M4.34724 1.55873C5.82463 0.695965 6.65895 -0.00806946 8.34391 6.9871e-05C9.66665 0.520987 9.68296 0.639001 10.5132 1.87618C12.711 2.10001 14.7785 1.22911 18.3072 1.52619C19.3043 2.55175 19.1659 3.05639 19.1456 4.83483C19.1374 5.38017 19.1212 5.92546 19.0968 6.46672C14.8721 14.5328 12.0964 8.88817 8.22184 13.6375C4.74203 15.5665 -1.61525 14.598 0.379032 9.3603C2.56053 6.90629 2.47099 4.22436 4.34724 1.55873Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:158",
+                "source_node_id": "84:12484",
+                "absoluteBoundingBox": {
+                  "x": 801.8798828125,
+                  "y": 1025.80859375,
+                  "width": 19.163394927978516,
+                  "height": 14.555231094360352
+                },
+                "absoluteRenderBounds": {
+                  "x": 801.8798828125,
+                  "y": 1025.80859375,
+                  "width": 19.1630859375,
+                  "height": 14.55517578125
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 8.221843719482422,
+                  "y": 12.996500015258789
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    128.87974548339844
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    87.36746215820312
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M4.34724 0C4.92924 7.35388 8.93814 4.85919 6.8299 10.2881L8.22184 12.0787C4.74203 14.0078 -1.61525 13.0392 0.379032 7.80156C2.56053 5.34756 2.47099 2.66563 4.34724 0Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:159",
+                "source_node_id": "84:12485",
+                "absoluteBoundingBox": {
+                  "x": 801.8798828125,
+                  "y": 1027.36767578125,
+                  "width": 8.221843719482422,
+                  "height": 12.996500015258789
+                },
+                "absoluteRenderBounds": {
+                  "x": 801.8798828125,
+                  "y": 1027.36767578125,
+                  "width": 8.2216796875,
+                  "height": 12.99658203125
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 8.221843719482422,
+                  "y": 5.194935321807861
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    128.87974548339844
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    95.16896057128906
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M0.379032 0C2.49541 2.33192 3.50068 3.98827 6.8299 2.48656L8.22184 4.27717C4.74203 6.20619 -1.61525 5.23766 0.379032 0Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:160",
+                "source_node_id": "84:12486",
+                "absoluteBoundingBox": {
+                  "x": 801.8798828125,
+                  "y": 1035.1689453125,
+                  "width": 8.221843719482422,
+                  "height": 5.194935321807861
+                },
+                "absoluteRenderBounds": {
+                  "x": 801.8798828125,
+                  "y": 1035.1689453125,
+                  "width": 8.2216796875,
+                  "height": 5.19482421875
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 7.793923854827881,
+                  "y": 6.3989362716674805
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    139.39285278320312
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    87.27243041992188
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M0 0.412476C2.19778 0.636308 4.26527 -0.234594 7.79392 0.0624912C5.18101 1.84907 6.2677 4.07516 2.26287 6.39894C-0.252363 6.06929 0.093609 2.52056 0 0.412476Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:161",
+                "source_node_id": "84:12487",
+                "absoluteBoundingBox": {
+                  "x": 812.392578125,
+                  "y": 1027.2724609375,
+                  "width": 7.793923854827881,
+                  "height": 6.3989362716674805
+                },
+                "absoluteRenderBounds": {
+                  "x": 812.392578125,
+                  "y": 1027.2724609375,
+                  "width": 7.7939453125,
+                  "height": 6.39892578125
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 12.678906440734863,
+                  "y": 15.633724212646484
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    157.15330505371094
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    66.93448638916016
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M1.13211 0C1.65307 0.0179065 2.17406 0.0488376 2.69908 0.0931969C9.10112 0.663357 16.1665 11.3454 10.7535 15.5657C4.4939 16.5749 -2.85644 6.11996 1.13211 0Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:162",
+                "source_node_id": "84:12488",
+                "absoluteBoundingBox": {
+                  "x": 830.1533203125,
+                  "y": 1006.9345703125,
+                  "width": 12.678906440734863,
+                  "height": 15.633724212646484
+                },
+                "absoluteRenderBounds": {
+                  "x": 830.1533203125,
+                  "y": 1006.9345703125,
+                  "width": 12.6787109375,
+                  "height": 15.6337890625
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 78.5103530883789,
+                  "y": 62.82340621948242
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    9.094947017729282e-13
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    42.124900817871094
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M25.4781 51.9778C14.4513 49.0232 3.51169 44.2902 0.766914 32.2725C-0.950607 25.2653 0.245155 16.6942 4.06806 10.4851C9.85717 1.08214 20.7528 -0.39596 30.8194 0.0777488C40.8511 0.54983 45.9996 3.83364 53.94 9.43798C57.371 11.859 61.0502 13.9956 64.2614 16.7219C68.3965 20.0631 72.6863 25.2144 77.2568 27.8504C77.965 28.7318 78.3516 28.9455 78.5104 29.9458C74.6602 34.6206 72.8409 36.2689 70.3257 42.1984C68.8524 45.6657 66.8947 47.2122 66.6546 51.5016C66.6017 52.3888 62.3323 55.9742 61.3555 56.6294C61.616 58.2125 62.3404 61.0043 61.7299 62.274L60.741 62.8234C58.5798 61.8792 53.6348 60.4183 51.1196 59.5026C45.556 57.4352 31.5773 53.626 25.4781 51.9778Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:163",
+                "source_node_id": "84:12489",
+                "absoluteBoundingBox": {
+                  "x": 673.0,
+                  "y": 982.125,
+                  "width": 78.5103530883789,
+                  "height": 62.82340621948242
+                },
+                "absoluteRenderBounds": {
+                  "x": 673.0,
+                  "y": 982.125,
+                  "width": 78.5107421875,
+                  "height": 62.8232421875
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 11.157395362854004,
+                  "y": 6.910281658172607
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    50.81070327758789
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    98.0380859375
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M5.52636 0C7.2276 0.374409 8.81898 0.524991 10.5446 0.716265C10.8051 2.29936 11.5295 5.09115 10.919 6.36089L9.93008 6.91028C7.76893 5.96612 2.82393 4.50515 0.308699 3.58947C-0.0250374 2.88542 -0.00468766 2.93832 0.00345225 2.15694C0.699415 1.38371 4.23618 0.455802 5.52636 0Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:164",
+                "source_node_id": "84:12490",
+                "absoluteBoundingBox": {
+                  "x": 723.810546875,
+                  "y": 1038.0380859375,
+                  "width": 11.157395362854004,
+                  "height": 6.910281658172607
+                },
+                "absoluteRenderBounds": {
+                  "x": 723.810546875,
+                  "y": 1038.0380859375,
+                  "width": 11.1572265625,
+                  "height": 6.91015625
+                }
+              },
+              {
+                "type": "VECTOR",
+                "size": {
+                  "x": 71.16412353515625,
+                  "y": 53.308441162109375
+                },
+                "relativeTransform": [
+                  [
+                    1.0,
+                    0.0,
+                    0.6332537531852722
+                  ],
+                  [
+                    0.0,
+                    1.0,
+                    43.75205612182617
+                  ]
+                ],
+                "blendMode": "PASS_THROUGH",
+                "effects": [],
+                "fillGeometry": [
+                  {
+                    "path": "M19.2209 0C22.5456 1.47037 36.0908 -0.64871 39.1327 0.558759L39.0916 0.89938C38.4599 0.766302 37.9585 0.659694 37.3314 0.489582L36.8963 0.368292L36.5149 0.793987C36.7868 4.94504 46.1277 2.71446 47.9022 8.10758C48.6389 10.3418 55.7735 12.8426 57.4463 14.4233C61.9477 18.7689 69.5137 22.1414 71.0969 28.5475C71.9883 32.1471 63.71 37.7063 64.1332 39.6679C65.2362 38.4917 66.0257 37.4295 67.4665 36.7621C68.3741 37.576 67.1776 38.2638 67.6375 40.1114L68.309 39.5661L69.066 39.7289C68.9114 41.3608 66.62 44.6043 65.4071 45.7316C64.8292 44.9747 64.4954 44.3764 63.657 43.9288C63.5756 44.1038 61.9802 51.7262 61.4674 53.2727C59.2452 53.7082 49.6727 50.0332 46.8359 49.3455C45.6434 49.0606 44.5405 49.1054 43.0956 48.792C41.9597 48.8653 23.3848 42.9399 21.045 41.6498C18.0174 39.9853 18.3328 38.801 16.0015 36.99C15.3039 36.4487 11.6475 36.6074 10.9418 35.3092C8.64834 31.089 8.28652 26.1761 8.88236 21.7711C8.17093 23.4107 7.66666 25.1412 7.12088 26.8468L6.72529 26.6339L6.65203 24.7729L6.10136 24.8734C5.39319 24.033 5.41109 23.7367 5.19213 22.677C6.6158 18.8942 6.21206 10.8689 8.68537 8.97321L8.74154 8.42014C1.14822 7.64771 2.3741 24.8518 0.959786 26.601C-2.16797 23.0669 3.10342 10.2478 5.99675 6.8183C9.3158 2.8691 14.0785 0.413478 19.2209 0Z",
+                    "windingRule": "NONZERO"
+                  }
+                ],
+                "strokeGeometry": [],
+                "strokes": [],
+                "id": "1:165",
+                "source_node_id": "84:12491",
+                "absoluteBoundingBox": {
+                  "x": 673.6328125,
+                  "y": 983.751953125,
+                  "width": 71.16412353515625,
+                  "height": 53.308441162109375
+                },
+                "absoluteRenderBounds": {
+                  "x": 673.6328125,
+                  "y": 983.751953125,
+                  "width": 71.1640625,
+                  "height": 53.30859375
+                }
+              }
+            ]
+          },
+          {
+            "type": "RECTANGLE",
+            "size": {
+              "x": 127.0,
+              "y": 169.3333282470703
+            },
+            "relativeTransform": [
+              [
+                1.0,
+                0.0,
+                536.0
+              ],
+              [
+                0.0,
+                1.0,
+                1386.0
+              ]
+            ],
+            "blendMode": "PASS_THROUGH",
+            "effects": [],
+            "fillGeometry": [
+              {
+                "path": "M0 0L127 0L127 169.333L0 169.333L0 0Z",
+                "windingRule": "NONZERO"
+              }
+            ],
+            "strokeGeometry": [],
+            "strokes": [],
+            "id": "1:166",
+            "source_node_id": "84:12492",
+            "absoluteBoundingBox": {
+              "x": 536.0,
+              "y": 1386.0,
+              "width": 127.0,
+              "height": 169.3333282470703
+            },
+            "absoluteRenderBounds": {
+              "x": 536.0,
+              "y": 1386.0,
+              "width": 127.0,
+              "height": 169.3330078125
+            }
+          },
+          {
+            "type": "RECTANGLE",
+            "size": {
+              "x": 351.0,
+              "y": 351.0
+            },
+            "relativeTransform": [
+              [
+                1.0,
+                0.0,
+                -29.0
+              ],
+              [
+                0.0,
+                1.0,
+                2070.0
+              ]
+            ],
+            "blendMode": "PASS_THROUGH",
+            "effects": [],
+            "fillGeometry": [
+              {
+                "path": "M0 0L351 0L351 351L0 351L0 0Z",
+                "windingRule": "NONZERO"
+              }
+            ],
+            "strokeGeometry": [],
+            "strokes": [],
+            "id": "1:167",
+            "source_node_id": "84:12493",
+            "absoluteBoundingBox": {
+              "x": -29.0,
+              "y": 2070.0,
+              "width": 351.0,
+              "height": 351.0
+            },
+            "absoluteRenderBounds": {
+              "x": 0.0,
+              "y": 2070.0,
+              "width": 322.0,
+              "height": 330.0
+            }
+          }
+        ],
+        "fills": [
+          {
+            "type": "IMAGE",
+            "imageRef": "546e070a56f206da645ca9f93b84124b0a95b6c5",
+            "scaleMode": "FILL"
+          }
+        ]
+      }
+    }
+  }
+}

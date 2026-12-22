@@ -1,0 +1,101 @@
+{
+  "readCompletedAt": "2026-11-11T16:26:26.101451+08:00",
+  "fileKey": "U1lnAG01aDMkkZUMprao6W",
+  "nodeId": "27:19",
+  "fileVersion": "unknown",
+  "sha256": "ea8a698fe31e0bcdc804ff3fad0990bd7bc8036a82b51ace123756b26dc88070",
+  "slots": [
+    {
+      "name": "photo_01",
+      "nodeId": "27:24",
+      "x": 170,
+      "y": 220,
+      "width": 370,
+      "height": 370,
+      "rotation": 0
+    },
+    {
+      "name": "photo_02",
+      "nodeId": "27:28",
+      "x": 740,
+      "y": 400,
+      "width": 350,
+      "height": 350,
+      "rotation": 0
+    },
+    {
+      "name": "photo_03",
+      "nodeId": "27:32",
+      "x": 1320,
+      "y": 170,
+      "width": 350,
+      "height": 320,
+      "rotation": 0
+    },
+    {
+      "name": "photo_04",
+      "nodeId": "27:36",
+      "x": 25,
+      "y": 810,
+      "width": 330,
+      "height": 345,
+      "rotation": 0
+    },
+    {
+      "name": "photo_05",
+      "nodeId": "27:40",
+      "x": 1430,
+      "y": 850,
+      "width": 330,
+      "height": 340,
+      "rotation": 0
+    },
+    {
+      "name": "photo_06",
+      "nodeId": "27:44",
+      "x": 80,
+      "y": 1540,
+      "width": 360,
+      "height": 360,
+      "rotation": 0
+    },
+    {
+      "name": "photo_07",
+      "nodeId": "27:48",
+      "x": 700,
+      "y": 1730,
+      "width": 360,
+      "height": 350,
+      "rotation": 0
+    },
+    {
+      "name": "photo_08",
+      "nodeId": "27:52",
+      "x": 1280,
+      "y": 1490,
+      "width": 370,
+      "height": 380,
+      "rotation": 0
+    },
+    {
+      "name": "photo_09",
+      "nodeId": "27:56",
+      "x": 240,
+      "y": 2090,
+      "width": 340,
+      "height": 235,
+      "rotation": 0
+    },
+    {
+      "name": "photo_10",
+      "nodeId": "27:60",
+      "x": 1350,
+      "y": 2070,
+      "width": 340,
+      "height": 250,
+      "rotation": 0
+    }
+  ],
+  "sourceURL": "https://www.figma.com/design/U1lnAG01aDMkkZUMprao6W/?node-id=27-19",
+  "runtime": "random layout anchors in config.json, fixed type regions in fixed-design.json; original preserved"
+}

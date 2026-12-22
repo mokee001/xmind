@@ -11,7 +11,7 @@ import { AppState, Platform } from 'react-native';
 import type { FoundDevice } from '../device/bleProvisioning';
 import type { Binding, DisplayLedger } from './displayFlow';
 import { dailyTemplateAvailable, type DailyTemplateId } from './dailyTemplate';
-import { dailyModeByTemplate, dailyTemplateForMode } from './dailyTemplateModes';
+import { dailyModeByTemplate, dailyTemplateForMode, DailyTemplateSystemError, dailyTemplateSystemMessage } from './dailyTemplateModes';
 import { reuseOrClaimDevice, readDevice } from './displayApi';
 import { ledgerDirectory, loadBinding, loadAccountCredential, loadLedger, saveBinding, saveLedger } from './displayStorage';
 
@@ -131,9 +131,8 @@ export function useDisplay(phone: string, reportError: (message: string) => void
     try {
       if (dailyTemplate) {
         // Do not replace a retryable task or start photo sync for a theme that isn't live.
-        if (Platform.OS === 'ios' && parseInt(String(Platform.Version), 10) < 17) {
-          reporting.current('此主题需要 iOS 17 或以上系统'); return;
-        }
+        const systemMessage = dailyTemplateSystemMessage(dailyTemplate, Platform.OS, Platform.Version);
+        if (systemMessage) { reporting.current(systemMessage); return; }
         try {
           const available = await dailyTemplateAvailable(context.binding, controller.signal, dailyTemplate);
           if (!active() || current.current !== context || controller.signal.aborted) return;
@@ -155,7 +154,9 @@ export function useDisplay(phone: string, reportError: (message: string) => void
       if (mounted.current) {
         const task = getDisplayStatus(phone).task;
         if (task?.state === 'active') return; // The bounded worker is still recovering.
-        const text = task?.issue ? issueCopy[task.issue].hint : displayFailureMessage(failure, taskNeedsReceipt(task)); setError(text);
+        const text = failure instanceof DailyTemplateSystemError ? failure.message
+          : task?.issue ? issueCopy[task.issue].hint : displayFailureMessage(failure, taskNeedsReceipt(task));
+        setError(text);
         if (shouldNotifyDisplayFailure(mode, lastFailure.current, text)) { reporting.current(text); lastFailure.current = text; }
       }
     } finally {

@@ -25,10 +25,11 @@ def digest(path):
 class ReleaseCatalogTests(unittest.TestCase):
     def test_catalog_matches_version_and_canvas(self):
         items = load(ROOT / "catalog.json")["templates"]
-        self.assertEqual(len(items), 8)
+        self.assertEqual(len(items), 11)
         self.assertEqual({t["id"] for t in items}, {
             "template_1", "pets.five_pet_collage", "colorwalk_model_1", "cool_model_1",
             "sticker_model_1", "colorwalk_model_2", "petshare_model_1", "christmas_model_1",
+            "traveljournal_model_1", "calendar_model_1", "dailylife_model_1",
         })
         self.assertEqual({(ROOT / t["descriptor"]).parent for t in items},
                          {p for p in ASSETS.iterdir() if p.is_dir()})
@@ -84,7 +85,10 @@ class ReleaseCatalogTests(unittest.TestCase):
         for key, title, category in (("sticker_model_1", "镭射贴纸", "abstract"),
                                      ("colorwalk_model_2", "颜色验证码", "color"),
                                      ("petshare_model_1", "宠物盯", "pets"),
-                                     ("christmas_model_1", "圣诞限定", "christmas")):
+                                     ("christmas_model_1", "圣诞限定", "christmas"),
+                                     ("traveljournal_model_1", "旅行日记", "daily"),
+                                     ("calendar_model_1", "那年今日老黄历", "daily"),
+                                     ("dailylife_model_1", "我的日常", "daily")):
             with self.subTest(template=key):
                 item = items[key]
                 descriptor = load(ROOT / item["descriptor"])
@@ -158,7 +162,7 @@ class ReleaseCatalogTests(unittest.TestCase):
         sources, templates = read_bundle(ROOT, ROOT)
         self.assertEqual(set(templates), {"colorwalk_model_1", "cool_model_1",
                                          "sticker_model_1", "colorwalk_model_2", "petshare_model_1",
-                                         "christmas_model_1"})
+                                         "christmas_model_1", "traveljournal_model_1", "calendar_model_1", "dailylife_model_1"})
         for key in templates:
             for asset in (ASSETS / key).rglob("*"):
                 if asset.is_file() and "__pycache__" not in asset.parts and asset.name != ".DS_Store":

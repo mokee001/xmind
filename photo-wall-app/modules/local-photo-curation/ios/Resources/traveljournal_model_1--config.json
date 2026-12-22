@@ -1,0 +1,274 @@
+{
+  "format": "echoo-travel-portable-v1",
+  "language": "en",
+  "canvasWidth": 1800,
+  "canvasHeight": 2400,
+  "titleFont": "Baskerville-Italic",
+  "captionFont": "HelveticaNeue",
+  "families": [
+    [
+      [
+        100,
+        160,
+        360,
+        300
+      ],
+      [
+        680,
+        270,
+        360,
+        340
+      ],
+      [
+        1280,
+        140,
+        350,
+        330
+      ],
+      [
+        50,
+        800,
+        290,
+        420
+      ],
+      [
+        1440,
+        830,
+        280,
+        360
+      ],
+      [
+        90,
+        1520,
+        360,
+        320
+      ],
+      [
+        680,
+        1660,
+        370,
+        320
+      ],
+      [
+        1280,
+        1530,
+        360,
+        330
+      ],
+      [
+        200,
+        2040,
+        340,
+        160
+      ],
+      [
+        1300,
+        2040,
+        340,
+        175
+      ]
+    ],
+    [
+      [
+        90,
+        200,
+        330,
+        220
+      ],
+      [
+        720,
+        200,
+        350,
+        220
+      ],
+      [
+        1360,
+        200,
+        330,
+        220
+      ],
+      [
+        370,
+        640,
+        350,
+        200
+      ],
+      [
+        1050,
+        640,
+        350,
+        200
+      ],
+      [
+        64,
+        1120,
+        265,
+        310
+      ],
+      [
+        1440,
+        1040,
+        280,
+        420
+      ],
+      [
+        100,
+        1700,
+        380,
+        360
+      ],
+      [
+        710,
+        1830,
+        380,
+        340
+      ],
+      [
+        1310,
+        1670,
+        380,
+        380
+      ]
+    ],
+    [
+      [
+        110,
+        200,
+        360,
+        340
+      ],
+      [
+        680,
+        140,
+        340,
+        250
+      ],
+      [
+        1270,
+        240,
+        360,
+        300
+      ],
+      [
+        650,
+        620,
+        400,
+        220
+      ],
+      [
+        70,
+        950,
+        300,
+        450
+      ],
+      [
+        1440,
+        1000,
+        300,
+        340
+      ],
+      [
+        140,
+        1570,
+        370,
+        330
+      ],
+      [
+        760,
+        1570,
+        330,
+        290
+      ],
+      [
+        1270,
+        1610,
+        370,
+        300
+      ],
+      [
+        650,
+        2050,
+        440,
+        170
+      ]
+    ]
+  ],
+  "hideOrder": [
+    9,
+    10,
+    7,
+    6,
+    3,
+    5,
+    4,
+    8,
+    1,
+    2
+  ],
+  "privacyTextAreaLimit": 0.4,
+  "nearDuplicateHamming": 8,
+  "categoryConfidence": 0.18,
+  "cropPreferenceRetention": 0.8,
+  "minimumImageDimension": 160,
+  "maximumAnalysisDimension": 768,
+  "executionDevice": "cpu",
+  "modelRequests": [
+    "VNClassifyImageRequest",
+    "VNGenerateAttentionBasedSaliencyImageRequest",
+    "VNDetectFaceRectanglesRequest",
+    "VNRecognizeTextRequest",
+    "VNCalculateImageAestheticsScoresRequest"
+  ],
+  "engineeringDefaults": "Numeric admission/duplicate/score mappings implement previously unspecified parameters; documented, editable, not claimed to have been individually approved.",
+  "seed": null,
+  "fontProfiles": {
+    "city_en": {
+      "title": "Baskerville-Italic",
+      "caption": "HelveticaNeue"
+    },
+    "mountain_en": {
+      "title": "Baskerville-Italic",
+      "caption": "HelveticaNeue"
+    },
+    "coast_en": {
+      "title": "Palatino-Italic",
+      "caption": "HelveticaNeue"
+    },
+    "urban_en": {
+      "title": "Didot",
+      "caption": "HelveticaNeue"
+    },
+    "nature_en": {
+      "title": "Palatino-Italic",
+      "caption": "HelveticaNeue"
+    },
+    "generic_en": {
+      "title": "Baskerville-Italic",
+      "caption": "HelveticaNeue"
+    },
+    "city_zh": {
+      "title": "STSongti-SC-Regular",
+      "caption": "STSongti-SC-Regular"
+    },
+    "mountain_zh": {
+      "title": "STSongti-SC-Regular",
+      "caption": "STSongti-SC-Regular"
+    },
+    "coast_zh": {
+      "title": "STSongti-SC-Regular",
+      "caption": "STSongti-SC-Regular"
+    },
+    "urban_zh": {
+      "title": "STSongti-SC-Black",
+      "caption": "STSongti-SC-Regular"
+    },
+    "nature_zh": {
+      "title": "STSongti-SC-Regular",
+      "caption": "STSongti-SC-Regular"
+    },
+    "generic_zh": {
+      "title": "STSongti-SC-Regular",
+      "caption": "STSongti-SC-Regular"
+    }
+  }
+}

@@ -26,7 +26,9 @@ enum DailyTemplateRunner {
   }
 
   private static let nativeVersions = ["sticker_model_1": "0.2.5", "colorwalk_model_2": "0.3.3",
-                                       "petshare_model_1": "0.3.0", "christmas_model_1": "1.0.0"]
+                                       "petshare_model_1": "0.3.0", "christmas_model_1": "1.0.0",
+                                       "traveljournal_model_1": "1.0.0", "calendar_model_1": "1.0.0",
+                                       "dailylife_model_1": "0.5.15"]
 
   private static func digest(_ data: Data) -> String {
     SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
@@ -177,6 +179,17 @@ enum DailyTemplateRunner {
     guard let jobID = job["job_id"] as? String, jobID.count == 64, jobID.allSatisfy(\.isHexDigit)
     else { throw failure("模板任务不匹配，请重新生成") }
     let jobURL = route.appendingPathComponent(jobID)
+    if DailyAlbumRunner.templates.contains(template), job["state"] as? String != "completed" {
+      guard let info = job["album"] as? [String: Any] else { throw failure("模板任务不匹配，请重新生成") }
+      let inputs = try JSONSerialization.data(withJSONObject: info)
+      let result = try await DailyAlbumRunner.generate(template: template, inputs: inputs, progress: progress) { path, data, type in
+        try await request(jobURL.appendingPathComponent(path), body: data, type: type)
+      }
+      job = try decode(result)
+      guard job["state"] as? String == "completed", job["job_id"] as? String == jobID else {
+        throw failure("模板任务不匹配，请重新生成")
+      }
+    }
     while job["state"] as? String != "completed" {
       try Task.checkCancellation()
       if job["state"] as? String == "failed" {

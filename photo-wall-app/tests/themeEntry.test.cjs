@@ -4,17 +4,23 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const ts = require('typescript');
 
+const dailyReleases = {traveljournal_model_1: '1.0.0', calendar_model_1: '1.0.0', dailylife_model_1: '0.5.15'};
 const modes = {colorwalk_model_1: 'color', cool_model_1: 'abstract',
   colorwalk_model_2: 'colorwalk_model_2', sticker_model_1: 'sticker_model_1', petshare_model_1: 'petshare_model_1',
-  christmas_model_1: 'christmas_model_1'};
+  christmas_model_1: 'christmas_model_1', ...Object.fromEntries(Object.keys(dailyReleases).map(id => [id, id]))};
 const ids = Object.keys(modes);
 const modeModule = { exports: {} };
 vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/display/dailyTemplateModes.ts', 'utf8'),
   {compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020}}).outputText, modeModule);
-const catalog = { contract: 'daily-template-v1', templates: ids.map(id => ({id, qualified: true})) };
-function fixture(response = catalog, wrongId = false, sync = async () => true, loadProfile = async () => null) {
-  const calls = [];
+const catalog = { contract: 'daily-template-v1', templates: ids.map(id => ({id, qualified: true, version: dailyReleases[id]})) };
+function fixture(response = catalog, wrongId = false, sync = async () => true, loadProfile = async () => null, version = '18.0',
+  readClient = async () => 'photos-test-install') {
+  const calls = [], requests = [];
+  let clientReads = 0;
   const dependencies = {
+    'react-native': {Platform: {OS: 'ios', Version: version}},
+    './dailyTemplateModes': modeModule.exports,
+    './displayStorage': { albumSourceClientId: () => { clientReads++; return readClient(); } },
     '../home/profileStorage': { loadProfile },
     'local-photo-curation': { generateDailyTemplate: async (_base, _token, _report, body) => {
       calls.push(body);
@@ -22,6 +28,7 @@ function fixture(response = catalog, wrongId = false, sync = async () => true, l
     } },
     './displayApi': {
       api: async (_base, path) => {
+        requests.push(path);
         assert.equal(path, '/api/selection/daily-template/catalog');
         if (response instanceof Error) throw response;
         return response;
@@ -39,7 +46,7 @@ function fixture(response = catalog, wrongId = false, sync = async () => true, l
   const binding = {apiBase: 'https://test', deviceId: 'device'};
   const controller = new AbortController();
   const signal = controller.signal;
-  return { calls, available: id => box.exports.dailyTemplateAvailable(binding, signal, id),
+  return { calls, requests, get clientReads() { return clientReads; }, available: id => box.exports.dailyTemplateAvailable(binding, signal, id),
     cancel: () => controller.abort(),
     drop: id => box.exports.prepareDailyTemplate(binding, signal, () => {}, 'user', {}, id, 'task', 1234,
       () => calls.push('generating')) };
@@ -52,6 +59,15 @@ for (const id of ids) {
     assert.equal(f.calls.length, 3);
     assert.deepEqual(f.calls.slice(0, 2), ['sync', 'generating']);
     assert.equal(f.calls[2].daily_template, id);
+    const usesLocalSource = Object.hasOwn(dailyReleases, id);
+    assert.equal(f.clientReads, usesLocalSource ? 1 : 0);
+    assert.equal(Object.hasOwn(f.calls[2], 'album_source_client'), usesLocalSource);
+    if (usesLocalSource) {
+      assert.equal(f.calls[2].album_source_client, 'photos-test-install');
+      assert.deepEqual(Object.keys(f.calls[2]).sort(), ['album_source_client', 'daily_template', 'deadlineAt',
+        'device_id', 'exclude_filters', 'selection_contract', 'selection_sources', 'task_id', 'template']);
+    }
+    assert.ok(!JSON.stringify(result).includes('photos-test-install'));
     assert.equal(Object.hasOwn(f.calls[2], 'christmasNickname'), id === 'christmas_model_1');
     assert.equal(f.calls[2].task_id, 'task');
     assert.equal(f.calls[2].device_id, 'device');
@@ -68,6 +84,7 @@ for (const id of ids) {
       const f = fixture(response);
       assert.equal(await f.available(id), false);
       await assert.rejects(f.drop(id));
+      assert.equal(f.clientReads, 0);
       assert.deepEqual(f.calls, []);
     }
   });
@@ -83,6 +100,36 @@ for (const id of ids) {
     assert.deepEqual(f.calls, []);
   });
 }
+
+test('local-source themes never generate without the installation ID or after cancellation while reading it', async () => {
+  for (const id of Object.keys(dailyReleases)) {
+    const failed = fixture(catalog, false, undefined, undefined, '18.0', async () => { throw new Error('storage unavailable'); });
+    await assert.rejects(failed.drop(id), /storage unavailable/);
+    assert.deepEqual(failed.calls, ['sync']);
+    const stopped = fixture(catalog, false, undefined, undefined, '18.0', async () => { stopped.cancel(); return 'client'; });
+    await assert.rejects(stopped.drop(id), /已暂停/);
+    assert.deepEqual(stopped.calls, ['sync']);
+  }
+});
+
+test('Daily modes round-trip without category aliases and use the 30 minute generation budget', () => {
+  for (const id of Object.keys(dailyReleases)) {
+    assert.equal(modeModule.exports.dailyModeForTemplate(id), id);
+    assert.equal(modeModule.exports.dailyTemplateForMode(id), id);
+    assert.equal(modeModule.exports.generationBudgetMs(id), 30 * 60 * 1000);
+  }
+});
+
+test('a pre-Daily catalog cannot substitute Christmas or a previous theme for a new Drop', async () => {
+  const older = {...catalog, templates: catalog.templates.filter(item => !(item.id in dailyReleases))};
+  const f = fixture(older);
+  assert.equal(await f.available('christmas_model_1'), true);
+  for (const id of Object.keys(dailyReleases)) {
+    assert.equal(await f.available(id), false);
+    await assert.rejects(f.drop(id), /此日常模板暂不可用/);
+  }
+  assert.deepEqual(f.calls, []);
+});
 
 test('Christmas reads only the current profile for native rendering, even with zero photos', async () => {
   const id = 'christmas_model_1';
@@ -142,7 +189,7 @@ test('Pet Stare delegates photo count to generation and never treats a failed sy
 
 // Exercise the real hook's dispatch, including the suspension while iOS shows the
 // permission sheet. No device, album, or live service is touched by this fixture.
-async function displayFixture({available = true, version = '18.0', permission = async () => true} = {}) {
+async function displayFixture({available = true, version = '18.0', permission = async () => true, retry} = {}) {
   const events = [];
   const device = {deviceId: 'test', accountToken: 'test'};
   const effects = [];
@@ -152,13 +199,15 @@ async function displayFixture({available = true, version = '18.0', permission = 
       useState: value => [typeof value === 'function' ? value() : value, () => {}],
     },
     'react-native': {Platform: {OS: 'ios', Version: version}, AppState: {currentState: 'active', addEventListener: () => ({remove(){}})}},
-    './displayStatus': {getDisplayStatus: () => ({phase: 'idle'}), subscribeDisplayStatus: () => () => {},
+    './displayStatus': {getDisplayStatus: () => ({phase: 'idle', task: retry?.task}), subscribeDisplayStatus: () => () => {},
       displayAction: () => 'publish', displayButtonLabel: () => ''},
+    './displayFeedback': {shouldNotifyDisplayFailure: () => true},
+    './displayRecovery': {issueCopy: {failed: {hint: '这次未完成，请重试'}}},
     './displayStorage': {loadBinding: async () => device, loadAccountCredential: async () => device,
       saveBinding: async () => {}, ledgerDirectory: async () => '/test/', loadLedger: async () => ({records: []})},
     './restoreBinding': {restoreCloudBinding: async () => device},
     './automation': {isAlbumSyncRunning: () => false, activateAutomation: async () => {}, restoreDisplayTask: async () => {},
-      syncAlbum: async (_phone, mode) => events.push('send:' + mode)},
+      syncAlbum: async (_phone, mode) => retry && mode === 'manual' ? retry.run() : events.push('send:' + mode)},
     './dailyTemplate': {dailyTemplateAvailable: async (_binding, _signal, id) => {events.push('check:' + id); return available;}},
     './dailyTemplateModes': modeModule.exports,
   };
@@ -171,16 +220,50 @@ async function displayFixture({available = true, version = '18.0', permission = 
   return {display, events};
 }
 
-test('offline catalog entries and unsupported iOS never open Photos or replace the current task', async () => {
+test('manual retry shows the local iOS requirement instead of the generic failure from the journal', async () => {
+  const version = '17.7.2';
+  const mode = 'traveljournal_model_1';
+  const native = fixture(catalog, false, undefined, undefined, version);
+  const retry = {task: {mode, state: 'failed', issue: 'failed'}, run: () => native.drop(mode)};
+  const {display, events} = await displayFixture({version, retry});
+  await display.publish();
+  assert.deepEqual(events, ['此主题需要 iOS 18 或以上系统']);
+  assert.deepEqual(native.requests, []);
+  assert.deepEqual(native.calls, []);
+});
+
+test('offline catalog entries never open Photos or replace the current task', async () => {
   for (const id of ids) {
     const offline = await displayFixture({available: false});
     await offline.display.publishDaily(id);
     assert.deepEqual(offline.events, ['check:' + id, '该主题暂未上线']);
   }
-  const older = await displayFixture({version: '16.7'});
-  await older.display.publishDaily(ids[1]);
-  assert.deepEqual(older.events, ['此主题需要 iOS 17 或以上系统']);
 });
+
+for (const version of ['16.7', '17.0', '17.7.2', '18.0']) {
+  test('iOS ' + version + ' checks the selected template before catalog, Photos and dispatch', async () => {
+    const { display, events } = await displayFixture({version});
+    const native = fixture(catalog, false, undefined, undefined, version);
+    for (const [id, mode] of Object.entries(modes)) {
+      const minimum = id === 'traveljournal_model_1' ? 18 : 17;
+      await display.publishDaily(id);
+      if (parseInt(version, 10) < minimum) {
+        const message = '此主题需要 iOS ' + minimum + ' 或以上系统';
+        assert.deepEqual(events.splice(0), [message], id);
+        // Restored jobs also go through preparation without a fresh card tap.
+        await assert.rejects(native.drop(id), {message});
+        assert.deepEqual(native.requests, [], id);
+        assert.deepEqual(native.calls, [], id);
+      } else {
+        assert.deepEqual(events.splice(0), ['check:' + id, 'permission', 'send:' + mode], id);
+        assert.equal((await native.drop(id)).templateId, id);
+        assert.deepEqual(native.requests.splice(0), ['/api/selection/daily-template/catalog'], id);
+        assert.deepEqual(native.calls.splice(0, 2), ['sync', 'generating'], id);
+        assert.equal(native.calls.shift().daily_template, id);
+      }
+    }
+  });
+}
 
 test('granting Photos permission resumes exactly the selected theme, dismissal sends nothing', async () => {
   for (const [id, mode] of Object.entries(modes)) {

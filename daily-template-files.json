@@ -79,7 +79,7 @@
   "backend/daily_color_worker.py": "b7b1aa1fb4356b7d2a9b5cddcc17e997501b23c141c9b4f58e12ea7efd2c9465",
   "backend/daily_model.py": "be24e2c1827008b7a274f0222aa0262d84bf44bfeede41167b5c81ee41db1255",
   "backend/daily_native.py": "a6cb17534ca20901336b5eaa81f83bd98887a74c27cc9c60d8658a404eff5819",
-  "backend/daily_template_routes.py": "e285b4ecd156800235af874981a7dfa8143d4aa423d78565ae4ff0f9a19d35d9",
+  "backend/daily_template_routes.py": "40d3e7bee882c892e929959c62f954175d45e372532febf65c1e629071c4b62e",
   "assets/templates/petshare_model_1/package/README.txt": "4ac52bb9c3b14789b6cbb916291ef12742d006cf29f52eb6ade8c13df39e22e8",
   "assets/templates/petshare_model_1/package/config/design-assets.json": "7b9ff90dfa35bc0a589fa897cc8bcd8bc8568974f2a261ddaceb7b5d2ac9054e",
   "assets/templates/petshare_model_1/package/config/layout-slots.json": "3d234f00de06336f5681f142073de52f30af76c66c36265355a11c590acbcbe3",
@@ -103,5 +103,18 @@
   "assets/templates/christmas_model_1/package/运行材料/设计快照/layout.json": "d61767d1741e3e68388b5c608dde6c5f8e17486a3f40ab5c61d1ec9b592ab3c0",
   "assets/templates/christmas_model_1/package/运行材料/设计快照/year-2026.png": "f0ad4845ea460cb1200fc28f5dd99147cfc35a194f34a9b0fee4dc6207712964",
   "assets/templates/christmas_model_1/template.json": "ca0b43891f61778522046856630e9113736cdb5d9796f63506b9d7ebb6e89a4b",
-  "backend/christmas.py": "1467b73d21017fb81562c2a83b633683924499d2b614c5517ab9146134940948"
+  "backend/christmas.py": "1467b73d21017fb81562c2a83b633683924499d2b614c5517ab9146134940948",
+  "backend/daily_album.py": "29a14372201637584ec88dd7ff5f4ab56c19f03646c310082dd48929afa7e9b0",
+  "backend/dailylife/__init__.py": "d7cb0001bea2bb66752ea4706ad336e07b6b3f8695096a8a492a95402a7f4460",
+  "backend/dailylife/history.py": "98100cb03f56096cfb599b63e7224a3efc2208a94cec6fe5a2545f7032063b27",
+  "backend/dailylife/near_duplicates.py": "c95c4f4e2c53e8f15f0212b0f6515b6264a4a7e9693858a8e683f50e958361f8",
+  "backend/dailylife/normalize.py": "2c70cba6eb59d82f69f177aa16842eafd20a0b74a09ed09014b38023a6649557",
+  "backend/dailylife/slot-visibility.json": "62f9eb4a5f7e9ea4d14ff05f908619c2e2427262140aadf57a1f5e6c84e945f0",
+  "backend/dailylife/solver.py": "8101bc5604b0662f51069533177e48e94f1d49dee09298751ffa74869032cf82",
+  "assets/templates/traveljournal_model_1/template.json": "1b5a5bd2a07df49234fab62aaf90744b248704038cf9d21dee311564d7338d4a",
+  "assets/templates/traveljournal_model_1/package/manifest.json": "17168cd5df1a08b8f5c3b930b62966cb7fd33c579c88ec3ad0cf4134192010f0",
+  "assets/templates/calendar_model_1/template.json": "ad8c80b4bd57535d3761b478a270b95889740aab5db68f299d311d3aa2cb8850",
+  "assets/templates/calendar_model_1/package/manifest.json": "16c5e2e3b349df30ab9b03aed236e828746b461f0d0ec5b18f40b34970106d26",
+  "assets/templates/dailylife_model_1/template.json": "8c2bbf01682f7fcf04a741e2672884595b5ea924ec706f5daabe75de2a78876e",
+  "assets/templates/dailylife_model_1/package/manifest.json": "323b6371dd239bc898c0ede644f64dfae3b1c5c44ed4bd41ddb6ae7a63d62074"
 }

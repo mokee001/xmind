@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "theme": "daily",
+  "recognitionEngine": "apple-vision",
+  "processingEngine": "coregraphics-paper-tone",
+  "previewMaxDimension": 512,
+  "processingMaxDimension": 3000,
+  "searchWorkLimit": 5000000,
+  "caption": "把眼前的小片段，收进这一页。",
+  "auspicious": "随手留影",
+  "inauspicious": "漏拍配角",
+  "datePolicy": "past-year-same-month-day",
+  "minimumQualityMean": 0.012,
+  "maximumQualityMean": 0.99,
+  "maximumOCRCoverage": 0.38
+}

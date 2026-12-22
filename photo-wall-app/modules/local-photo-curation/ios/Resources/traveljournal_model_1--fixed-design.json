@@ -1,0 +1,51 @@
+{
+  "canvas": [
+    1800,
+    2400
+  ],
+  "backgroundRGB": [
+    1,
+    1,
+    1
+  ],
+  "headerLeft": "OUR TRAVEL ARCHIVE",
+  "headerLeftRect": [
+    80,
+    52,
+    600,
+    30
+  ],
+  "headerCountRect": [
+    1070,
+    52,
+    650,
+    30
+  ],
+  "kickerRect": [
+    420,
+    1000,
+    960,
+    48
+  ],
+  "titleRect": [
+    420,
+    1056,
+    960,
+    290
+  ],
+  "dateRect": [
+    420,
+    1350,
+    960,
+    40
+  ],
+  "footerRect": [
+    500,
+    2342,
+    800,
+    34
+  ],
+  "footerEnglish": "Collected along the way.",
+  "footerChinese": "收集一路上的小小片刻",
+  "decorations": []
+}

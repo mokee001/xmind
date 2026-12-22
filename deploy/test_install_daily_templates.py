@@ -49,6 +49,7 @@ class InstallerTests(unittest.TestCase):
         self.expected = {row["id"]: deepcopy(row) for row in metadata}
         (self.bundle / "backend").mkdir()
         for module in deploy.MODULES:
+            (self.bundle / module).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(self.source / module, self.bundle / module)
         self.manifest = self.bundle / "daily-template-files.json"
         self.refresh_manifest()
@@ -85,10 +86,11 @@ class InstallerTests(unittest.TestCase):
         stream.geturl = lambda: url
         return stream
 
-    def test_six_matching_versions_are_only_catalog_ready(self):
+    def test_nine_matching_versions_are_only_catalog_ready(self):
         self.assertEqual(set(self.expected), {"colorwalk_model_1", "cool_model_1",
                                               "sticker_model_1", "colorwalk_model_2", "petshare_model_1",
-                                              "christmas_model_1"})
+                                              "christmas_model_1", "calendar_model_1", "traveljournal_model_1",
+                                              "dailylife_model_1"})
         backup = deploy.install(self.bundle, self.app)
         for name, digest in json.loads(self.manifest.read_bytes()).items():
             self.assertEqual(hashlib.sha256((self.app / name).read_bytes()).hexdigest(), digest, name)
@@ -151,6 +153,8 @@ class InstallerTests(unittest.TestCase):
                 reason = "wrong_petshare_descriptor"
             if template == deploy.native.CHRISTMAS:
                 reason = "wrong_christmas_descriptor"
+            if template in deploy.daily.TEMPLATES:
+                reason = "wrong_daily_descriptor"
             with self.assertRaisesRegex(ValueError, reason):
                 deploy.install(self.bundle, self.app)
             path.write_bytes(original)
@@ -160,6 +164,7 @@ class InstallerTests(unittest.TestCase):
 
     def test_native_source_tampering_cannot_be_hidden_by_rebuilding_the_release_manifest(self):
         cases = (
+            *((template, "manifest.json", "wrong_daily_inventory") for template in deploy.daily.TEMPLATES),
             ("sticker_model_1", "交付清单.json", "wrong_sticker_inventory"),
             ("sticker_model_1", "交付校验.json", "wrong_handoff_manifest"),
             ("sticker_model_1", "assets/background.png", "handoff_file_mismatch"),
@@ -183,6 +188,29 @@ class InstallerTests(unittest.TestCase):
                 path.write_bytes(original)
         self.service.assert_not_called()
         self.http.assert_not_called()
+
+    def test_daily_three_require_exact_inventory_before_activation(self):
+        visibility = self.bundle / deploy.daily.VISIBILITY
+        original = visibility.read_bytes()
+        visibility.write_bytes(original + b" ")
+        self.refresh_manifest()
+        with self.assertRaisesRegex(ValueError, "wrong_daily_visibility"):
+            deploy.install(self.bundle, self.app)
+        visibility.write_bytes(original)
+        extra = self.bundle / "assets/templates/calendar_model_1/package/NotoSerifSC.ttf"
+        extra.write_bytes(b"mobile only")
+        self.refresh_manifest()
+        with self.assertRaisesRegex(ValueError, "unexpected_release_files"):
+            deploy.install(self.bundle, self.app)
+        extra.unlink()
+        for key in deploy.daily.TEMPLATES:
+            catalog = deepcopy(self.catalog)
+            row = next(r for r in catalog["templates"] if r["id"] == key)
+            row["title"] = "unexpected"
+            with self.assertRaisesRegex(ValueError, "catalog_package_mismatch"):
+                deploy.check_catalog(catalog, self.expected)
+        self.http.assert_not_called()
+        self.service.assert_not_called()
 
     def test_native_packages_reject_incomplete_or_extra_files_before_install(self):
         path = self.bundle / "assets/templates/sticker_model_1/package"

@@ -1,0 +1,12 @@
+{
+  "maxPeoplePerGroup": 2,
+  "maxScreenScenePerGroup": 1,
+  "nearFeatureDistance": 0.48,
+  "portraitFeatureDistance": 0.60,
+  "portraitRGBDistance": 0.10,
+  "electronicsFeatureDistance": 0.56,
+  "gamma": 0.86,
+  "contrast": 1.08,
+  "saturation": 1.10,
+  "detailAmount": 0.28
+}

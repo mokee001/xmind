@@ -1,0 +1,159 @@
+{
+  "schema": "echoo-daily-life-canonical-runtime-facts-v1",
+  "evidence": {
+    "version": "2421298173122865485",
+    "nodes_sha256": "dc33c8b2eb71ac74473fe971b060e28da5fd86ae9ec104a947ae49ca2128ccb6",
+    "source_nodes_sha256": "1cdba3b86848d7ba7aab3b7aea0298220ebe785e2ba7a73ec28132e72c79418b",
+    "source_read_at": "2026-11-13T19:42:07.304635+08:00",
+    "current_online_design_verified": false
+  },
+  "canvas_size_from_api": {
+    "x": 1800.0,
+    "y": 2400.0
+  },
+  "candidate_slots_in_report_order": [
+    {
+      "report_alias_only_not_figma_name": "photo1",
+      "node_id": "1:96",
+      "source_node_id": "84:12422",
+      "position": "upper-left",
+      "daily_life_historical_report_alias": "photo1",
+      "local_size_from_api": {
+        "x": 720.6888427734375,
+        "y": 456.6488952636719
+      },
+      "canvas_transform_derived": [
+        [
+          1.0,
+          0.0,
+          46.15530904135085
+        ],
+        [
+          0.0,
+          1.0,
+          511.3218421936035
+        ]
+      ],
+      "fill_geometry_from_api": [
+        {
+          "path": "M0 40.8178C0 18.2748 18.2747 0 40.8178 0L679.871 0C702.414 0 720.689 18.2747 720.689 40.8178L720.689 415.831C720.689 438.374 702.414 456.649 679.871 456.649L40.8177 456.649C18.2747 456.649 0 438.374 0 415.831L0 40.8178Z",
+          "windingRule": "NONZERO"
+        }
+      ],
+      "corner_radius_from_api": 40.817771911621094,
+      "corner_smoothing_from_api": 0.0
+    },
+    {
+      "report_alias_only_not_figma_name": "photo2",
+      "node_id": "1:98",
+      "source_node_id": "84:12424",
+      "position": "upper-right",
+      "daily_life_historical_report_alias": "photo2",
+      "local_size_from_api": {
+        "x": 577.3832397460938,
+        "y": 591.8506469726562
+      },
+      "canvas_transform_derived": [
+        [
+          0.9813255071640015,
+          -0.19235438108444217,
+          1200.9672183027624
+        ],
+        [
+          0.19235438108444217,
+          0.9813255071640015,
+          330.0551946012024
+        ]
+      ],
+      "fill_geometry_from_api": [
+        {
+          "path": "M0 0L577.383 0L577.383 591.851L0 591.851L0 0Z",
+          "windingRule": "NONZERO"
+        }
+      ],
+      "corner_radius_from_api": null,
+      "corner_smoothing_from_api": null
+    },
+    {
+      "report_alias_only_not_figma_name": "photo3",
+      "node_id": "1:107",
+      "source_node_id": "84:12433",
+      "position": "lower-right-wide",
+      "daily_life_historical_report_alias": "photo4",
+      "local_size_from_api": {
+        "x": 936.4341430664062,
+        "y": 482.5581359863281
+      },
+      "canvas_transform_derived": [
+        [
+          1.0,
+          0.0,
+          777.7830848693848
+        ],
+        [
+          0.0,
+          1.0,
+          1434.7838439941406
+        ]
+      ],
+      "fill_geometry_from_api": [
+        {
+          "path": "M0 71.7054C0 32.1036 32.1036 0 71.7054 0L864.729 0C904.331 0 936.434 32.1036 936.434 71.7054L936.434 410.853C936.434 450.455 904.331 482.558 864.729 482.558L71.7055 482.558C32.1037 482.558 0 450.455 0 410.853L0 71.7054Z",
+          "windingRule": "NONZERO"
+        }
+      ],
+      "corner_radius_from_api": 71.70542907714844,
+      "corner_smoothing_from_api": 0.0
+    },
+    {
+      "report_alias_only_not_figma_name": "photo4",
+      "node_id": "1:116",
+      "source_node_id": "84:12442",
+      "position": "lower-left",
+      "daily_life_historical_report_alias": "photo3",
+      "local_size_from_api": {
+        "x": 539.9237670898438,
+        "y": 555.6718139648438
+      },
+      "canvas_transform_derived": [
+        [
+          0.9854024648666382,
+          0.17024095356464397,
+          100.8887457705614
+        ],
+        [
+          -0.1702409535646438,
+          0.9854024648666382,
+          1646.7628321179698
+        ]
+      ],
+      "fill_geometry_from_api": [
+        {
+          "path": "M0 0L539.924 0L539.924 555.672L0 555.672L0 0Z",
+          "windingRule": "NONZERO"
+        }
+      ],
+      "corner_radius_from_api": null,
+      "corner_smoothing_from_api": null
+    }
+  ],
+  "asset_checks": {
+    "exports_count": 21,
+    "root_background_asset": {
+      "status": "cross_snapshot_original_image_ref_match_sha256_verified",
+      "source_file_key": "UXagl2YKN0VUVYOCVTW7uD",
+      "source_frame": "1:85",
+      "source_design_version": "2422305102464803741",
+      "source_image_ref": "546e070a56f206da645ca9f93b84124b0a95b6c5",
+      "target_archived_image_ref": "546e070a56f206da645ca9f93b84124b0a95b6c5",
+      "path": "assets/background-original.png",
+      "sha256": "9c3b1e3d9f9f634e1a6118205124412a3bbd4a781967ef3db09caacde9cbae5b",
+      "pixel_size": [
+        700,
+        1166
+      ],
+      "new_figma_download_performed": false
+    },
+    "preview_is_runtime_background": false
+  }
+}

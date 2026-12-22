@@ -1,0 +1,20 @@
+{
+  "id": "dailylife_model_1",
+  "theme": "daily",
+  "category": "daily",
+  "title": "我的日常",
+  "packageVersion": "0.5.15",
+  "archive": "Daily-life-v0.5.15-2026-12-08.zip",
+  "sha256": "9bee500b95dfaee83c42030a18eeceb9e204305538776fae5274bbce4021a55f",
+  "canvas": [
+    1800,
+    2400
+  ],
+  "minimumIOS": "17.0",
+  "renderer": "ios-daily-life",
+  "contract": "daily-template-v1",
+  "themeLabel": "日常",
+  "categoryLabel": "日常",
+  "photoCount": 4,
+  "assetManifestSHA256": "323b6371dd239bc898c0ede644f64dfae3b1c5c44ed4bd41ddb6ae7a63d62074"
+}

@@ -22,9 +22,10 @@ from PIL import Image, ImageOps
 from . import daily_abstract as abstract
 from . import daily_model
 from . import daily_native as native
+from . import daily_album as album
 
 ROOT = Path(__file__).resolve().parents[1] / "assets/templates"
-IDS = ("colorwalk_model_1", "cool_model_1", *native.IDS)
+IDS = ("colorwalk_model_1", "cool_model_1", *native.IDS, *album.IDS)
 MODEL_TEMPLATES = ("cool_model_1", native.CAPTCHA)
 ROUTE = "/api/selection/daily-template"
 CONTRACT = "daily-template-v1"
@@ -264,6 +265,8 @@ def current(job):
               "completed_count": job.get("index", 0)}
     if job.get("next"):
         result["next"] = {key: value for key, value in job["next"].items() if key in ("id", "photo_id", "action", "slot", "spec")}
+    if job.get("album") and job["state"] in ("album", "render"):
+        result["album"] = job["album"]
     if job.get("wall"):
         result["wall"] = job["wall"]
     if job.get("error"):
@@ -309,6 +312,11 @@ def save_wall(gateway, job, directory, png):
         if image.format != "PNG" or image.size != (1800, 2400):
             raise HTTPException(422, "画面格式不符合模板要求，请重试")
         image.load()
+        if job["template"] in album.IDS:
+            if (image.mode not in ("RGB", "RGBA") or getattr(image, "n_frames", 1) != 1
+                    or image.mode == "RGBA" and image.getchannel("A").getextrema()[0] < 255
+                    or all(a == b for a, b in image.getextrema()[:3])):
+                raise HTTPException(422, "画面格式不符合模板要求，请重试")
     name = job["account"] + "_daily_" + job["id"] + ".png"
     path = Path(gateway.existing.OUTPUT_DIR) / name
     temporary = path.with_suffix(".tmp")
@@ -503,6 +511,7 @@ def register(gateway):
 
     class StartRequest(gateway.GenerateRequest):
         daily_template: str
+        album_source_client: str | None = Field(default=None, pattern=r"^[a-zA-Z0-9_-]{16,100}$", exclude=True)
         task_id: str = Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9_-]+$")
 
     def authorize(req, token):
@@ -525,6 +534,8 @@ def register(gateway):
         return directory, job
 
     def step(gateway, job, directory):
+        if job["template"] in album.IDS:
+            return current(job)
         if job.get("in_flight"):
             job.update(state="failed", error="本次照片分析结果尚未确认，请重新发起生成")
         else:
@@ -545,7 +556,8 @@ def register(gateway):
         model_ready = daily_model.unavailable() is None
         for template in IDS:
             ready = (template not in MODEL_TEMPLATES or model_ready) and (
-                template not in native.IDS or native.ready(template))
+                template not in native.IDS or native.ready(template)) and (
+                template not in album.IDS or album.ready(template))
             templates.append({**metadata(template), "qualified": ready, "available": ready,
                               "readiness": "ready" if ready else "unavailable", "width": 1800, "height": 2400})
         return {"contract": CONTRACT, "templates": templates}
@@ -564,7 +576,8 @@ def register(gateway):
                     raise HTTPException(409, "任务的照片范围已改变，请重新生成")
                 return current(job)
             if (req.daily_template in MODEL_TEMPLATES and daily_model.unavailable() is not None
-                    or req.daily_template in native.IDS and not native.ready(req.daily_template)):
+                    or req.daily_template in native.IDS and not native.ready(req.daily_template)
+                    or req.daily_template in album.IDS and not album.ready(req.daily_template)):
                 raise HTTPException(503, "模板暂不可用")
             try:
                 pool = gateway.selection.candidate_pool(scope)["photos"]
@@ -587,7 +600,9 @@ def register(gateway):
                    "state": "processing", "photos": list(photos.values()), "index": 0,
                    "records": [], "facts": {}, "slot": 1, "attempt": 0, "processed": {},
                    "selected": [], "audit": [], "receipts": {}}
-            if job["template"] == "colorwalk_model_1":
+            if job["template"] in album.IDS:
+                album.begin(job, gateway.selection, scope, req.album_source_client)
+            elif job["template"] == "colorwalk_model_1":
                 next_color_step(job)
             elif job["template"] in native.IDS:
                 native.next_evidence(job)
@@ -602,6 +617,29 @@ def register(gateway):
         with locked(directory):
             _, job = load(job_id, x_account_token)
             return step(gateway, job, directory)
+
+    @app.get(ROUTE + "/{job_id}/album-source/{photo_id}")
+    def album_source(job_id: str, photo_id: str, x_account_token: str = Header(default="")):
+        _, job = load(job_id, x_account_token)
+        return Response(album.photo(job, photo_id), media_type="application/octet-stream",
+                        headers={"Cache-Control": "no-store"})
+
+    @app.post(ROUTE + "/{job_id}/album-plan")
+    async def album_plan(job_id: str, request: Request, x_account_token: str = Header(default="")):
+        from starlette.concurrency import run_in_threadpool
+        directory, _ = load(job_id, x_account_token)
+        body = await bounded_body(request)
+
+        def accept_plan():
+            with locked(directory):
+                _, job = load(job_id, x_account_token)
+                try:
+                    plan = album.accept(job, directory, body)
+                except (ValueError, TypeError, KeyError, AttributeError, OSError, OverflowError, RecursionError):
+                    raise HTTPException(422, "照片分析结果无法核对，请重试") from None
+                write_json(directory / "job.json", job)
+                return plan
+        return await run_in_threadpool(accept_plan)
 
     @app.get(ROUTE + "/{job_id}/source/{step_id}")
     def original(job_id: str, step_id: str, x_account_token: str = Header(default="")):
@@ -704,6 +742,8 @@ def register(gateway):
         directory, job = load(job_id, x_account_token)
         if job["state"] != "render":
             raise HTTPException(409, "画面尚未准备完成")
+        if job["template"] in album.IDS:
+            return {"plan": job["plan"], "files": []}
         if job["template"] in native.IDS:
             return {"plan": job["plan"], "files": job["files"]}
         return Response(abstract.mobile_composition(directory / "composition.svg"), media_type="image/svg+xml",
@@ -745,5 +785,9 @@ def register(gateway):
                     fail_job(job, exc)
                     write_json(directory / "job.json", job)
                     return current(job)
-            save_wall(gateway, job, directory, body)
+            if job["template"] in album.IDS:
+                album.finish(job, directory, locked, write_json,
+                             lambda: save_wall(gateway, job, directory, body))
+            else:
+                save_wall(gateway, job, directory, body)
             return current(job)

@@ -37,6 +37,13 @@ class PetShareReleaseTests(unittest.TestCase):
             path = cls.source / name
             path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(cls.current / name, path)
+        # The current route needs daily_album. Simulate the unchanged legacy
+        # route in both the release and the host, just as for the native fixture.
+        prior_route = b"from . import daily_native\n"
+        (cls.source / release.ROUTES).write_bytes(prior_route)
+        route_pin = patch.object(release, "ROUTE_HASH", release.digest(prior_route))
+        route_pin.start()
+        cls.addClassCleanup(route_pin.stop)
         prior = b"from . import petshare\nIDS = (petshare.ID,)\n"
         (cls.source / release.NATIVE).write_bytes(prior)
         pin = patch.object(release, "FIVE_NATIVE", release.digest(prior))
@@ -133,8 +140,11 @@ class PetShareReleaseTests(unittest.TestCase):
 
     def test_standalone_does_not_ship_a_service_that_needs_christmas(self):
         output = self.temp / "incomplete.tar.gz"
-        with self.assertRaisesRegex(ValueError, "expected_five_template_native"):
+        with self.assertRaisesRegex(ValueError, "unexpected_local_route"):
             release.pack(self.current, output)
+        with patch.object(release, "ROUTE_HASH", release.digest((self.current / release.ROUTES).read_bytes())):
+            with self.assertRaisesRegex(ValueError, "expected_five_template_native"):
+                release.pack(self.current, output)
         self.assertFalse(output.exists())
         self.assertFalse(self.calls.called or self.http.called)
 

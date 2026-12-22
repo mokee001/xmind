@@ -8,7 +8,10 @@ import unittest
 
 from PIL import Image
 
-from verify_daily_displays import EXPECTED, STAGES, timestamp, verify
+if __package__:
+    from .verify_daily_displays import EXPECTED, STAGES, timestamp, verify
+else:
+    from verify_daily_displays import EXPECTED, STAGES, timestamp, verify
 
 
 def base36(value):
@@ -121,6 +124,38 @@ class DisplayProofTests(unittest.TestCase):
         self.events[-1]["revision"] = "another-publication"
         with self.assertRaisesRegex(ValueError, "revisions disagree"):
             self.check(template)
+
+    def daily_proof(self, template, title):
+        record = self.single(template, title)
+        proof = self.check(template)[template]
+        self.assertEqual((proof["task"], proof["revision"]), (record["taskId"], record["revision"]))
+        record["title"] = "错误的模板名称"
+        with self.assertRaisesRegex(ValueError, "unexpected template title"):
+            self.check(template)
+        record["title"] = title
+        self.events[-1]["templateId"] = "christmas_model_1"
+        with self.assertRaisesRegex(ValueError, "different template"):
+            self.check(template)
+        self.events[-1]["templateId"] = template
+        self.events[-1]["revision"] = "another-publication"
+        with self.assertRaisesRegex(ValueError, "revisions disagree"):
+            self.check(template)
+        self.events[-1]["revision"] = record["revision"]
+        with Image.open(self.images[0]) as poster:
+            image = poster.convert("RGBA")
+        image.putpixel((800, 1100), (34, 55, 99, 254))
+        image.save(self.images[0])
+        with self.assertRaisesRegex(ValueError, "fully opaque"):
+            self.check(template)
+
+    def test_travel_journal_requires_its_own_fresh_display(self):
+        self.daily_proof("traveljournal_model_1", "旅行日记")
+
+    def test_almanac_requires_its_own_fresh_display(self):
+        self.daily_proof("calendar_model_1", "那年今日老黄历")
+
+    def test_daily_life_requires_its_own_fresh_display(self):
+        self.daily_proof("dailylife_model_1", "我的日常")
 
     def test_christmas_requires_its_own_task_and_hardware_ack(self):
         template = "christmas_model_1"

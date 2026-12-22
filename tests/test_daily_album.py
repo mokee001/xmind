@@ -1,0 +1,117 @@
+"""Three daily themes share authorization but keep independent selection contracts."""
+from hashlib import sha256
+from io import BytesIO
+import json
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+
+from PIL import Image
+import test_daily_templates as contract
+from test_daily_life_solver import fixture
+from backend import daily_album as album
+from backend.daily_template_routes import ROUTE
+
+IOS = Path(__file__).resolve().parents[1] / "photo-wall-app/modules/local-photo-curation/ios"
+
+
+class AlbumTests(unittest.TestCase):
+    setUp = contract.DailyTemplateTests.setUp
+    start = contract.DailyTemplateTests.start
+    advance = contract.DailyTemplateTests.advance
+
+    def seed(self, count=1):
+        for index in range(count):
+            path = self.root / f"input-{index}.jpg"
+            Image.new("RGB", (32, 32), (index * 25, 10, 14)).save(path)
+            key = sha256(path.read_bytes()).hexdigest()
+            self.pool.append(dict(path=str(path), sha256=key, quality=1))
+        return [p["sha256"] for p in self.pool]
+
+    def post(self, job, endpoint, code=200, **kwargs):
+        result = self.client.post(f"{ROUTE}/{job['job_id']}/{endpoint}", headers=self.headers, **kwargs)
+        self.assertEqual(result.status_code, code, result.text[:220])
+        return result.json()
+
+    def png(self, alpha=255):
+        buffer = BytesIO()
+        image = Image.new("RGBA", (1800, 2400), (240, 240, 240, alpha))
+        image.paste((180, 0, 0, 255), (0, 0, 1800, 48))
+        image.save(buffer, "PNG")
+        return buffer.getvalue()
+
+    def test_manifest_matches_ios_resources(self):
+        for name in album.IDS:
+            self.assertTrue(album.ready(name))
+            for filename, expected in album.manifest(name).items():
+                if filename.endswith(".png"):
+                    filename += ".bin"
+                self.assertEqual(sha256((IOS / "Resources" / (name + "--" + filename)).read_bytes()).hexdigest(), expected)
+        self.assertIn("DailyAlbumRunner.generate", (IOS / "DailyTemplateRunner.swift").read_text())
+
+    def test_scope_version_integrity_and_ownership(self):
+        key, ignored = self.seed(2)
+        self.pool[1]["quality"] = 0
+        client, ref = "photos-opaque-test-12345", "a"*64
+        self.gateway.selection.directory = lambda scope: self.root
+        self.gateway.selection.read = lambda *args: dict(scope="owner-all",
+            photos={key: {"creationTime": 1}}, source_refs={
+                client: {ref: dict(sha256=key, version=12), "b"*64: dict(sha256=ignored, version=13)},
+                "another-install": {"c"*64: dict(sha256=key, version=5)}})
+        job = self.start(album.TRAVEL, album_source_client=client)
+        self.assertEqual(job["album"]["sources"], [{"id": key, "keys": [dict(key=ref, version=12)]}])
+        self.assertNotIn(str(self.root), json.dumps(job))
+        self.assertEqual(self.advance(job)["state"], "album")
+        route = f"{ROUTE}/{job['job_id']}/album-source/"
+        self.assertEqual(self.client.get(route+ignored, headers=self.headers).status_code, 404)
+        self.assertEqual(self.client.get(route+key, headers={"X-Account-Token": "other"}).status_code, 404)
+        self.assertEqual(self.client.get(route+key, headers=self.headers).content, Path(self.pool[0]["path"]).read_bytes())
+        Path(self.pool[0]["path"]).write_bytes(b"changed")
+        self.assertEqual(self.client.get(route+key, headers=self.headers).status_code, 422)
+
+    def test_travel_order_retry_and_artwork(self):
+        keys = self.seed(3)
+        job = self.start(album.TRAVEL)
+        payload = dict(mapping=dict(zip(keys, keys)), originals=0, ids=keys, report={
+            "candidateCount": 3, "eligibleCount": 3, "excludedCount": 0, "processingFailures": 0,
+            "selectedCount": 3, "visionRequests": 12, "titleTier": "generic_fallback", "status": "fallback",
+            "slots": [1, 2, 8], "hiddenSlots": album.HIDE[:7]})
+        self.post(job, "artwork", 409, content=b"too early")
+        self.post(job, "album-plan", 422, json=dict(payload, ids=keys[:2]))
+        self.post(job, "album-plan", 422, json=dict(payload, ids=["a"*64, *keys[1:]]))
+        self.post(job, "album-plan", 422, json=dict(payload, mapping={}))
+        plan = self.post(job, "album-plan", json=payload)
+        self.assertEqual(plan["slots"], [1, 2, 8])
+        self.assertEqual(plan, self.post(job, "album-plan", json=payload))
+        self.post(job, "album-plan", 409, json=dict(payload, ids=keys[::-1]))
+        self.post(job, "artwork", 422, content=self.png(254))
+        final = self.post(job, "artwork", content=self.png())
+        self.assertEqual(final, self.start(album.TRAVEL))
+        self.assertEqual(final["wall"]["photoIDs"], sorted(keys))
+
+    def test_calendar_empty_cannot_invent_a_photo(self):
+        job = self.start(album.CALENDAR)
+        report = dict(status="empty", candidateCount=0, knownDateCount=0, unknownDateCount=0,
+                      sameDayPastYearCount=0, admittedCount=0, selectedCount=0, visionRequestCount=0, slots=[])
+        data = dict(mapping={}, originals=0, report=report, ids=[])
+        self.post(job, "album-plan", 422, json=dict(data, ids=["d"*64]))
+        self.post(job, "album-plan", json=data)
+        self.assertEqual(self.post(job, "artwork", content=self.png())["wall"]["photoIDs"], [])
+
+    def test_life_rotation_commits_after_valid_artwork_once(self):
+        keys = self.seed(4)
+        evidence, ids = fixture(4)
+        job = self.start(album.LIFE)
+        data = dict(mapping=dict(zip(keys, ids)), originals=4, analysis=evidence)
+        plan = self.post(job, "album-plan", json=data)
+        self.assertEqual(len(plan["slots"]), 4)
+        record = self.root / "daily-template-jobs" / job["job_id"] / "job.json"
+        self.assertNotIn("gray64", record.read_text())
+        path = album.history_root(record.parent, json.loads(record.read_text()))
+        self.assertFalse((path / "history.json").exists())
+        self.post(job, "artwork", 422, content=self.png(0))
+        self.assertEqual(album.history(record.parent, json.loads(record.read_text())), ("", {}))
+        final = self.post(job, "artwork", content=self.png())
+        self.assertEqual(final, self.post(job, "artwork", content=b"retry"))
+        self.assertEqual(final["wall"]["photoIDs"], sorted(keys))
+        self.assertEqual(album.history(record.parent, json.loads(record.read_text()))[1]["usage"]["generation_count"], 1)

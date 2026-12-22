@@ -1,0 +1,20 @@
+{
+  "id": "calendar_model_1",
+  "theme": "daily",
+  "category": "daily",
+  "title": "那年今日老黄历",
+  "packageVersion": "1.0.0",
+  "archive": "那年今日老黄历_便携运行包_v1.0.0_2026-11-25 2.zip",
+  "sha256": "5ff9e4c6d2ff483451a07966a40c496030be58f07e5f1fc658cc78260530c5cf",
+  "canvas": [
+    1800,
+    2400
+  ],
+  "minimumIOS": "17.0",
+  "renderer": "ios-almanac",
+  "contract": "daily-template-v1",
+  "themeLabel": "日常",
+  "categoryLabel": "日常",
+  "photoCount": 6,
+  "assetManifestSHA256": "16c5e2e3b349df30ab9b03aed236e828746b461f0d0ec5b18f40b34970106d26"
+}

@@ -18,6 +18,14 @@ const art = {
   check: require('../../assets/preferences/selected.svg'),
   stickerYellow: require('../../assets/themes/sticker-yellow.png'),
   stickerBlue: require('../../assets/themes/sticker-blue.png'),
+  travel: require('../../assets/themes/daily/travel-lisbon.jpg'),
+  almanac: require('../../assets/themes/daily/almanac.svg'),
+  dailyPaper: require('../../assets/themes/daily/paper.png'),
+  frame: require('../../assets/themes/daily/frame.png'),
+  bear: require('../../assets/themes/daily/bear.png'),
+  bow: require('../../assets/themes/daily/bow.png'),
+  cake: require('../../assets/themes/daily/cake.png'),
+  cloud: require('../../assets/themes/daily/cloud.png'),
   top: require('../../assets/themes/998bd.svg'),
 };
 export type DropTheme = DailyTemplateId | 'polaroid' | 'dogs';
@@ -30,6 +38,9 @@ export const dailyThemes = {
   sticker_model_1: { title: '镭射贴纸', english: 'Holo Stickers', category: 'abstract', count: 5, background: '#dcd4ff', darkText: true },
   petshare_model_1: { title: '宠物盯', english: 'Pet Stare', category: 'pets', count: 9, background: '#f2ef8b', darkText: true },
   christmas_model_1: { title: '圣诞限定', english: 'Christmas', category: 'christmas', count: 9, background: '#000000' },
+  traveljournal_model_1: { title: '旅行日记', english: 'Travel Diary', category: 'daily', count: 10, background: '#1b2633' },
+  calendar_model_1: { title: '那年今日老黄历', english: 'On This Day', category: 'daily', count: 6, background: '#fff6e4', darkText: true },
+  dailylife_model_1: { title: '我的日常', english: 'Daily life', category: 'daily', count: 4, background: '#e2ebff', darkText: true },
 } satisfies Record<DailyTemplateId, Omit<Theme, 'id'>>;
 const themes: Theme[] = [
   ...(Object.keys(dailyThemes) as DailyTemplateId[]).map(id => ({ id, ...dailyThemes[id] })),
@@ -39,7 +50,7 @@ const themes: Theme[] = [
   { id: 'dogs', title: '宠物&儿童', english: 'Pets & Kids', category: 'pets', count: 5, background: '#b8da5a', darkText: true },
 ];
 const categories = [
-  ['all', '全部 All'], ['color', '颜色 Color'], ['abstract', '抽象 Abstract'], ['christmas', '圣诞 Christmas'],
+  ['all', '全部 All'], ['daily', '日常 Daily'], ['color', '颜色 Color'], ['abstract', '抽象 Abstract'], ['christmas', '圣诞 Christmas'],
   ['pets', '宠物&儿童 Pets & Kids'], ['party', '聚会 Party'], ['polaroid', '拍立得 Polaroid'],
 ];
 const colorBlocks = [
@@ -114,7 +125,33 @@ function PetStareCover() {
     </View>)}
   </View>;
 }
+function AlmanacCover() {
+  return <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFillObject}>
+    <Image accessible={false} source={art.almanac} contentFit="fill" style={StyleSheet.absoluteFillObject} />
+    <Text allowFontScaling={false} style={s.almanacDay}>{new Date().getDate()}</Text>
+    <Text allowFontScaling={false} style={[s.stamp, { left: 24 }]}>宜</Text>
+    <Text allowFontScaling={false} style={[s.stamp, { right: 24 }]}>忌</Text>
+  </View>;
+}
+function DailyLifeCover() {
+  // Only the package's transparent decorations and paper are bundled, never its photo samples.
+  return <>
+    <Image accessible={false} source={art.dailyPaper} contentFit="cover" style={StyleSheet.absoluteFillObject} />
+    <Picture source={art.cloud} x={-7} y={5} w={66} h={26} />
+    <View style={s.dailyPrint} />
+    <Picture source={art.frame} x={41} y={-6} w={91} h={103} />
+    <Picture source={art.bear} x={50} y={6} w={70} h={70} rotate="12deg" />
+    <Picture source={art.cake} x={5} y={26} w={38} h={67} rotate="-12deg" />
+    <Picture source={art.bow} x={111} y={6} w={62} h={62} rotate="13deg" />
+  </>;
+}
 function Cover({ id }: { id: ThemeId }) {
+  if (id === 'traveljournal_model_1') return <>
+    <Image accessible={false} source={art.travel} contentFit="cover" style={StyleSheet.absoluteFillObject} />
+    <LinearGradient colors={['#00000000', '#000000a6']} style={s.fade} />
+  </>;
+  if (id === 'calendar_model_1') return <AlmanacCover />;
+  if (id === 'dailylife_model_1') return <DailyLifeCover />;
   if (id === 'petshare_model_1') return <PetStareCover />;
   if (id === 'colorwalk_model_2') return <ColorCaptchaCover />;
   if (id === 'sticker_model_1') return <StickerCover />;
@@ -151,7 +188,7 @@ export function MoreThemes({ preview = false, onDrop, busy = false, loading = bu
             <View style={s.card}>
               <View style={[s.cover, { backgroundColor: background }]}>
                 <Cover id={id} />
-                {id !== 'cool_model_1' && <LinearGradient colors={[`${background}00`, background]} locations={[0, 0.5]} style={s.fade} />}
+                {id !== 'cool_model_1' && id !== 'traveljournal_model_1' && <LinearGradient colors={[`${background}00`, background]} locations={[0, 0.5]} style={s.fade} />}
                 <View style={s.caption}>
                   <Text style={[s.cardTitle, darkText && s.dark]}>{title}</Text>
                   <Text style={[s.cardEnglish, darkText && s.dark]}>{english}</Text>
@@ -178,6 +215,9 @@ export function MoreThemes({ preview = false, onDrop, busy = false, loading = bu
   </View>;
 }
 const s = StyleSheet.create({
+  almanacDay: { position: 'absolute', top: 15, width: '100%', textAlign: 'center', color: '#eb4346', fontFamily: 'Georgia', fontWeight: 'bold', fontSize: 56, lineHeight: 65 },
+  stamp: { position: 'absolute', top: 40, width: 19, height: 19, lineHeight: 19, textAlign: 'center', fontWeight: '700', fontSize: 12, color: '#fff6e4', backgroundColor: '#eb4346', borderRadius: 10, overflow: 'hidden' },
+  dailyPrint: { position: 'absolute', left: 55, top: 11, width: 64, height: 59, backgroundColor: '#9dbbfa', transform: [{ rotate: '12deg' }] },
   petOval: { position: 'absolute', width: 28, height: 28, borderRadius: 14, borderWidth: 1.3, borderColor: '#211916', overflow: 'hidden' },
   petMotif: { position: 'absolute', width: 40, alignItems: 'center' },
   petTitle: { color: '#211916', textAlign: 'center', fontFamily: 'ClashSemibold', fontSize: 5, lineHeight: 5, letterSpacing: -0.15 },

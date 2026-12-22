@@ -1,0 +1,20 @@
+{
+  "id": "traveljournal_model_1",
+  "theme": "daily",
+  "category": "daily",
+  "title": "旅行日记",
+  "packageVersion": "1.0.0",
+  "archive": "旅行日记_自动运行_Mac_v1.0.0_2026-11-25.zip",
+  "sha256": "357b65a3fdf0d0fb76a043ca01101d0f6432a94155bb6f68d70a9973112cae38",
+  "canvas": [
+    1800,
+    2400
+  ],
+  "minimumIOS": "18.0",
+  "renderer": "ios-travel-journal",
+  "contract": "daily-template-v1",
+  "themeLabel": "日常",
+  "categoryLabel": "日常",
+  "photoCount": 10,
+  "assetManifestSHA256": "17168cd5df1a08b8f5c3b930b62966cb7fd33c579c88ec3ad0cf4134192010f0"
+}

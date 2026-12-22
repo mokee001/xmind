@@ -9,6 +9,11 @@ const groups = {
   '颜色 Color': [['色彩漫步', 'colorwalk_model_1', 10, 'ColorWalk'], ['颜色验证码', 'colorwalk_model_2', 10, 'Color CAPTCHA']],
   '抽象 Abstract': [['6767', 'cool_model_1', 10, 'six-seven'], ['镭射贴纸', 'sticker_model_1', 5, 'Holo Stickers']],
   '圣诞 Christmas': [['圣诞限定', 'christmas_model_1', 9, 'Christmas']],
+  '日常 Daily': [
+    ['旅行日记', 'traveljournal_model_1', 10, 'Travel Diary'],
+    ['那年今日老黄历', 'calendar_model_1', 6, 'On This Day'],
+    ['我的日常', 'dailylife_model_1', 4, 'Daily life'],
+  ],
 };
 const home = path.resolve(__dirname, '../src/home');
 const assetPath = name => require.resolve(path.resolve(home, name));
@@ -79,7 +84,7 @@ for (const [category, themes] of Object.entries(groups)) {
     for (const label of labels) assert.equal(all.filter(b => b.accessibilityLabel === label).length, 1, label);
     all.find(b => b.text === category).onPress();
     const visible = render().filter(b => b.accessibilityLabel);
-    assert.deepEqual(visible.map(b => b.accessibilityLabel).sort(), labels.slice().sort());
+    assert.deepEqual(visible.map(b => b.accessibilityLabel), labels);
     for (const [title, id, count, english] of themes) {
       const button = visible.find(b => b.accessibilityLabel === '使用' + title + '主题');
       assert.ok(button.parent.parent.text.includes(title + english), title);
@@ -92,6 +97,45 @@ for (const [category, themes] of Object.entries(groups)) {
     assert.equal(drops.length, themes.length);
   });
 }
+
+test('Daily and Christmas filters never share a Drop or its pending indicator', () => {
+  const { render, drops } = fixture();
+  const daily = groups['日常 Daily'];
+  const all = render();
+  const labels = daily.map(([title]) => '使用' + title + '主题');
+  const cards = all.filter(b => labels.includes(b.accessibilityLabel));
+  assert.deepEqual(cards.map(b => b.accessibilityLabel), labels);
+  cards.forEach(b => b.onPress());
+  assert.deepEqual(drops, daily.map(([, id]) => id));
+  const pending = { busy: true, activeTheme: 'calendar_model_1', progressLabel: '42%' };
+  all.find(b => b.text === '圣诞 Christmas').onPress();
+  const christmas = render(pending).filter(b => b.accessibilityLabel);
+  assert.equal(christmas.length, 1);
+  assert.equal(christmas[0].accessibilityLabel, '使用圣诞限定主题');
+  assert.ok(christmas[0].disabled && !christmas[0].accessibilityState.busy);
+  assert.equal(christmas[0].text, 'Drop');
+  render(pending).find(b => b.text === '日常 Daily').onPress();
+  const active = render(pending).filter(b => b.accessibilityState?.busy);
+  assert.deepEqual(active.map(b => b.accessibilityLabel), ['使用那年今日老黄历主题']);
+  assert.equal(active[0].text, '[loading]42%');
+});
+
+test('each Daily cover uses its own bundled artwork', () => {
+  const { render } = fixture();
+  render().find(b => b.text === '日常 Daily').onPress();
+  const cards = render().filter(b => b.accessibilityLabel);
+  const covers = {
+    '使用旅行日记主题': ['travel-lisbon.jpg'],
+    '使用那年今日老黄历主题': ['almanac.svg'],
+    '使用我的日常主题': ['paper.png', 'frame.png', 'bear.png', 'bow.png', 'cake.png', 'cloud.png'],
+  };
+  for (const [label, files] of Object.entries(covers)) {
+    const card = cards.find(b => b.accessibilityLabel === label).parent.parent;
+    assert.deepEqual(card.images.slice().sort(), files.slice().sort(), label);
+  }
+  const diary = cards.find(b => b.accessibilityLabel === '使用旅行日记主题').parent.parent;
+  assert.equal(diary.text, '旅行日记Travel Diary10 picsDrop');
+});
 
 test('the Christmas card in All retains the original artwork and starts a nine-photo Drop', () => {
   const { render, drops } = fixture();

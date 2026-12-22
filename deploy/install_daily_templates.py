@@ -16,17 +16,17 @@ import urllib.request
 from zoneinfo import ZoneInfo
 
 if __package__:
-    from . import install_daily_extension as native
+    from . import install_daily_extension as native, install_daily_three as daily
 else:
-    import install_daily_extension as native
+    import install_daily_extension as native, install_daily_three as daily
 
 
 COLOR = "colorwalk_model_1"
 ABSTRACT = "cool_model_1"
-TEMPLATES = {**native.OLD, **native.EXTENSIONS}
+TEMPLATES = {**native.OLD, **native.EXTENSIONS, **daily.TEMPLATES}
 CONTRACT = native.CONTRACT
 MODULES = {"backend/daily_abstract.py", "backend/daily_color_worker.py",
-           "backend/daily_model.py", *native.MODULES}
+           "backend/daily_model.py", *native.MODULES, *daily.MODULES}
 SELECTION = "http://127.0.0.1:8001"
 CJK_FONT = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
 REGISTRATION = ("# daily-templates-v1\n"
@@ -172,6 +172,12 @@ def read_bundle(bundle, app):
                         "missing_abstract_asset")
         expected[template] = info
     expected.update(check_native_packages(sources, app))
+    # Only descriptors and content hashes ship to the server. Artwork and fonts
+    # are installed with PhotoReview in the signed App.
+    prefixes = tuple(native.base(t) + "/" for t in daily.TEMPLATES)
+    files = {path.relative_to(app).as_posix(): data for path, data in sources.items()}
+    expected.update(daily.validate({k: v for k, v in files.items()
+                                    if k in daily.MODULES or k.startswith(prefixes)}))
     return sources, expected
 
 
@@ -186,7 +192,7 @@ def check_catalog(catalog, expected):
         seen.add(template)
         require(row.get("qualified") is True and row.get("readiness") == "ready"
                 and row.get("available", True) is True, "template_not_ready: " + template)
-        require((template != native.CHRISTMAS or row.get("title") == expected[template]["title"])
+        require((template not in (native.CHRISTMAS, *daily.TEMPLATES) or row.get("title") == expected[template]["title"])
                 and all(row.get(k) == expected[template][k] for k in
                     ("packageVersion", "sha256", "contract", "theme", "category", "renderer", "canvas"))
                 and [row.get("width"), row.get("height")] == expected[template]["canvas"],

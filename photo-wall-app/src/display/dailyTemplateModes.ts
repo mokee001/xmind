@@ -7,6 +7,9 @@ export const dailyModeByTemplate = {
   sticker_model_1: 'sticker_model_1',
   petshare_model_1: 'petshare_model_1',
   christmas_model_1: 'christmas_model_1',
+  traveljournal_model_1: 'traveljournal_model_1',
+  calendar_model_1: 'calendar_model_1',
+  dailylife_model_1: 'dailylife_model_1',
 } as const;
 export type DailyTemplateId = keyof typeof dailyModeByTemplate;
 export type DailyTemplateMode = (typeof dailyModeByTemplate)[DailyTemplateId];
@@ -21,7 +24,18 @@ export function dailyModeForTemplate(template?: string): DailyTemplateMode | und
   return id && dailyModeByTemplate[id];
 }
 
+// Keep a restored job's local compatibility hint distinct from untrusted server errors.
+export class DailyTemplateSystemError extends Error {}
+
+export function dailyTemplateSystemMessage(template: DailyTemplateId, os: string, version: string | number) {
+  if (os !== 'ios') return;
+  // The travel renderer also needs Vision's image aesthetics request.
+  const minimum = template === 'traveljournal_model_1' ? 18 : 17;
+  if (Number.parseInt(String(version), 10) >= minimum) return;
+  return `此主题需要 iOS ${minimum} 或以上系统`;
+}
+
 export function generationBudgetMs(mode: string) {
-  return mode === 'colorwalk_model_2' || mode === 'sticker_model_1' || mode === 'petshare_model_1' || mode === 'christmas_model_1'
-    ? 1_800_000 : 600_000;
+  // Full-ID daily modes get 30 minutes. Legacy color/abstract and other flows keep 10.
+  return dailyTemplateForMode(mode) === mode ? 1_800_000 : 600_000;
 }
