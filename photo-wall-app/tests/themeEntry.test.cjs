@@ -69,6 +69,7 @@ for (const id of ids) {
     }
     assert.ok(!JSON.stringify(result).includes('photos-test-install'));
     assert.equal(Object.hasOwn(f.calls[2], 'christmasNickname'), id === 'christmas_model_1');
+    assert.equal(f.calls[2].color_scan_complete, id === "colorwalk_model_2" ? true : undefined);
     assert.equal(f.calls[2].task_id, 'task');
     assert.equal(f.calls[2].device_id, 'device');
     assert.equal(f.calls[2].deadlineAt, 1234);
@@ -169,6 +170,15 @@ test('cancelled Christmas profile lookup and failed sync never start the native 
   assert.deepEqual(f.calls, ['sync']);
   const failed = fixture(catalog, false, async () => { throw Error('sync failed'); });
   await assert.rejects(failed.drop(id), /sync failed/);
+  assert.deepEqual(failed.calls, ['sync']);
+});
+
+test('Color grid distinguishes pending sync from a completed scan and stops on failed sync', async () => {
+  const pending = fixture(catalog, false, async () => false);
+  await pending.drop('colorwalk_model_2');
+  assert.equal(pending.calls[2].color_scan_complete, false);
+  const failed = fixture(catalog, false, async () => { throw new Error('sync failed'); });
+  await assert.rejects(failed.drop('colorwalk_model_2'), /sync failed/);
   assert.deepEqual(failed.calls, ['sync']);
 });
 

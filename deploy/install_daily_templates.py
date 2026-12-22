@@ -83,7 +83,7 @@ def check_native_packages(sources, app):
         if name in native.MODULES or name.startswith(prefixes):
             files[name] = data
     try:
-        expected = native.validate(files)
+        expected = native.validate(files, include_daily_album=True)
         for template, info in expected.items():
             prefix = native.base(template) + "/package/"
             if template == native.CHRISTMAS:
@@ -117,7 +117,8 @@ def check_native_packages(sources, app):
             else:
                 spec = json.loads(files[prefix + "package-manifest.json"])["template"]
                 require(spec["id"] == config["id"] == template
-                        and spec["theme"] == config["theme"] == info["theme"], "grid_source_mismatch")
+                        and spec["theme"] == config["theme"] == info["theme"]
+                        and info.get("title") == "颜色验证码", "grid_source_mismatch")
                 canvas = config["canvas"]
             require(spec["version"] == config["version"] == info["packageVersion"]
                     and canvas == info["canvas"], "source_package_mismatch")
@@ -192,7 +193,7 @@ def check_catalog(catalog, expected):
         seen.add(template)
         require(row.get("qualified") is True and row.get("readiness") == "ready"
                 and row.get("available", True) is True, "template_not_ready: " + template)
-        require((template not in (native.CHRISTMAS, *daily.TEMPLATES) or row.get("title") == expected[template]["title"])
+        require((template not in (native.CHRISTMAS, native.GRID, *daily.TEMPLATES) or row.get("title") == expected[template]["title"])
                 and all(row.get(k) == expected[template][k] for k in
                     ("packageVersion", "sha256", "contract", "theme", "category", "renderer", "canvas"))
                 and [row.get("width"), row.get("height")] == expected[template]["canvas"],

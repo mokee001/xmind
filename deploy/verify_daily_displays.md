@@ -12,7 +12,7 @@
 python3 deploy/verify_daily_displays.py /private/tmp/echo-display-1234-abc \
   --device-id PHOTOWALL-E590 --since '2026-12-21T17:59:25+08:00' --template-id sticker_model_1 --sticker-version 0.2.5
 python3 deploy/verify_daily_displays.py /private/tmp/echo-display-1234-abc \
-  --device-id PHOTOWALL-E590 --since '2026-12-21T17:30:00+08:00' --template-id colorwalk_model_2
+  --device-id PHOTOWALL-E590 --since '2026-12-22T18:18:22+08:00' --template-id colorwalk_model_2
 python3 deploy/verify_daily_displays.py /private/tmp/echo-display-1234-abc \
   --device-id PHOTOWALL-E590 --since '2026-12-22T12:22:09+08:00' --template-id petshare_model_1
 python3 deploy/verify_daily_displays.py /private/tmp/echo-display-1234-abc \
@@ -35,7 +35,7 @@ python3 deploy/verify_daily_displays.py /private/tmp/echo-display-1234-abc \
 | `sticker_model_1` | 镭射贴纸允许边缘透明。验收 0.2.5 时附加版本参数，逐像素核对顶部 342 像素是否与指定的 A 款红封面一致，防止误用 0.2.4 回执。 |
 | `christmas_model_1` | 圣诞限定要求 1800 × 2400 的不透明 PNG。核对云端版本 1.0.0、任务、入选照片数和发布版本，再目视确认 E590 的十二月月历、照片与插画位置和手机成图一致。9 张照片、部分照片和纯插画三种情况分别记录。 |
 | `petshare_model_1` | 宠物盯要求不透明成图。核对本次云端任务版本、入选数量与手机成图后，再目视确认 E590 显示相同的标题、徽标与头像。零张兜底需独立记录，不能用来证明有照片的路径已通过。 |
-| `colorwalk_model_2` | 颜色验证码要求整个画布的每个像素均不透明，Alpha 必须为 255。 |
+| `colorwalk_model_2` | 颜色验证码要求整个画布每个像素的 Alpha 均为 255。另核对同一任务的服务版本、iPhone 原生版本、成图摘要和实屏。0.4.0 记录主题色、背景、各格来源与复核结果。空库、补色和九张照片分别验收。旧版回执不能用于本版。 |
 
 ## 验收原有两套模板
 

@@ -9,7 +9,7 @@
 | [色彩漫步](assets/templates/colorwalk_model_1/) | 日常 → 颜色 | 0.8.3-no-cutout | 1800 × 2400 | 2026-12-21 |
 | [6767](assets/templates/cool_model_1/) | 日常 → 抽象 | 1.0.0-ios.1 | 1800 × 2400 | 2026-12-18 |
 | [镭射贴纸](assets/templates/sticker_model_1/) | 日常 → 抽象 | 0.2.5 | 1800 × 2400 | 2026-12-21 |
-| [颜色验证码](assets/templates/colorwalk_model_2/) | 日常 → 颜色 | 0.3.3 | 1800 × 2400 | 2026-12-21 |
+| [颜色验证码](assets/templates/colorwalk_model_2/) | 更多主题 → 颜色 | 0.4.0 | 1800 × 2400 | 2026-12-22 |
 | [宠物盯](assets/templates/petshare_model_1/) | 更多主题 → 宠物&儿童 | 0.3.0 | 1800 × 2400 | 2026-12-22 |
 | [圣诞限定](assets/templates/christmas_model_1/) | 更多主题 → 圣诞 | 1.0.0 | 1800 × 2400 | 2026-12-22 |
 | [旅行日记](assets/templates/traveljournal_model_1/) | 更多主题 → 日常 | 1.0.0 | 1800 × 2400 | 2026-12-22 |
@@ -25,7 +25,7 @@
 - **色彩漫步**由 iPhone 完成 Vision 预检，云端[选片并合成 PNG](backend/daily_color_worker.py)。App 投屏无需 Mac。随包的 Mac 脚本保留作原始交付参考。
 - **6767**由云端[选片并生成 SVG](backend/daily_abstract.py)，iPhone 处理指定前景并[渲染成图](photo-wall-app/modules/local-photo-curation/ios/DailyTemplateRunner.swift)。本分支包含修正顶部留白和底部裁切的 iOS 代码，仅更新素材包不会带入这项修复。
 - **镭射贴纸**使用 [iPhone 原生处理与渲染](photo-wall-app/modules/local-photo-curation/ios/StickerTemplate.swift)和[云端联合选片](backend/daily_native.py)。最多使用 5 张不同照片，缺图时逐个位置使用原稿素材。0.2.5 已换成 [A 款整条红封面](docs/sticker-0.2.5-20261221.md)。
-- **颜色验证码**使用 [iPhone Vision 和原生合成](photo-wall-app/modules/local-photo-curation/ios/ColorwalkTwo.swift)。云端逐张分析通过初筛的预览，选择背景和同色九格，再复核成图。详见[两款模板的接入和验收记录](docs/daily-native-20261221.md)。
+- **颜色验证码**使用 [iPhone Vision 和原生合成](photo-wall-app/modules/local-photo-curation/ios/ColorwalkTwo.swift)。云端逐张分析通过初筛的预览，核对实际裁切范围和背景露出区域的颜色，再复核成图。无合适背景时使用同色渐变。详见[0.4.0 真机验收记录](docs/colorwalk-2-0.4.0-20261222.md)。
 - **宠物盯**在「宠物&儿童」单独提供。iPhone 使用 [Vision 识别和抠图](photo-wall-app/modules/local-photo-curation/ios/PetShareVision.swift)，由[云端联合选片](backend/petshare.py)并在 [iPhone 原生合成](photo-wall-app/modules/local-photo-curation/ios/PetShareRenderer.swift)。最多使用 9 张猫狗照片，空位连同边框和短句一起隐藏。详见[接入和验收记录](docs/petshare-0.3.0-20261222.md)。
 - **圣诞限定**使用一张背景和八张拍立得。iPhone 用 [Vision 识别和加工照片](photo-wall-app/modules/local-photo-curation/ios/ChristmasVision.swift)，[云端去重并为九个位置选片](backend/christmas.py)，再由 [iPhone 绘制十二月月历](photo-wall-app/modules/local-photo-curation/ios/ChristmasGraphics.swift)。缺少照片时用节日插画补位。署名在手机上绘制，原片不重复使用。
 - **旅行日记**使用 [iPhone 原生 Vision 选片和合成](photo-wall-app/modules/local-photo-curation/ios/TravelJournalTemplate.swift)，最多 10 张。先确定城市，缺乏城市证据时按地点特征或通用标题排版。
@@ -59,6 +59,7 @@
 | 6767 | 使用修复后的 App 重新生成，17:32:01 收到对应回执。缓存图为 1800 × 2400，全部像素不透明，四边校验通过，底部小图完整。 |
 | 镭射贴纸 0.2.4 | 2026-12-21 17:33:26 发起，125 张候选中选用 5 张不同原片，5 个位置均未使用兜底图。17:38:14 收到对应回执，现场确认显示正常。 |
 | 颜色验证码 0.3.3 | 2026-12-21 17:39:51 发起，125 张候选经逐张分析，选用 10 张不同原片，绿色九宫格及背景复核通过。17:50:14 收到对应回执，现场确认显示正常。 |
+| [颜色验证码 0.4.0](docs/colorwalk-2-0.4.0-20261222.md) | 2026-12-22 18:46:06 发起。125 张候选中选用 9 张不同原片，橙色九宫格和渐变背景通过整图复核。18:54:42 收到 E590 显示回执，现场确认画面正常。此前另一次同版生成未通过主题色复核。 |
 | 镭射贴纸 0.2.5 | 2026-12-21 18:01:53 发起。125 张候选中选出 5 张不同照片，无兜底。下载中断后原任务续传，18:09:09 收到显示回执。红封面与原稿逐像素一致，现场确认正常。 |
 | [宠物盯 0.3.0](docs/petshare-0.3.0-20261222.md) | 2026-12-22 13:32:14 发起，125 张候选中 22 张检测到动物，选出 7 张不同的猫咪照片。13:35:44 收到显示回执，现场确认 7 个头像显示正常。 |
 | [圣诞限定 1.0.0](docs/christmas-1.0.0-20261222.md) | 2026-12-22 16:44:30 发起，125 张候选中 123 张合格，9 张不同原片组成背景和八张拍立得。16:48:31 收到显示回执。用户目视确认 E590 上的圣诞月历显示正常。 |

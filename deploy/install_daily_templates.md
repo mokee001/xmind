@@ -2,11 +2,32 @@
 
 完整安装器更新现有的 `photowall-selection`，检查模板包、本机服务目录和 6767 的 iOS 合成兼容性，并用一批 4 张合成图验证模型调用权限和结果序号。真实出图、设备接收与屏幕刷新还需单独验收。
 
+## 九个相册模板中只更新颜色验证码
+
+从 `1cd152c` 的九模板服务升级到 `colorwalk_model_2` 0.4.0 时，使用以下专用增量包。它会核对旧版 0.3.3 的文件、另八套模板的目录和共享任务状态。App 要同时更新原生渲染器、版本检查和相册扫描状态，沿用「更多主题 → 颜色 → 颜色验证码」入口。
+
+```sh
+python3 -B deploy/install_colorgrid_040.py pack colorgrid-040.tar.gz
+python3 -B deploy/install_colorgrid_040.py verify colorgrid-040.tar.gz
+```
+
+在获准使用的测试服务器上核对压缩包的 SHA-256，解压到新的私有目录。进入该目录，使用服务的 Python 执行下列命令。预检或安装如提示还有任务在运行，等任务结束后重新预检。
+
+```sh
+/opt/photowall/venv/bin/python -B install_colorgrid_040.py verify .
+/opt/photowall/venv/bin/python -B install_colorgrid_040.py preflight .
+/opt/photowall/venv/bin/python -B install_colorgrid_040.py install .
+```
+
+安装器备份旧目录和两个后端模块，切换颜色验证码目录、`daily_native.py` 和 `daily_template_routes.py`，只重启选片服务。它不会发起 Drop 或模型请求。安装失败会尝试恢复原文件。手动恢复使用 `/opt/photowall/venv/bin/python -B install_colorgrid_040.py rollback <本次打印的备份目录>`，先确认无共享任务，且没有其他后续更新。
+
+出现 `COLORGRID_CATALOG_READY 0.4.0 9` 后再核对 App 访问的服务目录。按[真机投屏验收说明](verify_daily_displays.md)发起一次新任务，单独验证这版的选片、成图与实屏。
+
 ## 已有六个模板时增加「日常」三款
 
 服务已运行色彩漫步、6767、镭射贴纸、颜色验证码、宠物盯和圣诞限定时，使用六模板版本 `d4f986b` 对应的专用增量包。新模板为「日常 → 旅行日记」1.0.0、「日常 → 那年今日老黄历」1.0.0 和「日常 → 我的日常」0.5.15。旅行日记需要 iOS 18 或更高版本，另两款需要 iOS 17 或更高版本。
 
-从九模板发布目录打包，输出文件需使用新路径。
+从九模板版本 `1cd152c` 的独立工作目录打包，输出文件需使用新路径。这一步使用颜色验证码 0.3.3 的原生服务与路由，完成后可按上节单独升级至 0.4.0。
 
 ```sh
 python3 -B deploy/install_daily_three.py pack daily-three.tar.gz

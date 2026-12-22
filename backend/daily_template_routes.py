@@ -26,7 +26,7 @@ from . import daily_album as album
 
 ROOT = Path(__file__).resolve().parents[1] / "assets/templates"
 IDS = ("colorwalk_model_1", "cool_model_1", *native.IDS, *album.IDS)
-MODEL_TEMPLATES = ("cool_model_1", native.CAPTCHA)
+MODEL_TEMPLATES = ("cool_model_1",)  # Color grid checks the provider only with photo candidates.
 ROUTE = "/api/selection/daily-template"
 CONTRACT = "daily-template-v1"
 
@@ -513,6 +513,8 @@ def register(gateway):
         daily_template: str
         album_source_client: str | None = Field(default=None, pattern=r"^[a-zA-Z0-9_-]{16,100}$", exclude=True)
         task_id: str = Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9_-]+$")
+        # Mutable sync progress is not part of the idempotent job identity.
+        color_scan_complete: bool | None = Field(default=None, exclude=True)
 
     def authorize(req, token):
         # Use the existing source, contract and publishing authorization checks.
@@ -575,12 +577,21 @@ def register(gateway):
                 if job["request"] != request:
                     raise HTTPException(409, "任务的照片范围已改变，请重新生成")
                 return current(job)
+            color_grid = req.daily_template == native.CAPTCHA
             if (req.daily_template in MODEL_TEMPLATES and daily_model.unavailable() is not None
                     or req.daily_template in native.IDS and not native.ready(req.daily_template)
                     or req.daily_template in album.IDS and not album.ready(req.daily_template)):
                 raise HTTPException(503, "模板暂不可用")
             try:
-                pool = gateway.selection.candidate_pool(scope)["photos"]
+                # Empty libraries have no snapshot. Require independent, current
+                # device and server evidence; never reinterpret a selection error.
+                empty = False
+                if color_grid and req.color_scan_complete and hasattr(gateway.selection, "preparation"):
+                    status = gateway.selection.preparation(scope)
+                    empty = (status.get("stage") == "needs_photos" and status.get("workerActive") is False
+                             and status.get("resumeRequired") is False and status.get("_state") != "failed"
+                             and status.get("_input_count") == 0)  # awaiting_photos can still have 1–11 images
+                pool = [] if empty else gateway.selection.candidate_pool(scope)["photos"]
             except gateway.selection.SelectionUnavailable:
                 raise HTTPException(409, "照片仍在整理，请稍后重试") from None
             people = {t for t in req.filters if t.startswith("person_")}
@@ -595,6 +606,11 @@ def register(gateway):
                         continue
                     size = ImageOps.exif_transpose(image).size
                 photos[sha] = {"id": sha, "path": row["path"], "size": list(size)}
+            if color_grid:
+                if not photos and req.color_scan_complete is False:
+                    raise HTTPException(409, "照片仍在整理，请稍后重试")
+                if photos and daily_model.unavailable() is not None:
+                    raise HTTPException(503, "模板暂不可用")
             job = {"id": key, "account": account, "request": request, "template": req.daily_template,
                    "version": info["packageVersion"], "created_at": datetime.now(timezone.utc).isoformat(),
                    "state": "processing", "photos": list(photos.values()), "index": 0,
@@ -605,6 +621,8 @@ def register(gateway):
             elif job["template"] == "colorwalk_model_1":
                 next_color_step(job)
             elif job["template"] in native.IDS:
+                if color_grid:
+                    job["color_scan_complete"] = req.color_scan_complete
                 native.next_evidence(job)
             else:
                 reuse_analysis(job_root, job)

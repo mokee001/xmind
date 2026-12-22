@@ -49,14 +49,20 @@ ORIGINAL = {
     STICKER: ("0.2.5", "交付校验.json",
               "f64d7b8f718b3852e4ad1f2d5c1d4557e59ead0f200c774a19698132506fc5cd",
               "1e2c8e06a4aac9485744a03d4e0ced9862853def2206424a007c87257b63f9ce"),
-    GRID: ("0.3.3", "package-manifest.json",
-           "cf4f4b1f432c846b1a2cd6d1154f1c01bf46d2606f2161b43e264aafbc078833",
-           "ec26e392e977130faa6b2c5aa7748254c6a5bda2c9ebfcb3b0195c3953994b9d"),
+    GRID: ("0.4.0", "package-manifest.json",
+           "4cd250540a67c16d5ef2b5be1f36cf2605e8ab9533696d5b5bf2f07b576bb47f",
+           "9aa70dd22d63dd53442c5c98af0a86f9c01e14c424ffed7f9591d532291d0cc6"),
 }
 SHA = re.compile(r"[a-f0-9]{64}")
 PRIVATE = re.compile(rb"/Users/|/private/var/|https?://ws-[a-z0-9]{10,}|"
                      rb"\b(?:sk-|gh[pso]_|LTAI)[a-zA-Z0-9_-]{16,}|-----BEGIN [A-Z ]*PRIVATE KEY-----")
 LIMIT = 16 * 1024 * 1024
+MAX_FILES = 62 + len(HELPERS) + 1  # service files, helpers, checksums
+# This combined tree includes Colorwalk 0.4.0. The standalone Christmas
+# delta is deliberately limited to its own Colorwalk 0.3.3 baseline.
+COMBINED_NATIVE = "1928faf41f06839ff105e8e94e29c2f19b773af837aa23af2e91f915d0845fb0"
+COMBINED_ROUTE = "89ac678c01e235136574ad6d80d10558ed9002c54113e43ffcf5606f3278e428"
+DAILY_ALBUM_ROUTE = "2e04331a70e0fa3968f4d46d4b3391e5b399afffc414f3d4653ef291348a18be"
 
 
 def require(value, reason):
@@ -124,7 +130,24 @@ def descriptor(template, raw):
     return info
 
 
-def validate(files):
+def validate_christmas(files):
+    # Share the immutable snapshot and archive identities with the independent
+    # installer. Pin the complete combined native module separately below.
+    christmas = christmas_release()
+    require(set(files) == set(christmas.FILES), "unexpected_release_files")
+    for name, sha in christmas.ASSETS.items():
+        require(digest(files[name]) == sha, "asset_changed:" + name)
+    raw = files[christmas.DESCRIPTOR]
+    info = descriptor(CHRISTMAS, raw)
+    require(info.get("title") == "圣诞限定" and info["packageVersion"] == "1.0.0"
+            and info["sha256"] == christmas.SOURCE_HASH, "wrong_christmas_descriptor")
+    require(not PRIVATE.search(raw), "private_descriptor")
+    require(CHRISTMAS.encode() in files[CHRISTMAS_MODULE] and b"christmas" in files[NATIVE],
+            "missing_christmas_registration")
+    return info
+
+
+def validate(files, *, include_daily_album=False):
     # The standalone four-to-five installer imports our service helpers. Import
     # its pinned Pet Stare verifier only when checking a combined release.
     if __package__:
@@ -134,7 +157,12 @@ def validate(files):
     pet_files = {k: v for k, v in files.items() if k in (NATIVE, PET_MODULE) or k.startswith(pet.PREFIX)}
     christmas = christmas_release()
     christmas_files = {k: v for k, v in files.items() if k in christmas.FILES}
-    expected = {PET: pet.validate(pet_files), CHRISTMAS: christmas.validate(christmas_files)}
+    expected = {PET: pet.validate(pet_files), CHRISTMAS: validate_christmas(christmas_files)}
+    # The standalone six-template bundle must never ship a route importing
+    # daily_album. Only the full installer validates its additional modules.
+    route_hash = DAILY_ALBUM_ROUTE if include_daily_album else COMBINED_ROUTE
+    require(digest(files[NATIVE]) == COMBINED_NATIVE and digest(files[ROUTES]) == route_hash,
+            "unexpected_combined_service")
     names = {ROUTES, *pet_files, *christmas_files}
     for template, (version, manifest_name, fingerprint, archive_hash) in ORIGINAL.items():
         prefix = base(template) + "/package/"
@@ -171,7 +199,7 @@ def pack(root, output):
     files.update({name: Path(__file__).with_name(name).read_bytes() for name in HELPERS})
     index = {name: digest(data) for name, data in sorted(files.items())}
     files[INDEX] = (json.dumps(index, ensure_ascii=False, indent=2) + "\n").encode()
-    require(len(files) <= 64 and sum(map(len, files.values())) < LIMIT, "oversized_release")
+    require(len(files) <= MAX_FILES and sum(map(len, files.values())) < LIMIT, "oversized_release")
     # Write no host timestamps, absolute names, UID/GID, extended attributes or owner names.
     with Path(output).open("xb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as gz:
         with tarfile.open(mode="w", fileobj=gz) as archive:
@@ -195,7 +223,7 @@ def read_bundle(bundle):
         with tarfile.open(path, "r:gz") as archive:
             for item in archive:
                 total += item.size
-                require(item.isfile() and item.name not in files and len(files) < 64
+                require(item.isfile() and item.name not in files and len(files) < MAX_FILES
                         and total < LIMIT, "invalid_archive")
                 # The verifier never extracts a member to the filesystem.
                 files[item.name] = archive.extractfile(item).read()

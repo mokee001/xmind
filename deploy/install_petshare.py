@@ -31,6 +31,12 @@ FIVE_NATIVE = "f96603bf913797c8e70a92cff2f887504320c0c814f3e0de743bb10d216930cd"
 # Exact digest of the shipped 0.3.0 manifest, including both historical helpers.
 LEGACY_INDEX = "d4dea708513af07f935cc33e4c24fef27996d522b9c3d8f71cafb24d8bd6caaf"
 ROUTE_HASH = "e285b4ecd156800235af874981a7dfa8143d4aa423d78565ae4ff0f9a19d35d9"
+# The four-to-five delta never replaces either installed package. Its
+# reviewed baseline must not track the current combined installer's ORIGINAL.
+PREVIOUS_NATIVE = {
+    service.STICKER: ("0.2.5", "1e2c8e06a4aac9485744a03d4e0ced9862853def2206424a007c87257b63f9ce"),
+    service.GRID: ("0.3.3", "ec26e392e977130faa6b2c5aa7748254c6a5bda2c9ebfcb3b0195c3953994b9d"),
+}
 SOURCE_HASH = "3c54e6dcf9cc90b53cf8764be6a81c2c040900abd7684f8ed0952d7d2cc99782"
 MANIFEST_HASH = "ff82a5e8f3cc58b6fd410950e7b3c7508c0fcf714fde1cf0c47705336badd468"
 TEMPLATE = "petshare_model_1"
@@ -156,7 +162,7 @@ def baseline_catalog(app):
     require(digest(safe(app, ROUTES).read_bytes()) == ROUTE_HASH, "route_baseline_mismatch")
     previous = service.previous_catalog(app)
     require(set(previous) == {*service.OLD, *service.NEW}, "missing_previous_templates")
-    for template, (version, _, _, sha) in service.ORIGINAL.items():
+    for template, (version, sha) in PREVIOUS_NATIVE.items():
         require(previous[template]["packageVersion"] == version and previous[template]["sha256"] == sha,
                 "existing_native_version_mismatch")
     return previous

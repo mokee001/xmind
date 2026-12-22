@@ -1,0 +1,18 @@
+{
+  "id": "colorwalk_model_2",
+  "theme": "daily",
+  "category": "color",
+  "title": "颜色验证码",
+  "packageVersion": "0.3.3",
+  "archive": "colorwalk_model_2.zip",
+  "sha256": "ec26e392e977130faa6b2c5aa7748254c6a5bda2c9ebfcb3b0195c3953994b9d",
+  "canvas": [
+    1800,
+    2400
+  ],
+  "minimumIOS": "17.0",
+  "renderer": "ios-color-grid",
+  "contract": "daily-template-v1",
+  "themeLabel": "日常",
+  "categoryLabel": "颜色"
+}

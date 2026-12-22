@@ -15,8 +15,10 @@ import unittest
 from unittest.mock import patch
 
 if __package__:
+    from . import release_fixtures as fixtures
     from . import install_petshare as release
 else:
+    import release_fixtures as fixtures
     import install_petshare as release
 
 
@@ -28,27 +30,17 @@ class PetShareReleaseTests(unittest.TestCase):
         cls.root = Path(directory.name).resolve()
         cls.current = Path(__file__).resolve().parents[1]
         cls.source = cls.root / "five"
-        # Exercise the standalone workflow against a five-template source
-        # fixture. The current tree intentionally needs an additional module.
-        for name in (release.ROUTES, release.MODULE,
+        # Test the original five-template native module and the unchanged
+        # 4/5/6-template route against the real installer pins.
+        for name in (release.MODULE, release.ROUTES,
                      *(n for n in release.collect(cls.current) if n.startswith(release.PREFIX)),
                      *(release.service.base(t) + "/template.json"
                        for t in {**release.service.OLD, **release.service.NEW})):
             path = cls.source / name
             path.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(cls.current / name, path)
-        # The current route needs daily_album. Simulate the unchanged legacy
-        # route in both the release and the host, just as for the native fixture.
-        prior_route = b"from . import daily_native\n"
-        (cls.source / release.ROUTES).write_bytes(prior_route)
-        route_pin = patch.object(release, "ROUTE_HASH", release.digest(prior_route))
-        route_pin.start()
-        cls.addClassCleanup(route_pin.stop)
-        prior = b"from . import petshare\nIDS = (petshare.ID,)\n"
-        (cls.source / release.NATIVE).write_bytes(prior)
-        pin = patch.object(release, "FIVE_NATIVE", release.digest(prior))
-        pin.start()
-        cls.addClassCleanup(pin.stop)
+            path.write_bytes(fixtures.frozen("routes-six.py.gz") if name == release.ROUTES
+                             else fixtures.historical(name))
+        (cls.source / release.NATIVE).write_bytes(fixtures.frozen("native-five.py.gz"))
         cls.bundle = cls.root / "stage.tar.gz"
         cls.sha = release.pack(cls.source, cls.bundle)
         cls.files, cls.descriptor = release.read_bundle(cls.bundle)
@@ -65,9 +57,8 @@ class PetShareReleaseTests(unittest.TestCase):
         self.native = self.app / release.NATIVE
         self.route.parent.mkdir(parents=True)
         shutil.copyfile(self.source / release.ROUTES, self.route)
-        self.native.write_bytes(b"# simulated four-template service\n")
+        self.native.write_bytes(fixtures.frozen("native-four.py.gz"))
         self.native.chmod(0o640)
-        self.patch(release, "BASELINE", release.digest(self.native.read_bytes()))
         self.patch(release, "DATA", self.data)
         self.protected = {}
         for name in {**release.service.OLD, **release.service.NEW}:
@@ -142,9 +133,11 @@ class PetShareReleaseTests(unittest.TestCase):
         output = self.temp / "incomplete.tar.gz"
         with self.assertRaisesRegex(ValueError, "unexpected_local_route"):
             release.pack(self.current, output)
-        with patch.object(release, "ROUTE_HASH", release.digest((self.current / release.ROUTES).read_bytes())):
-            with self.assertRaisesRegex(ValueError, "expected_five_template_native"):
-                release.pack(self.current, output)
+        mixed = self.temp / "mixed"
+        shutil.copytree(self.source, mixed)
+        shutil.copyfile(self.current / release.NATIVE, mixed / release.NATIVE)
+        with self.assertRaisesRegex(ValueError, "expected_five_template_native"):
+            release.pack(mixed, output)
         self.assertFalse(output.exists())
         self.assertFalse(self.calls.called or self.http.called)
 
@@ -155,20 +148,21 @@ class PetShareReleaseTests(unittest.TestCase):
                 path = release.safe(stage, member.name)
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(archive.extractfile(member).read())
-        helper = stage / release.SCRIPT
         manifest = stage / release.INDEX
-        def refresh():
-            index = json.loads(manifest.read_bytes())
-            index[release.SCRIPT] = release.digest(helper.read_bytes())
-            manifest.write_text(json.dumps(index, sort_keys=True))
-        helper.write_bytes(b"# historical helper\n")
-        refresh()
-        with patch.object(release, "LEGACY_INDEX", release.digest(manifest.read_bytes())):
-            self.assertEqual(release.read_bundle(stage), (self.files, self.descriptor))
-            helper.write_bytes(b"# untrusted helper\n")
-            refresh()
-            with self.assertRaisesRegex(ValueError, "installer_mismatch"):
-                release.read_bundle(stage)
+        index = json.loads(manifest.read_bytes())
+        for name in release.HELPERS:
+            data = fixtures.frozen("petshare-030-" + name + ".gz")
+            (stage / name).write_bytes(data)
+            index[name] = release.digest(data)
+        manifest.write_text(json.dumps(index, sort_keys=True))
+        self.assertEqual(release.digest(manifest.read_bytes()), release.LEGACY_INDEX)
+        self.assertEqual(release.read_bundle(stage), (self.files, self.descriptor))
+        helper = stage / release.SCRIPT
+        helper.write_bytes(b"# untrusted helper\n")
+        index[release.SCRIPT] = release.digest(helper.read_bytes())
+        manifest.write_text(json.dumps(index, sort_keys=True))
+        with self.assertRaisesRegex(ValueError, "installer_mismatch"):
+            release.read_bundle(stage)
 
     def test_unpacked_install_repeat_and_rollback(self):
         stage = self.temp / "stage"
@@ -192,6 +186,23 @@ class PetShareReleaseTests(unittest.TestCase):
         (stage / release.MODULE).write_text("pass")
         with self.assertRaisesRegex(ValueError, "bundle_hash_mismatch"):
             release.install(stage, self.app)
+        self.check_original()
+
+    def test_historical_baseline_rejects_newer_grid_and_changed_sticker_package(self):
+        self.assertEqual(self.previous["colorwalk_model_2"]["packageVersion"], "0.3.3")
+        for name, data in (
+            (fixtures.GRID, (self.current / fixtures.GRID).read_bytes()),
+            ("assets/templates/sticker_model_1/template.json",
+             json.dumps(dict(self.previous["sticker_model_1"], sha256="0" * 64)).encode()),
+        ):
+            with self.subTest(name=name):
+                path = self.app / name
+                original = path.read_bytes()
+                path.write_bytes(data)
+                with self.assertRaisesRegex(ValueError, "existing_native_version_mismatch"):
+                    release.install(self.bundle, self.app)
+                path.write_bytes(original)
+        self.assertFalse(self.http.called or self.calls.called)
         self.check_original()
 
     def test_refuses_unexpected_native_route_or_existing_module(self):

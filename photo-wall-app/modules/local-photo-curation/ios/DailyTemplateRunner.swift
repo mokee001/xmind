@@ -25,7 +25,7 @@ enum DailyTemplateRunner {
     NSError(domain: "DailyTemplate", code: 1, userInfo: [NSLocalizedDescriptionKey: message])
   }
 
-  private static let nativeVersions = ["sticker_model_1": "0.2.5", "colorwalk_model_2": "0.3.3",
+  private static let nativeVersions = ["sticker_model_1": "0.2.5", "colorwalk_model_2": "0.4.0",
                                        "petshare_model_1": "0.3.0", "christmas_model_1": "1.0.0",
                                        "traveljournal_model_1": "1.0.0", "calendar_model_1": "1.0.0",
                                        "dailylife_model_1": "0.5.15"]
@@ -82,10 +82,11 @@ enum DailyTemplateRunner {
   private static func nativeArtwork(_ composition: Data, template: String,
                                     layers: [String: Data], nickname: String,
                                     download: (String) async throws -> Data) async throws -> Data {
+    let counts = template == "petshare_model_1" ? 0...9 : (template == "colorwalk_model_2" ? 0...10 : 1...16)
     guard let record = try JSONSerialization.jsonObject(with: composition) as? [String: Any],
           let plan = record["plan"] as? [String: Any],
           let entries = record["files"] as? [[String: Any]],
-          (template == "christmas_model_1" ? 4...13 : (template == "petshare_model_1" ? 0...9 : 1...16)).contains(entries.count)
+          (template == "christmas_model_1" ? 4...13 : counts).contains(entries.count)
     else { throw failure("模板任务不匹配，请重新生成") }
     let planData = try JSONSerialization.data(withJSONObject: plan)
     let files = try JSONDecoder().decode([Material].self, from: JSONSerialization.data(withJSONObject: entries))
@@ -112,13 +113,13 @@ enum DailyTemplateRunner {
           return try StickerTemplate.render(plan: plan, assets: materials["asset"] ?? [:],
                                             processed: materials["processed"] ?? [:])
         }
+        guard plan["version"] as? String == nativeVersions[template] else {
+          throw failure("模板任务不匹配，请重新生成")
+        }
         if template == "christmas_model_1" {
           return try christmasArtwork(plan, materials: materials, layers: layers, nickname: nickname)
         }
         if template == "petshare_model_1" {
-          guard plan["version"] as? String == nativeVersions[template] else {
-            throw failure("模板任务不匹配，请重新生成")
-          }
           return try PetShareRenderer.render(plan: plan, sources: materials["source"] ?? [:])
         }
         return try ColorwalkTwo.render(plan: plan, sources: materials["source"] ?? [:]).png

@@ -71,7 +71,7 @@ class ReadinessTests(unittest.TestCase):
             catalog = self.catalog()
             self.assertEqual(set(catalog), {COLOR, ABSTRACT, "colorwalk_model_2", "sticker_model_1", "petshare_model_1", "christmas_model_1", "traveljournal_model_1", "calendar_model_1", "dailylife_model_1"})
             for key, ready in ((COLOR, True), (ABSTRACT, error is None),
-                               ("colorwalk_model_2", error is None), ("sticker_model_1", True),
+                               ("colorwalk_model_2", True), ("sticker_model_1", True),
                                ("petshare_model_1", True), ("christmas_model_1", True),
                                ("traveljournal_model_1", True), ("calendar_model_1", True), ("dailylife_model_1", True)):
                 self.assertIs(catalog[key]["available"], ready)

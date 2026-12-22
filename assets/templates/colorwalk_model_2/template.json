@@ -3,9 +3,9 @@
   "theme": "daily",
   "category": "color",
   "title": "颜色验证码",
-  "packageVersion": "0.3.3",
+  "packageVersion": "0.4.0",
   "archive": "colorwalk_model_2.zip",
-  "sha256": "ec26e392e977130faa6b2c5aa7748254c6a5bda2c9ebfcb3b0195c3953994b9d",
+  "sha256": "9aa70dd22d63dd53442c5c98af0a86f9c01e14c424ffed7f9591d532291d0cc6",
   "canvas": [
     1800,
     2400

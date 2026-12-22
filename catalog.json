@@ -102,21 +102,32 @@
       "id": "colorwalk_model_2",
       "name": "颜色验证码",
       "entry": "colorwalk_model_2",
-      "version": "0.3.3",
+      "version": "0.4.0",
       "canvas": [
         1800,
         2400
       ],
       "descriptor": "assets/templates/colorwalk_model_2/template.json",
-      "displayAckDate": "2026-12-21",
+      "displayAckDate": "2026-12-22",
       "validation": {
+        "status": "device_verified",
+        "date": "2026-12-22",
+        "version": "0.4.0",
+        "scope": "iPhone 15 Pro 新建投屏，九张不同原片组成橙色九宫格，手机和云端成图一致，E590 回执匹配，现场确认画面正常",
+        "startedAt": "2026-12-22T18:46:06+08:00",
+        "displayAckAt": "2026-12-22T18:54:42+08:00",
+        "record": "docs/colorwalk-2-0.4.0-20261222.md"
+      },
+      "lastDeviceVerified": {
         "status": "device_verified",
         "date": "2026-12-21",
         "version": "0.3.3",
         "scope": "iPhone 15 Pro 新建投屏，云端与手机成图一致，E590 显示回执匹配，现场确认画面正常",
         "startedAt": "2026-12-21T17:39:51+08:00",
         "displayAckAt": "2026-12-21T17:50:14+08:00",
-        "record": "docs/daily-native-20261221.md"
+        "record": "docs/daily-native-20261221.md",
+        "displayAckDate": "2026-12-21",
+        "archiveCommit": "030519bb9708751662b0d6b6e2d328e21b86d6c0"
       }
     },
     {

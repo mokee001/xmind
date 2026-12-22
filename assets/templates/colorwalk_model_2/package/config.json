@@ -1,6 +1,6 @@
 {
   "id": "colorwalk_model_2",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "theme": "daily",
   "canvas": [
     1800,
@@ -151,20 +151,50 @@
     "different_crop_max_iou": 0.55,
     "preferred_star_count": "10..24"
   },
-  "insufficient_input": "search_other_colors_then_distinct_region_reuse; if still infeasible report needs_more_photos, never invent photos or silently redesign layout",
+  "insufficient_input": "maximize filled cells then distinct sources across all six themes, distinct regions only; fill remaining cells with theme tints",
   "model_failure": "pending_or_failed_not_empty_library",
-  "zero_photo_visual": "not_yet_confirmed; do not claim production support",
+  "zero_photo_visual": "gradient and fixed stars only, no model requests on empty gallery",
   "runtime": {
     "model": "qwen3.8-flash",
     "region": "cn-beijing",
     "preview_max": 512,
     "source_max": 4096,
     "first_batch": 4,
-    "minimum_color_fraction": 0.16,
+    "minimum_color_fraction": 0.22,
     "maximum_crop_iou": 0.55,
     "extra_zoom_max": 1.25,
     "minimum_tile_pixels": 470,
     "no_retries": true,
-    "development_test_max_calls": 70
+    "development_test_max_calls": 70,
+    "dominance_ratio": 1.12,
+    "minimum_chroma_share": 0.44,
+    "minimum_background_fraction": 0.32,
+    "minimum_background_clarity": 3.5,
+    "maximum_background_edge_density": 0.105,
+    "maximum_strip_edge_density": 0.18,
+    "maximum_contrasting_fraction": 0.2
+  },
+  "fallback": {
+    "empty_gradient": [
+      "#DFEDFE",
+      "#92B8EA",
+      "#153874"
+    ],
+    "gradient_tints": [
+      0.83,
+      0.4,
+      -0.5
+    ],
+    "tile_tints": [
+      0.65,
+      0.43,
+      0.75,
+      0.19,
+      0.61,
+      0.32,
+      0.7,
+      0.46,
+      0.13
+    ]
   }
 }

@@ -7,7 +7,7 @@ import ImageIO
 import UniformTypeIdentifiers
 import Vision
 
-/// iPhone implementation of colorwalk_model_2 0.3.3. Only the selected slots
+/// iPhone implementation of colorwalk_model_2 0.4.0. Only the selected slots
 /// are processed. No original filenames, OCR strings or API keys are transferred.
 @available(iOS 17.0, macOS 14.0, *)
 enum ColorwalkTwo {
@@ -152,7 +152,10 @@ enum ColorwalkTwo {
   }
 
   private struct Plan: Decodable {
-    let color_name, card_color: String
+    let mode: String
+    let color_name, card_color: String?
+    let background_gradient: [String]?
+    let tile_fills: [String: String]
     let photos: [Photo]
     let design: Design
   }
@@ -298,8 +301,11 @@ enum ColorwalkTwo {
     // These names follow the left-to-right visual order in config.json, not numeric order.
     let tiles = ["photo03", "photo02", "photo01", "photo06", "photo05", "photo04", "photo09", "photo08", "photo07"]
     let permitted = ["RED", "ORANGE", "YELLOW", "GREEN", "BLUE", "PURPLE"]
-    guard permitted.contains(spec.color_name), spec.photos.count == 10,
-          Set(spec.photos.map(\.slot)) == Set(tiles + ["photo_bg"]),
+    let slots = Set(spec.photos.map(\.slot))
+    guard slots.count == spec.photos.count,
+          Set(spec.photos.map(\.id)) == Set(sources.keys),
+          slots.isSubset(of: Set(tiles + ["photo_bg"])),
+          slots.contains("photo_bg") == (spec.background_gradient == nil),
           spec.photos.filter(\.decorate).count <= 1,
           !spec.photos.contains(where: { $0.slot == "photo_bg" && $0.decorate }),
           spec.design.icons.count == 3, spec.design.stars.count == 37 else { throw Failure.plan }
@@ -340,7 +346,33 @@ enum ColorwalkTwo {
         }
       }
     }
-    try draw("photo_bg", in: CGRect(x: 0, y: 0, width: 1800, height: 2400))
+    func finish() throws -> (png: Data, preview: Data) {
+      for item in spec.design.stars {
+        let rgb = item.color
+        guard rgb.count == 3, rgb.allSatisfy({ (0...1).contains($0) }) else { throw Failure.invalidVector }
+        star(c, item.x, item.y, item.width, item.height, CGColor(srgbRed: rgb[0], green: rgb[1], blue: rgb[2], alpha: 1))
+      }
+      guard let image = c.makeImage() else { throw Failure.bitmap }
+      return (try encode(image, jpeg: false), try encode(resized(image, 750, 1000), jpeg: true))
+    }
+    if let stops = spec.background_gradient {
+      guard stops.count == 3, let space = CGColorSpace(name: CGColorSpace.sRGB),
+            let gradient = CGGradient(colorsSpace: space, colors: try stops.map(color) as CFArray,
+                                      locations: [0, 0.55, 1]) else { throw Failure.plan }
+      c.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 0, y: 2400), options: [])
+    } else {
+      try draw("photo_bg", in: CGRect(x: 0, y: 0, width: 1800, height: 2400))
+    }
+    if spec.mode == "empty" {
+      guard slots.isEmpty, spec.tile_fills.isEmpty, spec.color_name == nil, spec.card_color == nil
+      else { throw Failure.plan }
+      return try finish()
+    }
+    let count = slots.subtracting(["photo_bg"]).count
+    guard let nameString = spec.color_name, permitted.contains(nameString), let cardColor = spec.card_color,
+          count > 0, spec.mode == (count == tiles.count ? "standard" : "partial"),
+          slots.subtracting(["photo_bg"]) == Set(tiles.prefix(count)),
+          Set(spec.tile_fills.keys) == Set(tiles.dropFirst(count)) else { throw Failure.plan }
     let card = CGPath(roundedRect: CGRect(x: 166, y: 195, width: 1490, height: 2063),
                       cornerWidth: 32, cornerHeight: 32, transform: nil)
     let header = CGPath(roundedRect: CGRect(x: 194, y: 223, width: 1434, height: 391),
@@ -348,7 +380,7 @@ enum ColorwalkTwo {
     c.setFillColor(white)
     c.addPath(card)
     c.fillPath()
-    c.setFillColor(try color(spec.card_color))
+    c.setFillColor(try color(cardColor))
     c.addPath(header)
     c.fillPath()
     c.saveGState()
@@ -361,14 +393,21 @@ enum ColorwalkTwo {
     c.restoreGState()
     text(try line("Select all images with", 60, "PingFangSC-Thin", white), 258, 337)
     var fontSize = 200.0
-    var name = try line(spec.color_name, fontSize, "PingFangSC-Regular", white)
+    var name = try line(nameString, fontSize, "PingFangSC-Regular", white)
     while fontSize > 80 && CTLineGetTypographicBounds(name, nil, nil, nil) > 900 {
       fontSize -= 2
-      name = try line(spec.color_name, fontSize, "PingFangSC-Regular", white)
+      name = try line(nameString, fontSize, "PingFangSC-Regular", white)
     }
     text(name, 247, 537)
     for (index, tile) in tiles.enumerated() {
-      try draw(tile, in: CGRect(x: 194 + 482 * (index % 3), y: 642 + 482 * (index / 3), width: 470, height: 470))
+      let frame = CGRect(x: 194 + 482 * (index % 3), y: 642 + 482 * (index / 3), width: 470, height: 470)
+      if let fill = spec.tile_fills[tile] {
+        c.setFillColor(try color(fill))
+        c.addPath(CGPath(roundedRect: frame, cornerWidth: 12, cornerHeight: 12, transform: nil))
+        c.fillPath()
+      } else {
+        try draw(tile, in: frame)
+      }
     }
     for (index, icon) in spec.design.icons.enumerated() {
       guard !icon.paths.isEmpty else { throw Failure.invalidVector }
@@ -387,13 +426,7 @@ enum ColorwalkTwo {
     c.setLineWidth(4)
     c.strokePath()
     text(try line("Verity", 60, "PingFangSC-Medium", blue), 1394, 2195)
-    for item in spec.design.stars {
-      let rgb = item.color
-      guard rgb.count == 3, rgb.allSatisfy({ (0...1).contains($0) }) else { throw Failure.invalidVector }
-      star(c, item.x, item.y, item.width, item.height, CGColor(srgbRed: rgb[0], green: rgb[1], blue: rgb[2], alpha: 1))
-    }
-    guard let image = c.makeImage() else { throw Failure.bitmap }
-    return (try encode(image, jpeg: false), try encode(resized(image, 750, 1000), jpeg: true))
+    return try finish()
   }
 
   /// ImageIO can add EXIF and Photoshop records to a fresh JPEG even when the

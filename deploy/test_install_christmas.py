@@ -11,8 +11,10 @@ import unittest
 from unittest.mock import patch
 
 if __package__:
+    from . import release_fixtures as fixtures
     from . import install_christmas as release
 else:
+    import release_fixtures as fixtures
     import install_christmas as release
 
 
@@ -21,12 +23,6 @@ def put(root, name, content):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(content if isinstance(content, bytes) else json.dumps(content).encode())
     return path
-
-
-def descriptor(template, version, sha):
-    return dict(id=template, title="圣诞限定" if template == release.TEMPLATE else template,
-                packageVersion=version, theme="daily", category="christmas", sha256=sha,
-                renderer="ios-christmas", canvas=[1800, 2400], contract=release.CONTRACT)
 
 
 class ChristmasReleaseTests(unittest.TestCase):
@@ -45,23 +41,23 @@ class ChristmasReleaseTests(unittest.TestCase):
         self.run.return_value.stdout = b""
         self.get = enter(patch.object(release, "get", side_effect=self.local_service))
         enter(patch.object(release.time, "sleep"))
-        self.original = b"# previous native service\n"
-        self.route = b"# unchanged routes\n"
-        functions = "\n".join(f"def {k}():\n    return None" for k in release.COLOR_FUNCTIONS).encode()
-        enter(patch.multiple(release, DATA=self.jobs.parent, BASELINE=release.digest(self.original),
-                             ROUTE_HASH=release.digest(self.route), COLOR_HASH=release.digest(functions)))
+        self.original = fixtures.frozen("native-five.py.gz")
+        self.route = fixtures.frozen("routes-six.py.gz")
+        enter(patch.object(release, "DATA", self.jobs.parent))
         put(self.app, release.NATIVE, self.original)
         put(self.app, release.ROUTES, self.route)
-        self.previous = {key: descriptor(key, *value) for key, value in release.PREVIOUS.items()}
-        for key, row in self.previous.items():
-            put(self.app, f"assets/templates/{key}/template.json", row)
-        self.info = descriptor(release.TEMPLATE, "1.0.0", release.SOURCE_HASH)
-        put(self.source, release.DESCRIPTOR, self.info)
+        self.previous = {}
+        for key in release.PREVIOUS:
+            name = f"assets/templates/{key}/template.json"
+            data = fixtures.historical(name)
+            self.previous[key] = json.loads(data)
+            put(self.app, name, data)
+        self.info = json.loads((fixtures.ROOT / release.DESCRIPTOR).read_bytes())
         put(self.source, release.ROUTES, self.route)
-        put(self.source, release.NATIVE, functions + b"\nfrom . import christmas\n")
-        put(self.source, release.MODULE, b'ID = "christmas_model_1"\n')
-        for name in release.ASSETS:
-            put(self.source, name, (Path(__file__).resolve().parents[1] / name).read_bytes())
+        for name in release.FILES:
+            data = (fixtures.frozen("native-six.py.gz") if name == release.NATIVE
+                    else (fixtures.ROOT / name).read_bytes())
+            put(self.source, name, data)
         self.sha = release.pack(self.source, self.bundle)
 
     def local_service(self, path):
@@ -105,7 +101,7 @@ class ChristmasReleaseTests(unittest.TestCase):
         files, _ = release.read_bundle(self.bundle)
         for name, content, error in (
             (release.NATIVE, files[release.NATIVE] + b'# 0.4.0', "unexpected_color_change"),
-            (release.NATIVE, files[release.NATIVE].replace(b"None", b"False"), "unexpected_color_change"),
+            (release.NATIVE, files[release.NATIVE].replace(b"qwen3.8-flash", b"qwen3.8-test"), "unexpected_color_change"),
             (release.DESCRIPTOR, json.dumps(dict(self.info, packageVersion="1.0.1")).encode(), "wrong_christmas"),
             (next(iter(release.ASSETS)), b"invalid", "asset_changed"),
         ):

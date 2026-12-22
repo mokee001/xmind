@@ -12,9 +12,10 @@ import unittest
 from unittest.mock import patch
 
 if __package__:
-    from . import install_daily_three as release
+    from . import install_daily_three as release, release_fixtures as fixtures
 else:
     import install_daily_three as release
+    import release_fixtures as fixtures
 
 
 def put(root, name, data):
@@ -30,7 +31,12 @@ class DailyDelta(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
         cls.base = Path(temp.name).resolve()
-        cls.source = Path(__file__).resolve().parents[1]
+        cls.source = cls.base / "nine-033"
+        for name in release.FILES:
+            data = (fixtures.frozen("routes-nine-033.py.gz") if name == release.ROUTES
+                    else (fixtures.ROOT / name).read_bytes())
+            put(cls.source, name, data)
+        put(cls.source, release.NATIVE, fixtures.frozen("native-six.py.gz"))
         cls.bundle = cls.base / "delta.tar.gz"
         cls.sha = release.pack(cls.source, cls.bundle)
         cls.files, cls.added = release.read_bundle(cls.bundle)
@@ -50,8 +56,7 @@ class DailyDelta(unittest.TestCase):
         self.run.return_value.stdout = b""
         self.get = enter(patch.object(release.service, "get", side_effect=self.status))
         enter(patch.object(release.service.time, "sleep"))
-        self.route = b"# simulated previous verified route\n"
-        enter(patch.object(release, "ROUTE_HASH", release.digest(self.route)))
+        self.route = fixtures.frozen("routes-six.py.gz")
         enter(patch.object(release.service, "DATA", self.jobs.parent))
         put(self.app, release.ROUTES, self.route).chmod(0o640)
         self.previous = {}
@@ -59,7 +64,7 @@ class DailyDelta(unittest.TestCase):
                          "backend/selection_gateway.py": b"# untouched gateway\n"}
         for key in release.PREVIOUS:
             name = f"assets/templates/{key}/template.json"
-            self.baseline[name] = (self.source / name).read_bytes()
+            self.baseline[name] = fixtures.historical(name)
             self.previous[key] = json.loads(self.baseline[name])
         for name, data in self.baseline.items():
             put(self.app, name, data)
@@ -109,6 +114,15 @@ class DailyDelta(unittest.TestCase):
         self.assertFalse(self.get.called or self.run.called)
         self.check_original()
 
+    def test_historical_pack_rejects_the_current_colorwalk_update(self):
+        self.assertEqual(release.digest(self.files[release.ROUTES]),
+                         "40d3e7bee882c892e929959c62f954175d45e372532febf65c1e629071c4b62e")
+        output = self.app.parent / "unsafe.tar.gz"
+        with self.assertRaisesRegex(ValueError, "unexpected_local_native"):
+            release.pack(fixtures.ROOT, output)
+        self.assertFalse(output.exists())
+        self.assertFalse(self.get.called or self.run.called)
+
     def test_materials_descriptor_or_registration_change_is_rejected(self):
         for name, data, error in (
             (release.ROUTES, self.route, "missing_daily_registration"),
@@ -144,6 +158,7 @@ class DailyDelta(unittest.TestCase):
         for name, data, error in (
             (release.NATIVE, b"# newer native", "native_baseline_mismatch"),
             (release.ROUTES, b"# newer route", "route_baseline_mismatch"),
+            (fixtures.GRID, (fixtures.ROOT / fixtures.GRID).read_bytes(), "previous_template_changed"),
             (release.service.DESCRIPTOR, dict(self.previous[release.service.TEMPLATE], packageVersion="other"),
              "previous_template_changed"),
         ):

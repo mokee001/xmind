@@ -81,7 +81,7 @@ func crop(_ arguments: [String]) throws {
     guard arguments.count == 3 else { try fail("crop_arguments") }
     let plan = try readJSON(arguments[1]), image = try load(plan["source"] as! String, maxSize: 4096)
     let box = plan["box"] as! [Double], size = plan["size"] as! [Int]
-    let rect = CGRect(x: box[0] * Double(image.width), y: box[1] * Double(image.height), width: (box[2] - box[0]) * Double(image.width), height: (box[3] - box[1]) * Double(image.height)).integral
+    let rect = CGRect(x: box[0] * Double(image.width), y: box[1] * Double(image.height), width: (box[2] - box[0]) * Double(image.width), height: (box[3] - box[1]) * Double(image.height)).integral.intersection(CGRect(x: 0, y: 0, width: image.width, height: image.height))
     guard rect.minX >= 0, rect.minY >= 0, rect.maxX <= Double(image.width), rect.maxY <= Double(image.height), let cut = image.cropping(to: rect) else { try fail("crop_out_of_bounds") }
     let output = try resized(cut, size[0], size[1])
     let saliency = VNGenerateAttentionBasedSaliencyImageRequest()
@@ -173,6 +173,31 @@ func svgPath(_ tokens: [String]) throws -> CGPath {
         }
     }; return p
 }
+// Native artwork for a missing background or missing cell. Never loads an old photo.
+func fillArtwork(_ arguments: [String]) throws {
+    guard arguments.count == 3 else { try fail("fill_arguments") }
+    let plan = try readJSON(arguments[1])
+    guard let colors = plan["colors"] as? [String], [1,3].contains(colors.count),
+          colors.allSatisfy({ matches("^#[0-9a-f]{6}$", $0) }),
+          let file = plan["output"] as? String else { try fail("invalid_fill_plan") }
+    let width = colors.count == 3 ? 1800 : 940, height = colors.count == 3 ? 2400 : 940
+    let c = try context(width, height)
+    if colors.count == 3 {
+        guard let gradient = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
+                                        colors: colors.map(color) as CFArray, locations: [0, 0.55, 1])
+        else { try fail("background_gradient_failed") }
+        c.drawLinearGradient(gradient, start: CGPoint(x: 0, y: height), end: .zero, options: [])
+    } else {
+        c.setFillColor(color(colors[0]))
+        c.fill(CGRect(x: 0, y: 0, width: width, height: height))
+    }
+    guard let image = c.makeImage() else { try fail("artwork_render_failed") }
+    try saveImage(image, file)
+    try writeJSON(["file": file, "size": [width, height], "colors": colors, "vision_requests": [] as [String],
+                   "object_stars": [] as [Int], "decoration_status": "not_applicable",
+                   "kind": colors.count == 3 ? "gradient" : "swatch"], arguments[2])
+}
+
 func render(_ arguments: [String]) throws {
     guard arguments.count == 4 else { try fail("render_arguments") }
     let plan = try readJSON(arguments[1]), spec = try readJSON(arguments[2]), design = try readJSON(arguments[3])
@@ -190,41 +215,46 @@ func render(_ arguments: [String]) throws {
         c.saveGState(); c.translateBy(x: x, y: y); c.scaleBy(x: 1, y: -1); c.textMatrix = .identity; c.textPosition = .zero; CTLineDraw(line, c); c.restoreGState()
     }
     try drawImage(plan["background_file"] as! String, CGRect(x: 0, y: 0, width: 1800, height: 2400))
-    let white = CGColor(gray: 1, alpha: 1), blue = color("#3C87FF")
-    roundRect(CGRect(x: 166, y: 195, width: 1490, height: 2063), 32, white)
-    roundRect(CGRect(x: 194, y: 223, width: 1434, height: 391), 32, color(plan["card_color"] as! String))
-    // Archived Figma inner-shadow parameters; inset on the top edge, clipped to header.
-    c.saveGState(); c.addPath(CGPath(roundedRect: CGRect(x: 194, y: 223, width: 1434, height: 391), cornerWidth: 32, cornerHeight: 32, transform: nil)); c.clip()
-    let space = CGColorSpaceCreateDeviceRGB()
-    if let gradient = CGGradient(colorsSpace: space, colors: [CGColor(gray: 0, alpha: 0.23), CGColor(gray: 0, alpha: 0)] as CFArray, locations: [0, 1]) { c.drawLinearGradient(gradient, start: CGPoint(x: 194, y: 223), end: CGPoint(x: 194, y: 231), options: []) }; c.restoreGState()
-    try text("Select all images with", 258, 337, 60, "PingFangSC-Thin", white)
-    let name = plan["color_name"] as! String
-    var fontSize = 200.0
-    while fontSize > 80 {
-        let line = CTLineCreateWithAttributedString(NSAttributedString(string: name, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): CTFontCreateWithName("PingFangSC-Regular" as CFString, fontSize, nil)]))
-        if CTLineGetTypographicBounds(line, nil, nil, nil) <= 900 { break }; fontSize -= 2
-    }
-    try text(name, 247, 537, fontSize, "PingFangSC-Regular", white)
-    let slots = spec["slots"] as! [[String: Any]], photos = plan["photos"] as! [[String: Any]]
-    guard photos.count == 9 else { try fail("nine_processed_tiles_required") }
-    for slot in slots {
-        guard let photo = photos.first(where: { $0["slot"] as? String == slot["name"] as? String }) else { try fail("slot_missing") }
-        let x = (slot["x"] as! NSNumber).doubleValue, y = (slot["y"] as! NSNumber).doubleValue
-        try drawImage(photo["file"] as! String, CGRect(x: x, y: y, width: 470, height: 470), 12)
-        for point in photo["object_stars"] as? [[String: Double]] ?? [] {
-            let size = point["size"]! * 470
-            star(c, x + point["x"]! * 470 - size / 2, y + point["y"]! * 470 - size / 2, size, size, white)
+    guard let photos = plan["photos"] as? [[String: Any]], let mode = plan["mode"] as? String,
+          ["empty", "partial", "standard"].contains(mode),
+          mode == "empty" ? photos.isEmpty : photos.count == 9 else { try fail("invalid_render_plan") }
+    var fontSize = 0.0
+    if mode != "empty" {
+        let white = CGColor(gray: 1, alpha: 1), blue = color("#3C87FF")
+        roundRect(CGRect(x: 166, y: 195, width: 1490, height: 2063), 32, white)
+        roundRect(CGRect(x: 194, y: 223, width: 1434, height: 391), 32, color(plan["card_color"] as! String))
+        // Archived Figma inner-shadow parameters; inset on the top edge, clipped to header.
+        c.saveGState(); c.addPath(CGPath(roundedRect: CGRect(x: 194, y: 223, width: 1434, height: 391), cornerWidth: 32, cornerHeight: 32, transform: nil)); c.clip()
+        let space = CGColorSpaceCreateDeviceRGB()
+        if let gradient = CGGradient(colorsSpace: space, colors: [CGColor(gray: 0, alpha: 0.23), CGColor(gray: 0, alpha: 0)] as CFArray, locations: [0, 1]) { c.drawLinearGradient(gradient, start: CGPoint(x: 194, y: 223), end: CGPoint(x: 194, y: 231), options: []) }; c.restoreGState()
+        try text("Select all images with", 258, 337, 60, "PingFangSC-Thin", white)
+        let name = plan["color_name"] as! String
+        fontSize = 200.0
+        while fontSize > 80 {
+            let line = CTLineCreateWithAttributedString(NSAttributedString(string: name, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): CTFontCreateWithName("PingFangSC-Regular" as CFString, fontSize, nil)]))
+            if CTLineGetTypographicBounds(line, nil, nil, nil) <= 900 { break }; fontSize -= 2
         }
+        try text(name, 247, 537, fontSize, "PingFangSC-Regular", white)
+        let slots = spec["slots"] as! [[String: Any]]
+        for slot in slots {
+            guard let photo = photos.first(where: { $0["slot"] as? String == slot["name"] as? String }) else { try fail("slot_missing") }
+            let x = (slot["x"] as! NSNumber).doubleValue, y = (slot["y"] as! NSNumber).doubleValue
+            try drawImage(photo["file"] as! String, CGRect(x: x, y: y, width: 470, height: 470), 12)
+            for point in photo["object_stars"] as? [[String: Double]] ?? [] {
+                let size = point["size"]! * 470
+                star(c, x + point["x"]! * 470 - size / 2, y + point["y"]! * 470 - size / 2, size, size, white)
+            }
+        }
+        for (index, icon) in (design["icons"] as! [[String: Any]]).enumerated() {
+            c.saveGState(); c.translateBy(x: Double(194 + 138 * index), y: 2125)
+            for item in icon["paths"] as! [[String: Any]] {
+                c.addPath(try svgPath(item["tokens"] as! [String])); c.setFillColor(color(item["fill"] as! String))
+                c.drawPath(using: item["fill_rule"] as? String == "evenodd" ? .eoFill : .fill)
+            }; c.restoreGState()
+        }
+        c.addPath(CGPath(roundedRect: CGRect(x: 1326, y: 2110, width: 302, height: 120), cornerWidth: 32, cornerHeight: 32, transform: nil)); c.setStrokeColor(blue); c.setLineWidth(4); c.strokePath()
+        try text("Verity", 1394, 2195, 60, "PingFangSC-Medium", blue)
     }
-    for (index, icon) in (design["icons"] as! [[String: Any]]).enumerated() {
-        c.saveGState(); c.translateBy(x: Double(194 + 138 * index), y: 2125)
-        for item in icon["paths"] as! [[String: Any]] {
-            c.addPath(try svgPath(item["tokens"] as! [String])); c.setFillColor(color(item["fill"] as! String))
-            c.drawPath(using: item["fill_rule"] as? String == "evenodd" ? .eoFill : .fill)
-        }; c.restoreGState()
-    }
-    c.addPath(CGPath(roundedRect: CGRect(x: 1326, y: 2110, width: 302, height: 120), cornerWidth: 32, cornerHeight: 32, transform: nil)); c.setStrokeColor(blue); c.setLineWidth(4); c.strokePath()
-    try text("Verity", 1394, 2195, 60, "PingFangSC-Medium", blue)
     for item in design["stars"] as! [[String: Any]] {
         let rgb = item["color"] as! [Double]
         star(c, item["x"] as! Double, item["y"] as! Double, item["width"] as! Double, item["height"] as! Double, CGColor(srgbRed: rgb[0], green: rgb[1], blue: rgb[2], alpha: 1))
@@ -240,6 +270,7 @@ do {
     guard let mode = arguments.first else { try fail("mode_required") }
     if mode == "analyze" { try analyze(arguments) }
     else if mode == "crop" { try crop(arguments) }
+    else if mode == "fill" { try fillArtwork(arguments) }
     else if mode == "render" { try render(arguments) }
     else { try fail("unsupported_mode") }
 } catch let error as NativeFailure {

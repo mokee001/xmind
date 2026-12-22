@@ -13,8 +13,10 @@ import unittest
 from unittest.mock import patch
 
 if __package__:
+    from . import release_fixtures as fixtures
     from . import install_daily_templates as deploy
 else:
+    import release_fixtures as fixtures
     import install_daily_templates as deploy
 
 
@@ -91,6 +93,8 @@ class InstallerTests(unittest.TestCase):
                                               "sticker_model_1", "colorwalk_model_2", "petshare_model_1",
                                               "christmas_model_1", "calendar_model_1", "traveljournal_model_1",
                                               "dailylife_model_1"})
+        self.assertEqual(self.expected[deploy.native.GRID]["packageVersion"], "0.4.0")
+        self.assertEqual(self.expected[deploy.native.GRID]["title"], "颜色验证码")
         backup = deploy.install(self.bundle, self.app)
         for name, digest in json.loads(self.manifest.read_bytes()).items():
             self.assertEqual(hashlib.sha256((self.app / name).read_bytes()).hexdigest(), digest, name)
@@ -172,6 +176,8 @@ class InstallerTests(unittest.TestCase):
             ("colorwalk_model_2", "config.json", "handoff_file_mismatch"),
             ("colorwalk_model_2", "package-manifest.json", "wrong_handoff_manifest"),
             ("colorwalk_model_2", "runtime/photo-prompt.txt", "handoff_file_mismatch"),
+            ("colorwalk_model_2", "runtime/test_colorwalk.py", "handoff_file_mismatch"),
+            ("colorwalk_model_2", "runtime/test_protocol.py", "handoff_file_mismatch"),
             ("petshare_model_1", "src/pipeline.py", "petshare_file_mismatch"),
             ("petshare_model_1", "manifest.json", "wrong_petshare_manifest"),
             ("christmas_model_1", "运行材料/设计快照/layout.json", "asset_changed"),
@@ -186,6 +192,37 @@ class InstallerTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, error):
                     deploy.install(self.bundle, self.app)
                 path.write_bytes(original)
+        self.service.assert_not_called()
+        self.http.assert_not_called()
+
+    def test_full_bundle_rejects_other_service_versions_with_rebuilt_checksums(self):
+        for name, fixture in ((deploy.native.ROUTES, "routes-six.py.gz"),
+                              (deploy.native.ROUTES, "routes-six-040.py.gz"),
+                              (deploy.native.ROUTES, "routes-nine-033.py.gz"),
+                              (deploy.native.NATIVE, "native-six.py.gz")):
+            with self.subTest(fixture=fixture):
+                path = self.bundle / name
+                original = path.read_bytes()
+                path.write_bytes(fixtures.frozen(fixture))
+                self.refresh_manifest()
+                with self.assertRaisesRegex(ValueError, "unexpected_combined_service"):
+                    deploy.install(self.bundle, self.app)
+                path.write_bytes(original)
+        self.service.assert_not_called()
+        self.http.assert_not_called()
+        self.probe.assert_not_called()
+        self.assertEqual(self.gateway.read_text(), "import sys\n")
+
+    def test_color_grid_title_checked_in_bundle_and_catalog(self):
+        row = next(r for r in self.catalog["templates"] if r["id"] == deploy.native.GRID)
+        row["title"] = "wrong"
+        with self.assertRaisesRegex(ValueError, "catalog_package_mismatch"):
+            deploy.check_catalog(self.catalog, self.expected)
+        path = self.bundle / fixtures.GRID
+        path.write_text(json.dumps(dict(json.loads(path.read_bytes()), title="wrong")))
+        self.refresh_manifest()
+        with self.assertRaisesRegex(ValueError, "grid_source_mismatch"):
+            deploy.install(self.bundle, self.app)
         self.service.assert_not_called()
         self.http.assert_not_called()
 

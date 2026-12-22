@@ -12,9 +12,10 @@ import unittest
 from unittest.mock import patch
 
 if __package__:
-    from . import install_daily_extension as deploy
+    from . import install_daily_extension as deploy, release_fixtures as fixtures
 else:
     import install_daily_extension as deploy
+    import release_fixtures as fixtures
 
 
 class ReleaseTests(unittest.TestCase):
@@ -23,7 +24,15 @@ class ReleaseTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
         cls.root = Path(temp.name).resolve()
-        cls.source = Path(__file__).resolve().parents[1]
+        # Use the actual six-template route. The current tree includes
+        # daily_album, which this smaller bundle cannot install.
+        cls.source = cls.root / "six"
+        files = deploy.collect(fixtures.ROOT)
+        files[deploy.ROUTES] = fixtures.frozen("routes-six-040.py.gz")
+        for name, data in files.items():
+            target = cls.source / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
         cls.archive = cls.root / "daily.tar.gz"
         cls.archive_hash = deploy.pack(cls.source, cls.archive)
         cls.files, cls.added = deploy.read_bundle(cls.archive)
@@ -44,7 +53,7 @@ class ReleaseTests(unittest.TestCase):
         self.old = {}
         for template in deploy.OLD:
             name = deploy.base(template) + "/template.json"
-            row = json.loads((self.source / name).read_bytes())
+            row = json.loads((fixtures.ROOT / name).read_bytes())
             # The old ColorWalk on the machine may differ from the working copy.
             row["packageVersion"] = "existing-live-release"
             (self.app / name).parent.mkdir(parents=True)
@@ -104,7 +113,9 @@ class ReleaseTests(unittest.TestCase):
             for item in tar:
                 self.assertTrue(item.isfile())
                 self.assertEqual((item.uname, item.gname, item.uid, item.gid, item.mtime), ("", "", 0, 0, 0))
-        self.assertEqual(len(self.files), 60)
+        self.assertEqual(len(self.files), 62)
+        for test in ("test_colorwalk.py", "test_protocol.py"):
+            self.assertIn(f"assets/templates/{deploy.GRID}/package/runtime/{test}", self.files)
         self.assertEqual(set(self.added), {*deploy.NEW, deploy.PET, deploy.CHRISTMAS})
         christmas = deploy.christmas_release()
         self.assertEqual({n for n in self.files if n.startswith(christmas.PREFIX)},
@@ -161,6 +172,27 @@ class ReleaseTests(unittest.TestCase):
             deploy.validate({k: v for k, v in self.files.items() if k != christmas.MODULE})
         with self.assertRaisesRegex(ValueError, "unexpected_release_files"):
             deploy.validate({**self.files, desktop.relative_to(bundle).as_posix(): desktop.read_bytes()})
+        self.assertFalse(self.http.called or self.service.called)
+
+    def test_combined_service_and_standalone_delta_require_different_colorwalk_versions(self):
+        christmas = deploy.christmas_release()
+        self.assertEqual(self.added[deploy.GRID]["packageVersion"], "0.4.0")
+        self.assertIn(b"color_scan_complete", self.files[deploy.ROUTES])
+        self.assertNotIn(b"daily_album", self.files[deploy.ROUTES])
+        with self.assertRaisesRegex(ValueError, "unexpected_combined_service"):
+            deploy.validate({**self.files, deploy.ROUTES: fixtures.frozen("routes-six.py.gz")})
+        with self.assertRaisesRegex(ValueError, "unexpected_color_change"):
+            christmas.validate({n: self.files[n] for n in christmas.FILES})
+        for name in (deploy.NATIVE, deploy.ROUTES):
+            with self.subTest(module=name), self.assertRaisesRegex(ValueError, "unexpected_combined_service"):
+                deploy.validate({**self.files, name: self.files[name] + b"\n"})
+        self.assertFalse(self.http.called or self.service.called)
+
+    def test_six_template_pack_rejects_the_nine_template_route(self):
+        output = self.base / "unsafe.tar.gz"
+        with self.assertRaisesRegex(ValueError, "unexpected_combined_service"):
+            deploy.pack(fixtures.ROOT, output)
+        self.assertFalse(output.exists())
         self.assertFalse(self.http.called or self.service.called)
 
     def test_standalone_petshare_backup_cannot_be_reverted_with_combined_installer(self):

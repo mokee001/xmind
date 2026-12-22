@@ -3,14 +3,14 @@
   "template": {
     "id": "colorwalk_model_2",
     "theme": "daily",
-    "version": "0.3.3"
+    "version": "0.4.0"
   },
   "acceptance": "see_delivery_run_record_matching_this_zip_sha256",
   "files": [
     {
       "path": "README.md",
-      "sha256": "36057c7181d007ee343dd53e1341e2793f34d07944599e34f94f4f6f33687264",
-      "size": 8857
+      "sha256": "3fa1649e27cf5d57d449863b3c0bdcd5c2787dd1139f69ebcd740dc306fdbe8d",
+      "size": 5323
     },
     {
       "path": "设计来源.md",
@@ -24,8 +24,8 @@
     },
     {
       "path": "config.json",
-      "sha256": "de7f1d8defad8cfe1a9f34fe7fb216a1542444fc39178fae719efc60afa30d19",
-      "size": 3660
+      "sha256": "7fcd64586bd87c1b2cf59b093db400054302e76d9861946938d77ae1ed44b432",
+      "size": 4230
     },
     {
       "path": "assets/fixed-design.json",
@@ -34,23 +34,33 @@
     },
     {
       "path": "runtime/run.py",
-      "sha256": "b4a5eeb6f3ce8628f265403e553aba1bc239419d9f5f677b7847f25463725cef",
-      "size": 37923
+      "sha256": "ed57c22c313a94eea9f5f7f050ac03fb0011c6ff9db00a7ddc5ea63a86f3d74c",
+      "size": 54977
     },
     {
       "path": "runtime/native.swift",
-      "sha256": "9cdeac1c8d0b5881c816b5d86bd80b0d03a6991906df6d5c366769549fa4697e",
-      "size": 19207
+      "sha256": "bbf8a447f0c18503b59d00bae8f25d191aba314cb808442d66c9fd9dd3021e02",
+      "size": 21159
     },
     {
       "path": "runtime/photo-prompt.txt",
-      "sha256": "0b9d03ffc1a12ee0267497d80c9a05f5d8927163ef2e193fd9346bc696f936ec",
-      "size": 3708
+      "sha256": "a4ff4e5baf55cba8d8e0c5db517739eef1fdd62a1d88f94c831b9533f2956bb7",
+      "size": 3022
     },
     {
       "path": "runtime/test_pipeline.py",
       "sha256": "9d1eb1ddc6ac7053c00b9ed10fa1a83c2d54fbc6b91deb4f59c646223dbb1b49",
       "size": 12689
+    },
+    {
+      "path": "runtime/test_protocol.py",
+      "sha256": "99935e1f22ae16b35aa1997ac14d59b90cb35f97f73150820a4d7221cab6a41f",
+      "size": 6854
+    },
+    {
+      "path": "runtime/test_colorwalk.py",
+      "sha256": "12f2ce9a184fae42d8fe20b4d11e4ac8fc0fbf01c415bf9f22c550a4b2c6d2fb",
+      "size": 7730
     },
     {
       "path": "runtime/check_integrity.py",

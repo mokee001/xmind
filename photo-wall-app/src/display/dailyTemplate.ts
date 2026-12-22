@@ -34,9 +34,9 @@ export async function prepareDailyTemplate(binding: Binding, signal: AbortSignal
   }
   if (signal.aborted) throw new Error('本次投屏已暂停，可稍后继续');
   // Reuse resumable, permission-scoped upload and the existing cloud admission.
-  await syncRecognizedAlbum(phone, binding, signal, progress, false, false, {
+  const scanComplete = await syncRecognizedAlbum(phone, binding, signal, progress, false, false, {
     albumIds: preferredAlbumIds(preferences), collectionIds: preferredCollectionIds(preferences),
-    maxPages: 1, maxUploads: 12, pageSize: 24,
+    maxPages: 1, maxUploads: 12, pageSize: 24, requireConfirmedScan: template === 'colorwalk_model_2',
   });
   if (signal.aborted) throw new Error('本次投屏已暂停，可稍后继续');
   // Read per-installation inputs only for the renderer that uses them. Never
@@ -52,6 +52,7 @@ export async function prepareDailyTemplate(binding: Binding, signal: AbortSignal
   onGeneration?.();
   const wall = await generateDailyTemplate(binding.apiBase, binding.accountToken, progress, {
     template: 'auto', daily_template: template, task_id: taskId, device_id: binding.deviceId,
+    ...(template === 'colorwalk_model_2' ? {color_scan_complete: scanComplete === true} : {}),
     ...renderInputs,
     selection_contract: selectionContract, selection_sources: preferenceSources(preferences),
     ...preferenceFilters(preferences), exclude_filters: [], deadlineAt,
