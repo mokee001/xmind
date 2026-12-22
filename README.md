@@ -10,6 +10,7 @@
 | [6767](assets/templates/cool_model_1/) | 日常 → 抽象 | 1.0.0-ios.1 | 1800 × 2400 | 2026-12-18 |
 | [镭射贴纸](assets/templates/sticker_model_1/) | 日常 → 抽象 | 0.2.5 | 1800 × 2400 | 2026-12-21 |
 | [颜色验证码](assets/templates/colorwalk_model_2/) | 日常 → 颜色 | 0.3.3 | 1800 × 2400 | 2026-12-21 |
+| [宠物盯](assets/templates/petshare_model_1/) | 更多主题 → 宠物&儿童 | 0.3.0 | 1800 × 2400 | 2026-12-22 |
 
 色彩漫步 0.8.3 增加人像曝光校正，并将校正后仍缺少高光层次的显著人脸照片从选片、局部复用及重排中排除。2026-12-21 已完成线上更新，iPhone 15 Pro 发起的新投屏通过 E590 显示回执和现场目视确认。具体规则与验证范围见[本次更新记录](docs/colorwalk-0.8.3-20261221.md)。
 
@@ -21,14 +22,15 @@
 - **6767**由云端[选片并生成 SVG](backend/daily_abstract.py)，iPhone 处理指定前景并[渲染成图](photo-wall-app/modules/local-photo-curation/ios/DailyTemplateRunner.swift)。本分支包含修正顶部留白和底部裁切的 iOS 代码，仅更新素材包不会带入这项修复。
 - **镭射贴纸**使用 [iPhone 原生处理与渲染](photo-wall-app/modules/local-photo-curation/ios/StickerTemplate.swift)和[云端联合选片](backend/daily_native.py)。最多使用 5 张不同照片，缺图时逐个位置使用原稿素材。0.2.5 已换成 [A 款整条红封面](docs/sticker-0.2.5-20261221.md)。
 - **颜色验证码**使用 [iPhone Vision 和原生合成](photo-wall-app/modules/local-photo-curation/ios/ColorwalkTwo.swift)。云端逐张分析通过初筛的预览，选择背景和同色九格，再复核成图。详见[两款模板的接入和验收记录](docs/daily-native-20261221.md)。
+- **宠物盯**在「宠物&儿童」单独提供。iPhone 使用 [Vision 识别和抠图](photo-wall-app/modules/local-photo-curation/ios/PetShareVision.swift)，由[云端联合选片](backend/petshare.py)并在 [iPhone 原生合成](photo-wall-app/modules/local-photo-curation/ios/PetShareRenderer.swift)。最多使用 9 张猫狗照片，空位连同边框和短句一起隐藏。详见[接入和验收记录](docs/petshare-0.3.0-20261222.md)。
 
 ## 如何使用这份归档
 
 本分支只收录模板和相关代码。完整 App 见[对应的宿主工程](https://github.com/mokee001/xmind/tree/f36b1a5a7c58a60d1b5158674501c88e407ec701/photo-wall-app)。本分支的 `photo-wall-app` 仅包含模板相关模块、资源和测试，精简了共享类型与依赖清单。请在宿主工程中构建 App，保留其完整的项目配置、原生桥接和运行依赖。
 
 - [云端代码](backend/)接入既有照片墙服务，使用宿主提供的身份验证、相册、模型网关 `echoo_gateway`、发布和回执能力。五宠入口沿用服务器配置的 `ECHOO_FIVE_PET_DEVICE_ID`。当前模板目录不包含已停用的蓝天绿地，历史协议名仅用于兼容。
-- 四个日常模板的 `package` 目录保留原包文件。随包说明记录交付当时的状态，后续接入和复测结果见下文。原压缩包的摘要保存在描述文件中。[日常模板发布清单](daily-template-files.json)覆盖四个目录和 5 个服务模块。
-- [日常模板部署与回滚](deploy/install_daily_templates.md)和[真机验收](deploy/verify_daily_displays.md)分别说明服务安装与上屏复核。安装器只保存旧工作区固定配置行的摘要。服务凭证、用户照片、原始设备记录均留在归档之外。
+- 四个日常模板和宠物盯的 `package` 目录保留原包文件。随包说明记录交付当时的状态，后续接入和复测结果见下文。原压缩包的摘要保存在描述文件中。[相册模板发布清单](daily-template-files.json)覆盖五个目录和 6 个服务模块。
+- [相册模板部署与回滚](deploy/install_daily_templates.md)和[真机验收](deploy/verify_daily_displays.md)分别说明服务安装与上屏复核。安装器只保存旧工作区固定配置行的摘要。服务凭证、用户照片、原始设备记录均留在归档之外。
 
 ## 真机验收记录
 
@@ -44,6 +46,7 @@
 | 镭射贴纸 0.2.4 | 2026-12-21 17:33:26 发起，125 张候选中选用 5 张不同原片，5 个位置均未使用兜底图。17:38:14 收到对应回执，现场确认显示正常。 |
 | 颜色验证码 0.3.3 | 2026-12-21 17:39:51 发起，125 张候选经逐张分析，选用 10 张不同原片，绿色九宫格及背景复核通过。17:50:14 收到对应回执，现场确认显示正常。 |
 | 镭射贴纸 0.2.5 | 2026-12-21 18:01:53 发起。125 张候选中选出 5 张不同照片，无兜底。下载中断后原任务续传，18:09:09 收到显示回执。红封面与原稿逐像素一致，现场确认正常。 |
+| [宠物盯 0.3.0](docs/petshare-0.3.0-20261222.md) | 2026-12-22 13:32:14 发起，125 张候选中 22 张检测到动物，选出 7 张不同的猫咪照片。13:35:44 收到显示回执，现场确认 7 个头像显示正常。 |
 
 ## 离线检查
 
@@ -53,6 +56,7 @@
 python3 -m pip install -r requirements.txt
 python3 -B -m unittest discover -s tests
 python3 -B -m unittest discover -s deploy
+python3 -B -m unittest discover -s assets/templates/petshare_model_1/package/tests
 python3 -B assets/templates/colorwalk_model_1/package/verify_package.py
 (cd assets/templates/colorwalk_model_1/package && python3 -B -m unittest discover)
 (cd assets/templates/colorwalk_model_2/package && python3 -B runtime/check_integrity.py . && python3 -B -m unittest discover -s runtime)

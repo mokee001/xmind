@@ -690,7 +690,7 @@ function staleOpeningBlock(h) {
  h.files['/d/automation.json']=JSON.stringify({completed:0,task:{id:'stuck-task',mode:'auto',state:'failed',phase:'sending',issue:'response_timeout',bindingId:'binding-1',startedAt:Date.now()-86400000},draft:{localFile:true,sending:true,uri:'/old.jpg',title:'我的一天'}});
  h.device={device_id:'a',binding_id:'binding-1',claimed:true,revision:'old',displayed_revision:'old',state:'displayed'};
 }
-const dailyIds={color:'colorwalk_model_1',abstract:'cool_model_1',colorwalk_model_2:'colorwalk_model_2',sticker_model_1:'sticker_model_1'};
+const dailyIds={color:'colorwalk_model_1',abstract:'cool_model_1',colorwalk_model_2:'colorwalk_model_2',sticker_model_1:'sticker_model_1',petshare_model_1:'petshare_model_1'};
 const themeIds={...dailyIds,template:'template_1',pet:'pets.five_pet_collage'};
 for (const [mode, id] of Object.entries(dailyIds)) {
  test(mode+' preserves the generation budget, pending template and exact device ACK across restart',async()=>{
@@ -737,7 +737,7 @@ for (const [mode, id] of Object.entries(dailyIds)) {
   assert.equal(restarted.sends,0);
  });
 }
-for (const [first,second] of [['color','colorwalk_model_2'],['abstract','sticker_model_1']]) {
+for (const [first,second] of [['color','colorwalk_model_2'],['abstract','sticker_model_1'],['pet','petshare_model_1'],['petshare_model_1','pet']]) {
  test(first+' switches to a second template in the same category without reusing its failed request',async()=>{
   const h=themeHarness();
   h.network='unavailable';
@@ -746,7 +746,7 @@ for (const [first,second] of [['color','colorwalk_model_2'],['abstract','sticker
   h.network='available';
   await h.automation.syncAlbum('1',second);
   assert.notEqual(h.ledger.pending.timingId,failed.id);
-  assert.equal(h.ledger.pending.templateId,second);
+  assert.equal(h.ledger.pending.templateId,themeIds[second]);
   assert.equal(h.sends,1);
  });
 }

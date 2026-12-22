@@ -25,7 +25,8 @@ enum DailyTemplateRunner {
     NSError(domain: "DailyTemplate", code: 1, userInfo: [NSLocalizedDescriptionKey: message])
   }
 
-  private static let nativeVersions = ["sticker_model_1": "0.2.5", "colorwalk_model_2": "0.3.3"]
+  private static let nativeVersions = ["sticker_model_1": "0.2.5", "colorwalk_model_2": "0.3.3",
+                                       "petshare_model_1": "0.3.0"]
 
   private static func digest(_ data: Data) -> String {
     SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
@@ -54,7 +55,8 @@ enum DailyTemplateRunner {
                                     download: (String) async throws -> Data) async throws -> Data {
     guard let record = try JSONSerialization.jsonObject(with: composition) as? [String: Any],
           let plan = record["plan"] as? [String: Any],
-          let entries = record["files"] as? [[String: Any]], (1...16).contains(entries.count)
+          let entries = record["files"] as? [[String: Any]],
+          template == "petshare_model_1" ? (0...9).contains(entries.count) : (1...16).contains(entries.count)
     else { throw failure("模板任务不匹配，请重新生成") }
     let planData = try JSONSerialization.data(withJSONObject: plan)
     let files = try JSONDecoder().decode([Material].self, from: JSONSerialization.data(withJSONObject: entries))
@@ -79,6 +81,12 @@ enum DailyTemplateRunner {
         if sticker {
           return try StickerTemplate.render(plan: plan, assets: materials["asset"] ?? [:],
                                             processed: materials["processed"] ?? [:])
+        }
+        if template == "petshare_model_1" {
+          guard plan["version"] as? String == nativeVersions[template] else {
+            throw failure("模板任务不匹配，请重新生成")
+          }
+          return try PetShareRenderer.render(plan: plan, sources: materials["source"] ?? [:])
         }
         return try ColorwalkTwo.render(plan: plan, sources: materials["source"] ?? [:]).png
       } catch is CancellationError { throw CancellationError() }
@@ -127,7 +135,8 @@ enum DailyTemplateRunner {
       else { throw failure("模板任务不匹配，请重新生成") }
       return job
     }
-    progress.yield("正在为日常模板准备照片…")
+    let petshare = template == "petshare_model_1"
+    progress.yield(petshare ? "正在为宠物盯准备照片…" : "正在为日常模板准备照片…")
     var job = try decode(await request(route, body: Data(body.utf8)))
     guard let jobID = job["job_id"] as? String, jobID.count == 64, jobID.allSatisfy(\.isHexDigit)
     else { throw failure("模板任务不匹配，请重新生成") }
@@ -140,7 +149,11 @@ enum DailyTemplateRunner {
       if job["state"] as? String == "render" {
         let png: Data
         if expectedVersion != nil {
-          progress.yield(template == "sticker_model_1" ? "正在合成贴纸画面…" : "正在按颜色选片并生成画面…")
+          switch template {
+          case "petshare_model_1": progress.yield("正在合成宠物盯画面…")
+          case "sticker_model_1": progress.yield("正在合成贴纸画面…")
+          default: progress.yield("正在按颜色选片并生成画面…")
+          }
           let composition = try await request(jobURL.appendingPathComponent("composition"))
           png = try await nativeArtwork(composition, template: template) { id in
             try await request(jobURL.appendingPathComponent("material").appendingPathComponent(id))
@@ -159,14 +172,19 @@ enum DailyTemplateRunner {
         if expectedVersion != nil {
           let action = next["action"] as? String
           let sticker = template == "sticker_model_1"
+          let evidenceAction = petshare ? "petshare-evidence" : (sticker ? "sticker-evidence" : "captcha-evidence")
           let spec: Data?
           if sticker, action == "sticker-process", let request = next["spec"] as? [String: Any] {
             progress.yield("正在处理贴纸照片…")
             spec = try JSONSerialization.data(withJSONObject: request)
-          } else if action == (sticker ? "sticker-evidence" : "captcha-evidence") {
+          } else if action == evidenceAction {
             let index = (job["completed_count"] as? Int ?? 0) + 1
             let count = job["candidate_count"] as? Int ?? 0
-            progress.yield(sticker ? "正在分析贴纸照片（\(index)/\(count)）…" : "正在分析颜色照片（\(index)/\(count)）…")
+            switch template {
+            case "petshare_model_1": progress.yield("正在识别猫狗照片（\(index)/\(count)）…")
+            case "sticker_model_1": progress.yield("正在分析贴纸照片（\(index)/\(count)）…")
+            default: progress.yield("正在分析颜色照片（\(index)/\(count)）…")
+            }
             spec = nil
           } else { throw failure("照片处理任务不匹配，请重试") }
           result = try await nativeWork {
@@ -177,6 +195,9 @@ enum DailyTemplateRunner {
                 else { throw failure("照片处理任务不匹配，请重试") }
                 let (png, meta) = try StickerTemplate.process(data, request: request)
                 reply = ["sha256": digest(data), "meta": meta, "png": png?.base64EncodedString() ?? ""]
+              } else if petshare {
+                reply = try PetShareVision.analyze(data)
+                reply["sha256"] = digest(data)
               } else if sticker {
                 reply = try StickerTemplate.analyze(data)
                 reply["sha256"] = digest(data)
@@ -208,6 +229,7 @@ enum DailyTemplateRunner {
           throw failure("照片处理任务不匹配，请重试")
         }
         switch template {
+        case "petshare_model_1": progress.yield("正在为宠物盯选片…")
         case "sticker_model_1": progress.yield("正在为贴纸选片…")
         case "cool_model_1": progress.yield("云端正在为抽象模板选片…")
         default: progress.yield("正在按颜色选片并生成画面…")

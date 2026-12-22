@@ -1,4 +1,4 @@
-"""Build and install the two native daily templates on an existing selection service.
+"""Add the three native templates to a selection service with the two original templates.
 
 pack and verify run offline. install and rollback use only the local health and
 catalog GET endpoints, and restart photowall-selection. No generation or model
@@ -35,6 +35,12 @@ STICKER = "sticker_model_1"
 GRID = "colorwalk_model_2"
 OLD = {"colorwalk_model_1": ("color", "cloud-png"), "cool_model_1": ("abstract", "ios-svg")}
 NEW = {STICKER: ("abstract", "ios-sticker"), GRID: ("color", "ios-color-grid")}
+# Keep OLD + NEW as the exact four-template baseline used by install_petshare.py.
+PET = "petshare_model_1"
+EXTENSIONS = {**NEW, PET: ("pets", "ios-pet-stare")}
+PET_MODULE = "backend/petshare.py"
+MODULES = (NATIVE, ROUTES, PET_MODULE)
+HELPERS = (SCRIPT, "install_petshare.py")
 # Freeze the designer-supplied inventory as well as the enclosing ZIP identity.
 # Nothing discovered in an unlisted folder gets added to the upload.
 ORIGINAL = {
@@ -73,9 +79,9 @@ def safe(root, name):
 
 
 def collect(root):
-    """Read only the two Python modules and the two isolated deliverable folders."""
+    """Read only the required Python modules and the three isolated deliverable folders."""
     files = {}
-    for template in NEW:
+    for template in EXTENSIONS:
         folder = safe(root, base(template))
         require(folder.is_dir(), "missing_template_folder")
         for path in folder.rglob("*"):
@@ -85,24 +91,32 @@ def collect(root):
             if not path.is_dir():
                 require(path.is_file() and path.stat().st_size < LIMIT, "invalid_package_file")
                 files[path.relative_to(root).as_posix()] = path.read_bytes()
-    for name in (NATIVE, ROUTES):
+    for name in MODULES:
         files[name] = safe(root, name).read_bytes()
     return files
 
 
 def descriptor(template, raw):
     info = json.loads(raw)
-    category, renderer = (NEW if template in NEW else OLD)[template]
+    category, renderer = (EXTENSIONS if template in EXTENSIONS else OLD)[template]
+    theme = "pets" if template == PET else "daily"
     require(info.get("id") == template and info.get("category") == category
-            and info.get("theme") == "daily" and info.get("renderer") == renderer
+            and info.get("theme") == theme and info.get("renderer") == renderer
             and info.get("canvas") == [1800, 2400] and info.get("contract") == CONTRACT
             and info.get("packageVersion") and SHA.fullmatch(info.get("sha256", "")), "invalid_descriptor")
     return info
 
 
 def validate(files):
-    expected = {}
-    names = {NATIVE, ROUTES}
+    # The standalone four-to-five installer imports our service helpers. Import
+    # its pinned Pet Stare verifier only when checking a combined release.
+    if __package__:
+        from . import install_petshare as pet
+    else:
+        import install_petshare as pet
+    pet_files = {k: v for k, v in files.items() if k in (NATIVE, PET_MODULE) or k.startswith(pet.PREFIX)}
+    expected = {PET: pet.validate(pet_files)}
+    names = {ROUTES, *pet_files}
     for template, (version, manifest_name, fingerprint, archive_hash) in ORIGINAL.items():
         prefix = base(template) + "/package/"
         info_name = base(template) + "/template.json"
@@ -125,7 +139,7 @@ def validate(files):
     require(names == set(files), "unexpected_release_files")
     require(b"daily_native" in files[ROUTES] and digest(files[ROUTES]) != BASELINE, "unmodified_route")
     for name, data in files.items():
-        if name in (NATIVE, ROUTES):
+        if name in MODULES:
             require(data.strip() and not PRIVATE.search(data), "invalid_service_code")
         if name.endswith(".py"):
             compile(data, name, "exec")
@@ -135,7 +149,7 @@ def validate(files):
 def pack(root, output):
     files = collect(Path(root).resolve())
     validate(files)
-    files[SCRIPT] = Path(__file__).read_bytes()
+    files.update({name: Path(__file__).with_name(name).read_bytes() for name in HELPERS})
     index = {name: digest(data) for name, data in sorted(files.items())}
     files[INDEX] = (json.dumps(index, ensure_ascii=False, indent=2) + "\n").encode()
     # Write no host timestamps, absolute names, UID/GID, extended attributes or owner names.
@@ -153,7 +167,7 @@ def read_bundle(bundle):
     path = Path(bundle).resolve()
     if path.is_dir():
         files = collect(path)
-        for name in (SCRIPT, INDEX):
+        for name in (*HELPERS, INDEX):
             files[name] = safe(path, name).read_bytes()
     else:
         files = {}
@@ -167,7 +181,8 @@ def read_bundle(bundle):
                 files[item.name] = archive.extractfile(item).read()
     index = json.loads(files.pop(INDEX))
     require(index == {name: digest(data) for name, data in files.items()}, "bundle_hash_mismatch")
-    require(files.pop(SCRIPT) == Path(__file__).read_bytes(), "installer_mismatch")
+    for name in HELPERS:
+        require(files.pop(name) == Path(__file__).with_name(name).read_bytes(), "installer_mismatch")
     return files, validate(files)
 
 
@@ -232,16 +247,16 @@ def replace(path, data, meta):
             name.unlink(missing_ok=True)
 
 
-def previous_catalog(app):
+def previous_catalog(app, *, include_petshare=False):
     expected = {}
-    for template in {**OLD, **NEW}:
+    for template in {**OLD, **(EXTENSIONS if include_petshare else NEW)}:
         path = safe(app, base(template) + "/template.json")
         if template in OLD or path.exists():
             expected[template] = descriptor(template, path.read_bytes())
     return expected
 
 
-def snapshot(app, changes, previous):
+def snapshot(app, changes, previous, *, kind=None):
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     backup = safe(app.parent, "releases/daily-extension-" + stamp)
     backup.mkdir(mode=0o700, parents=True)
@@ -258,14 +273,17 @@ def snapshot(app, changes, previous):
             entry["old"] = {"digest": digest(data), "uid": old.st_uid, "gid": old.st_gid,
                             "mode": stat.S_IMODE(old.st_mode)}
         entries[name] = entry
-    (backup / "restore.json").write_text(json.dumps({"catalog": previous, "changes": entries}))
+    record = {"catalog": previous, "changes": entries}
+    if kind:
+        record["kind"] = kind
+    (backup / "restore.json").write_text(json.dumps(record))
     return backup, entries
 
 
 def restore(app, backup, changes, previous):
     actions = []
     for name, entry in reversed(list(changes.items())):
-        require(name in (NATIVE, ROUTES) or any(name.startswith(base(t) + "/") for t in NEW),
+        require(name in MODULES or any(name.startswith(base(t) + "/") for t in EXTENSIONS),
                 "invalid_restore_path")
         path = safe(app, name)
         require(path.is_file() and digest(path.read_bytes()) == entry["installed"], "changed_since_release")
@@ -290,6 +308,10 @@ def rollback(backup, app=APP):
     require(backup.parent == app.parent / "releases" and backup.name.startswith("daily-extension-"),
             "invalid_backup_directory")
     record = json.loads(safe(backup, "restore.json").read_bytes())
+    # Older extensions had no kind. The standalone Pet Stare delta shares the
+    # backup location but must use its own stricter baseline and idle checks.
+    if any(n == PET_MODULE or n.startswith(base(PET) + "/") for n in record["changes"]):
+        require(record.get("kind") == INDEX, "not_daily_extension_backup")
     restore(app, backup, record["changes"], record["catalog"])
 
 
@@ -300,11 +322,11 @@ def install(bundle, app=APP, baseline=BASELINE):
     require(all(safe(app, name).is_file() for name in (ROUTES, "backend/selection_gateway.py")),
             "existing_selection_required")
     original = digest(safe(app, ROUTES).read_bytes())
-    previous = previous_catalog(app)
+    previous = previous_catalog(app, include_petshare=True)
     expected = {**previous, **added}
     # Write the route last, after all modules and template data on which it depends.
     changes = {}
-    for name in sorted(files, key=lambda n: (n == ROUTES, n)):
+    for name in sorted(files, key=lambda n: (n == ROUTES, n == NATIVE, n)):
         path = safe(app, name)
         if not path.exists() or path.read_bytes() != files[name]:
             changes[name] = files[name]
@@ -314,7 +336,7 @@ def install(bundle, app=APP, baseline=BASELINE):
         return None
     require(original == baseline, "route_baseline_mismatch")
     check_service(previous)
-    backup, entries = snapshot(app, changes, previous)
+    backup, entries = snapshot(app, changes, previous, kind=INDEX)
     applied = {}
     print("DAILY_EXTENSION_BACKUP", backup, flush=True)
     try:

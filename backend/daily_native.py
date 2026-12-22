@@ -1,4 +1,4 @@
-"""iPhone Vision and native composition for the two December daily templates.
+"""iPhone Vision and native composition for album templates.
 
 The delivered Python selectors are pure functions. Neither desktop launcher nor
 desktop executable runs here. Every material is bound to the authorized job.
@@ -15,12 +15,12 @@ from pathlib import Path
 from fastapi import HTTPException
 from PIL import Image
 
-from . import daily_model
+from . import daily_model, petshare
 
 ROOT = Path(__file__).resolve().parents[1] / "assets/templates"
 STICKER = "sticker_model_1"
 CAPTCHA = "colorwalk_model_2"
-IDS = (STICKER, CAPTCHA)
+IDS = (STICKER, CAPTCHA, petshare.ID)
 REVIEW = ('Return JSON only with boolean or null values: {"theme_coherent":null,"crop_problem":null,'
           '"background_cluttered":null,"header_legible":null}. Review this current single-color photo grid poster. '
           'theme_coherent: all nine photos visibly fit the named color; crop_problem: faces or main subjects visibly '
@@ -38,19 +38,22 @@ def require(ok):
         raise HTTPException(422, "照片分析结果无法核对，请重试")
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=len(IDS))
 def package(template):
     if template not in IDS:
         raise ValueError("invalid_template")
     root = ROOT / template / "package"
-    cfg = json.loads((root / "config.json").read_text())
+    if template == petshare.ID:
+        cfg, hashes, entry = petshare.package(root)
+    else:
+        cfg = json.loads((root / "config.json").read_text())
     desc = json.loads((root.parent / "template.json").read_text())
     if cfg["version"] != desc["packageVersion"] or desc["id"] != template:
         raise ValueError("version_mismatch")
     if template == STICKER:
         hashes = json.loads((root / "assets.sha256.json").read_text())
         entry = "run.py"
-    else:
+    elif template == CAPTCHA:
         manifest = json.loads((root / "package-manifest.json").read_text())
         hashes = {row["path"]: row["sha256"] for row in manifest["files"]}
         entry = "runtime/run.py"
@@ -60,6 +63,8 @@ def package(template):
     spec = importlib.util.spec_from_file_location("daily_" + template, root / entry)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    if template == petshare.ID:
+        module.validate_config(cfg)
     return root, cfg, module
 
 
@@ -97,7 +102,8 @@ def next_evidence(job):
     index = job["index"]
     if index < len(job["photos"]):
         job["next"] = dict(id=str(index), photo_id=job["photos"][index]["id"],
-                           action="sticker-evidence" if job["template"] == STICKER else "captcha-evidence")
+                           action={STICKER: "sticker-evidence", CAPTCHA: "captcha-evidence",
+                                   petshare.ID: "petshare-evidence"}[job["template"]])
 
 
 def sticker_fact(photo_id, data):
@@ -153,6 +159,9 @@ def accept(job, directory, step, data, source):
         return
     if step["action"] == "sticker-evidence":
         job["records"].append(sticker_fact(photo_id, data))
+    elif step["action"] == "petshare-evidence":
+        with Image.open(image_path) as image:
+            job["records"].append(petshare.fact(photo_id, data, image.size))
     elif step["action"] == "captcha-evidence":
         color_evidence(job, directory, step, data, image_path)
     else:
@@ -314,6 +323,8 @@ def advance(job, directory, persist):
         next_evidence(job)
     elif job["template"] == STICKER:
         sticker_plan(job, root, cfg, engine)
+    elif job["template"] == petshare.ID:
+        petshare.compose(job, cfg, engine)
     elif job.get("model_index", 0) < len(job["records"]):
         classify(job, directory, root, engine, persist)
     else:
@@ -328,6 +339,8 @@ def review(job, directory, raw, persist):
         if job["template"] == STICKER:
             return
         require("A" not in image.getbands() or image.getchannel("A").getextrema() == (255, 255))
+        if job["template"] == petshare.ID:
+            return
         preview = BytesIO()
         image.convert("RGB").resize((750, 1000), Image.Resampling.LANCZOS).save(preview, "JPEG", quality=90)
     if job.get("reviewed_png") == sha(raw):

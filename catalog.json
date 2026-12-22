@@ -1,5 +1,5 @@
 {
-  "verifiedThrough": "2026-12-21",
+  "verifiedThrough": "2026-12-22",
   "device": "E590",
   "appRevision": "f36b1a5a7c58a60d1b5158674501c88e407ec701",
   "templates": [
@@ -117,6 +117,27 @@
         "startedAt": "2026-12-21T17:39:51+08:00",
         "displayAckAt": "2026-12-21T17:50:14+08:00",
         "record": "docs/daily-native-20261221.md"
+      }
+    },
+    {
+      "id": "petshare_model_1",
+      "name": "宠物盯",
+      "entry": "petshare_model_1",
+      "version": "0.3.0",
+      "canvas": [
+        1800,
+        2400
+      ],
+      "descriptor": "assets/templates/petshare_model_1/template.json",
+      "displayAckDate": "2026-12-22",
+      "validation": {
+        "status": "device_verified",
+        "date": "2026-12-22",
+        "version": "0.3.0",
+        "scope": "iPhone 15 Pro 手动发起，125 张候选中 22 张检测到动物，7 张不同的猫咪照片入画。云端与手机成图一致，E590 回执匹配，现场确认七个头像显示正常",
+        "startedAt": "2026-12-22T13:32:14+08:00",
+        "displayAckAt": "2026-12-22T13:35:44+08:00",
+        "record": "docs/petshare-0.3.0-20261222.md"
       }
     }
   ]

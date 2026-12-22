@@ -1,0 +1,287 @@
+{
+  "templateId": "pet-stare",
+  "version": "0.3.0",
+  "source": {
+    "kind": "reference-image",
+    "precision": "estimated",
+    "referenceSHA256": "a653681e4d97979c30f2c5e419661b1d9f43be67c0378892dff3081e5cfc53fa",
+    "referenceDistributed": false
+  },
+  "canvas": {
+    "width": 750,
+    "height": 1334,
+    "exportScale": 2,
+    "overflow": "clip"
+  },
+  "ink": "#211916",
+  "photoBorder": 9.5,
+  "photoSlots": [
+    {
+      "id": "p01",
+      "centerX": 375,
+      "centerY": 94,
+      "width": 180,
+      "height": 224,
+      "rotation": 0
+    },
+    {
+      "id": "p02",
+      "centerX": 75,
+      "centerY": 334,
+      "width": 180,
+      "height": 224,
+      "rotation": -13
+    },
+    {
+      "id": "p03",
+      "centerX": 675,
+      "centerY": 334,
+      "width": 180,
+      "height": 224,
+      "rotation": 13
+    },
+    {
+      "id": "p04",
+      "centerX": 375,
+      "centerY": 553,
+      "width": 180,
+      "height": 224,
+      "rotation": 0
+    },
+    {
+      "id": "p05",
+      "centerX": 75,
+      "centerY": 793,
+      "width": 180,
+      "height": 224,
+      "rotation": -13
+    },
+    {
+      "id": "p06",
+      "centerX": 675,
+      "centerY": 793,
+      "width": 180,
+      "height": 224,
+      "rotation": 13
+    },
+    {
+      "id": "p07",
+      "centerX": 375,
+      "centerY": 1013,
+      "width": 180,
+      "height": 224,
+      "rotation": 0
+    },
+    {
+      "id": "p08",
+      "centerX": 75,
+      "centerY": 1254,
+      "width": 180,
+      "height": 224,
+      "rotation": -13
+    },
+    {
+      "id": "p09",
+      "centerX": 675,
+      "centerY": 1254,
+      "width": 180,
+      "height": 224,
+      "rotation": 13
+    }
+  ],
+  "motifs": [
+    {
+      "id": "title01",
+      "centerX": 75,
+      "top": 17
+    },
+    {
+      "id": "title02",
+      "centerX": 675,
+      "top": 17
+    },
+    {
+      "id": "title03",
+      "centerX": 375,
+      "top": 235
+    },
+    {
+      "id": "title04",
+      "centerX": 75,
+      "top": 476
+    },
+    {
+      "id": "title05",
+      "centerX": 675,
+      "top": 476
+    },
+    {
+      "id": "title06",
+      "centerX": 375,
+      "top": 696
+    },
+    {
+      "id": "title07",
+      "centerX": 75,
+      "top": 936
+    },
+    {
+      "id": "title08",
+      "centerX": 675,
+      "top": 936
+    },
+    {
+      "id": "title09",
+      "centerX": 375,
+      "top": 1156
+    }
+  ],
+  "rules": {
+    "status": "draft_pending_visual_review",
+    "minAnimalConfidence": 0.55,
+    "maxHumanFaces": 0,
+    "maxTextArea": 0.12,
+    "requireSingleAnimal": true,
+    "minHeadLandmarkConfidence": 0.25,
+    "minHeadPoints": 3,
+    "minHeadWidthPixels": 110,
+    "duplicatePolicy": "unique-file-sha256-per-poster",
+    "fallbackOrder": [
+      "p04",
+      "p07",
+      "p02",
+      "p03",
+      "p05",
+      "p06",
+      "p01",
+      "p08",
+      "p09"
+    ],
+    "fallback": "hide unfilled oval, caption and border; keep independent title motifs",
+    "zero": "paper and title motifs only",
+    "failure": "stop with error; never report failed model as zero-photo success",
+    "minClassificationConfidence": 0.65,
+    "minNeckConfidence": 0.25,
+    "minNeckDropHeadWidths": 0.12,
+    "maxPeopleClassificationConfidence": 0.1,
+    "maxEyeTiltDegrees": 45,
+    "fallbackPolicy": {
+      "standard": "合格原片至少 9 张：全候选联合评分，分配 9 个不同文件到 9 个照片位，保留全部图文。",
+      "insufficient_photos": "合格原片 1–8 张：不降低准入标准、不重复照片；按 fallbackOrder 填位，隐藏其余照片位的彩底、边框和短句，保留全部固定标题与徽标。",
+      "zero": "完整扫描成功但合格原片为 0 张（含空图库）：不调用前景抠图；输出纸底、通用宠物标题与徽标，不显示照片位或随机短句。"
+    },
+    "fallbackAuthority": "用户于 2026-12-10 授权自行制定并实现不足与零张兜底；沿用既有布局与准入阈值。"
+  },
+  "themes": {
+    "cat": {
+      "title": [
+        "Collection",
+        "of Feline Friends"
+      ],
+      "badge": [
+        "CAT",
+        "CLUB"
+      ],
+      "captions": [
+        "purr",
+        "meow",
+        "tiny boss",
+        "mood",
+        "oh hi",
+        "nap club",
+        "stay cozy",
+        "soft paws",
+        "hey you"
+      ]
+    },
+    "dog": {
+      "title": [
+        "Collection",
+        "of Canine Friends"
+      ],
+      "badge": [
+        "DOG",
+        "CLUB"
+      ],
+      "captions": [
+        "woof",
+        "good pal",
+        "oh hi",
+        "paw power",
+        "hello",
+        "best buddy",
+        "stay paws",
+        "tiny boss",
+        "hey you"
+      ]
+    },
+    "mixed": {
+      "title": [
+        "Collection",
+        "of Furry Friends"
+      ],
+      "badge": [
+        "PET",
+        "CLUB"
+      ],
+      "captions": [
+        "hello",
+        "mood",
+        "oh hi",
+        "best pal",
+        "stay cozy",
+        "hey you",
+        "tiny boss",
+        "good day",
+        "soft paws"
+      ]
+    }
+  },
+  "colorRules": {
+    "space": "OKLCH",
+    "paper": {
+      "L": 0.93,
+      "C": 0.105,
+      "hues": [
+        104,
+        140,
+        118
+      ]
+    },
+    "ovals": {
+      "L": 0.7,
+      "C": 0.14,
+      "hues": [
+        20,
+        65,
+        110,
+        155,
+        200,
+        245,
+        290,
+        335
+      ]
+    },
+    "gamut": "reduce chroma uniformly to one in-gamut value across palette"
+  },
+  "capability": {
+    "reconstructed": true,
+    "automaticIdentityMatching": false,
+    "toyExclusionCertified": false,
+    "appIntegrated": false,
+    "captionsAreObservedEmotions": false
+  },
+  "photoProcessing": {
+    "version": "photo-processing-0.2.0",
+    "exposureCorrection": true,
+    "edgeRefinement": true
+  },
+  "runtime": {
+    "platform": "macOS",
+    "minimumVersion": "14.0",
+    "architecture": "arm64",
+    "python": "3.9+",
+    "swift": "5.9+ (Xcode Command Line Tools)",
+    "deploymentTarget": "arm64-apple-macosx14.0"
+  }
+}

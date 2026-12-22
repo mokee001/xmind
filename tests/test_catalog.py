@@ -25,10 +25,10 @@ def digest(path):
 class ReleaseCatalogTests(unittest.TestCase):
     def test_catalog_matches_version_and_canvas(self):
         items = load(ROOT / "catalog.json")["templates"]
-        self.assertEqual(len(items), 6)
+        self.assertEqual(len(items), 7)
         self.assertEqual({t["id"] for t in items}, {
             "template_1", "pets.five_pet_collage", "colorwalk_model_1", "cool_model_1",
-            "sticker_model_1", "colorwalk_model_2",
+            "sticker_model_1", "colorwalk_model_2", "petshare_model_1",
         })
         self.assertEqual({(ROOT / t["descriptor"]).parent for t in items},
                          {p for p in ASSETS.iterdir() if p.is_dir()})
@@ -52,7 +52,7 @@ class ReleaseCatalogTests(unittest.TestCase):
         item = next(t for t in catalog["templates"] if t["id"] == "colorwalk_model_1")
         # These are the historical device facts, not the package update date.
         previous_app_revision = "f36b1a5a7c58a60d1b5158674501c88e407ec701"
-        self.assertEqual(catalog["verifiedThrough"], "2026-12-21")
+        self.assertEqual(catalog["verifiedThrough"], max(row["displayAckDate"] for row in catalog["templates"]))
         self.assertEqual(catalog["appRevision"], previous_app_revision)
         self.assertEqual(item["version"], "0.8.3-no-cutout")
         self.assertEqual(item["lastDeviceVerified"], {
@@ -82,7 +82,8 @@ class ReleaseCatalogTests(unittest.TestCase):
         runner = (APP / "modules/local-photo-curation/ios/DailyTemplateRunner.swift").read_text()
         receipts = set()
         for key, title, category in (("sticker_model_1", "镭射贴纸", "abstract"),
-                                     ("colorwalk_model_2", "颜色验证码", "color")):
+                                     ("colorwalk_model_2", "颜色验证码", "color"),
+                                     ("petshare_model_1", "宠物盯", "pets")):
             with self.subTest(template=key):
                 item = items[key]
                 descriptor = load(ROOT / item["descriptor"])
@@ -135,7 +136,7 @@ class ReleaseCatalogTests(unittest.TestCase):
     def test_daily_bundle_is_complete(self):
         sources, templates = read_bundle(ROOT, ROOT)
         self.assertEqual(set(templates), {"colorwalk_model_1", "cool_model_1",
-                                         "sticker_model_1", "colorwalk_model_2"})
+                                         "sticker_model_1", "colorwalk_model_2", "petshare_model_1"})
         for key in templates:
             for asset in (ASSETS / key).rglob("*"):
                 if asset.is_file() and "__pycache__" not in asset.parts and asset.name != ".DS_Store":

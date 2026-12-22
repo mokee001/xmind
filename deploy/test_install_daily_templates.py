@@ -79,9 +79,9 @@ class InstallerTests(unittest.TestCase):
         stream.geturl = lambda: url
         return stream
 
-    def test_four_matching_versions_are_only_catalog_ready(self):
+    def test_five_matching_versions_are_only_catalog_ready(self):
         self.assertEqual(set(self.expected), {"colorwalk_model_1", "cool_model_1",
-                                              "sticker_model_1", "colorwalk_model_2"})
+                                              "sticker_model_1", "colorwalk_model_2", "petshare_model_1"})
         backup = deploy.install(self.bundle, self.app)
         for name, digest in json.loads(self.manifest.read_bytes()).items():
             self.assertEqual(hashlib.sha256((self.app / name).read_bytes()).hexdigest(), digest, name)
@@ -89,6 +89,7 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(self.gateway.read_bytes().count(deploy.REGISTRATION), 1)
         self.assertEqual(self.old.stat().st_mode & 0o777, 0o640)
         self.assertIn("backend/daily_model.py", json.loads((backup / "new-files.json").read_bytes()))
+        self.assertIn("backend/petshare.py", json.loads((backup / "new-files.json").read_bytes()))
         self.service.assert_called_once_with(["systemctl", "restart", "photowall-selection"],
                                              check=True, timeout=90)
         self.probe.assert_called_once_with(self.app)
@@ -123,7 +124,7 @@ class InstallerTests(unittest.TestCase):
         for field, value in (("qualified", False), ("qualified", 1), ("readiness", None),
                              ("readiness", "unavailable"), ("available", False),
                              ("packageVersion", "stale"), ("sha256", "0" * 64),
-                             ("renderer", "other"), ("width", 1), ("contract", "old")):
+                             ("renderer", "other"), ("width", 1), ("contract", "old"), ("theme", "other")):
             for index in range(len(rows)):
                 with self.subTest(field=field, value=value, index=index):
                     invalid = deepcopy(self.catalog)
@@ -138,6 +139,8 @@ class InstallerTests(unittest.TestCase):
             path.write_text(json.dumps({**json.loads(original), "packageVersion": "wrong"}))
             self.refresh_manifest()
             reason = "wrong_source_zip" if template in deploy.native.NEW else "source_package_mismatch"
+            if template == deploy.native.PET:
+                reason = "wrong_petshare_descriptor"
             with self.assertRaisesRegex(ValueError, reason):
                 deploy.install(self.bundle, self.app)
             path.write_bytes(original)
@@ -154,6 +157,8 @@ class InstallerTests(unittest.TestCase):
             ("colorwalk_model_2", "config.json", "handoff_file_mismatch"),
             ("colorwalk_model_2", "package-manifest.json", "wrong_handoff_manifest"),
             ("colorwalk_model_2", "runtime/photo-prompt.txt", "handoff_file_mismatch"),
+            ("petshare_model_1", "src/pipeline.py", "petshare_file_mismatch"),
+            ("petshare_model_1", "manifest.json", "wrong_petshare_manifest"),
         )
         for template, name, error in cases:
             with self.subTest(template=template, file=name):
@@ -183,6 +188,14 @@ class InstallerTests(unittest.TestCase):
         self.http.assert_not_called()
 
     def test_missing_modules_tampered_assets_and_unrelated_targets_fail_closed(self):
+        pet = self.bundle / "backend/petshare.py"
+        original = pet.read_bytes()
+        pet.unlink()
+        self.refresh_manifest()
+        with self.assertRaisesRegex(ValueError, "missing_daily_module"):
+            deploy.install(self.bundle, self.app)
+        pet.write_bytes(original)
+        self.refresh_manifest()
         name = "backend/daily_model.py"
         path = self.bundle / name
         path.write_text("# changed\n")
@@ -224,6 +237,7 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(self.old.read_text(), "# previous release\n")
         self.assertEqual(self.old.stat().st_mode & 0o777, 0o640)
         self.assertFalse((self.app / "backend/daily_model.py").exists())
+        self.assertFalse((self.app / "backend/petshare.py").exists())
         self.assertFalse(list((self.app / "assets").rglob("*.*")))
         self.assertEqual(self.http.call_args.args[0], deploy.SELECTION + "/healthz")
         self.assertNotIn("CATALOG_READY", self.logs.getvalue())

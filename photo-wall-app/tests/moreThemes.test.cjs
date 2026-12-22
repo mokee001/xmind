@@ -48,7 +48,12 @@ function fixture() {
       if (typeof node !== 'object') return String(node);
       if (typeof node.type === 'function') return walk(node.type(node.props), parent);
       if (node.type === 'BrandLoading') return '[loading]';
-      const item = { ...node.props, parent };
+      const item = { ...node.props, parent, images: [] };
+      if (node.type === 'Image' && typeof item.source === 'string') {
+        for (let ancestor = parent; ancestor; ancestor = ancestor.parent) {
+          ancestor.images.push(path.basename(item.source));
+        }
+      }
       item.text = walk(node.props.children, item);
       if (node.type === 'Pressable') buttons.push(item);
       return item.text;
@@ -81,14 +86,59 @@ for (const [category, themes] of Object.entries(groups)) {
   });
 }
 
+test('Color CAPTCHA and Holo Stickers render their own bundled artwork', () => {
+  const cards = fixture().render();
+  const art = title => cards.find(b => b.accessibilityLabel === '使用' + title + '主题').parent.parent.images;
+  assert.ok(art('颜色验证码').includes('2c540.png'));
+  assert.ok(!art('色彩漫步').includes('2c540.png'));
+  for (const file of ['sticker-yellow.png', 'sticker-blue.png']) {
+    assert.ok(art('镭射贴纸').includes(file));
+    assert.ok(!art('6767').includes(file));
+  }
+});
+
+test('Pet Stare stays distinct from the five-photo collage and the unreleased cat card', () => {
+  const { render, drops } = fixture();
+  for (const tab of ['全部 All', '宠物&儿童 Pets & Kids']) {
+    render().find(b => b.text === tab).onPress();
+    const cards = render().filter(b => b.accessibilityLabel);
+    if (tab !== '全部 All') assert.equal(cards.length, 3);
+    const stare = cards.filter(b => b.accessibilityLabel === '使用宠物盯主题');
+    assert.equal(stare.length, 1);
+    const card = stare[0].parent.parent;
+    assert.ok(card.text.includes('宠物盯Pet Stare'));
+    assert.equal(card.images.length, 9);
+    assert.ok(card.text.includes('Collection\nof Furry Friends'));
+    assert.ok(card.text.includes('PET\nCLUB'));
+    assert.equal(stare[0].parent.text, '9 picsDrop');
+    assert.equal(stare[0].disabled, false);
+
+    // Both legacy cards have the same label. Identify the artwork independently of availability.
+    const legacy = cards.filter(b => b.accessibilityLabel === '使用宠物&儿童主题');
+    assert.equal(legacy.length, 2);
+    const dogs = legacy.find(b => b.parent.parent.images.includes('462cf.png'));
+    const cats = legacy.find(b => b.parent.parent.images.includes('6c8aa.png'));
+    assert.equal(dogs.parent.text, '5 picsDrop');
+    assert.equal(dogs.disabled, false);
+    assert.equal(cats.parent.text, '5 pics即将上线');
+    assert.equal(cats.disabled, true);
+    stare[0].onPress();
+    cats.onPress?.();
+    dogs.onPress();
+    assert.deepEqual(drops.splice(0), ['petshare_model_1', 'dogs']);
+  }
+});
+
 test('only the active card shows progress while all Drop buttons are locked', () => {
   const { render } = fixture();
-  for (const [title, activeTheme] of Object.values(groups).flat()) {
+  const themes = [...Object.values(groups).flat(), ['宠物盯', 'petshare_model_1'], ['宠物&儿童', 'dogs']];
+  for (const [title, activeTheme] of themes) {
     const cards = render({ activeTheme, busy: true, progressLabel: '42%' }).filter(b => b.accessibilityLabel);
     assert.ok(cards.every(b => b.disabled && b.accessibilityState.disabled));
     const pending = cards.filter(b => b.accessibilityState.busy);
     assert.deepEqual(pending.map(b => b.accessibilityLabel), ['使用' + title + '主题']);
     assert.equal(pending[0].text, '[loading]42%');
+    if (activeTheme === 'dogs') assert.ok(pending[0].parent.parent.images.includes('462cf.png'));
     assert.ok(cards.every(b => b === pending[0] || !b.text.includes('[loading]')));
   }
 });

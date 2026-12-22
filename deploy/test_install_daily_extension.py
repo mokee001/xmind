@@ -100,12 +100,14 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             deploy.pack(self.source, self.archive)
         with tarfile.open(self.archive) as tar:
-            self.assertEqual(set(tar.getnames()), set(self.files) | {deploy.INDEX, deploy.SCRIPT})
+            self.assertEqual(set(tar.getnames()), set(self.files) | {deploy.INDEX, *deploy.HELPERS})
             for item in tar:
                 self.assertTrue(item.isfile())
                 self.assertEqual((item.uname, item.gname, item.uid, item.gid, item.mtime), ("", "", 0, 0, 0))
-        self.assertEqual(len(self.files), 36)
-        self.assertEqual(set(self.added), set(deploy.NEW))
+        self.assertEqual(len(self.files), 54)
+        self.assertEqual(set(self.added), {*deploy.NEW, deploy.PET})
+        self.assertIn("backend/petshare.py", self.files)
+        self.assertIn("assets/templates/petshare_model_1/package/src/pipeline.py", self.files)
         self.assertFalse(self.http.called or self.service.called)
 
     def test_unpacked_installer_only_updates_requested_paths_and_can_revert(self):
@@ -113,7 +115,8 @@ class ReleaseTests(unittest.TestCase):
         backup = deploy.install(bundle, self.app, baseline=self.baseline)
         self.assertEqual((backup / deploy.ROUTES).read_bytes(), b"# verified route\n")
         self.assertEqual(self.route.stat().st_mode & 0o777, 0o640)
-        self.assertEqual(deploy.previous_catalog(self.app), self.after)
+        self.assertEqual(deploy.previous_catalog(self.app, include_petshare=True), self.after)
+        self.assertEqual(set(deploy.previous_catalog(self.app)), {*deploy.OLD, *deploy.NEW})
         self.assertIn("DISPLAY_ACCEPTANCE_PENDING", self.logs.getvalue())
         self.assertIsNone(deploy.install(bundle, self.app))  # No restart or rewrite for a repeat.
         self.service.assert_called_once_with(["systemctl", "restart", "photowall-selection"],
@@ -127,6 +130,40 @@ class ReleaseTests(unittest.TestCase):
             deploy.install(self.archive, self.app)
         self.assertFalse(self.http.called or self.service.called)
         self.assert_original()
+
+    def test_petshare_uses_the_same_pinned_inventory_in_the_combined_bundle(self):
+        pipeline = deploy.base(deploy.PET) + "/package/src/pipeline.py"
+        with self.assertRaisesRegex(ValueError, "petshare_file_mismatch"):
+            deploy.validate({**self.files, pipeline: b"# changed\n"})
+        for name in (pipeline, deploy.PET_MODULE):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "unexpected_release_files"):
+                deploy.validate({k: v for k, v in self.files.items() if k != name})
+        self.assertFalse(self.http.called or self.service.called)
+
+    def test_standalone_petshare_backup_cannot_be_reverted_with_combined_installer(self):
+        backup = self.install()
+        path = backup / "restore.json"
+        record = json.loads(path.read_bytes())
+        record.pop("kind")
+        path.write_text(json.dumps(record))
+        with self.assertRaisesRegex(ValueError, "not_daily_extension_backup"):
+            deploy.rollback(backup, self.app)
+        self.assertEqual((self.app / deploy.PET_MODULE).read_bytes(), self.files[deploy.PET_MODULE])
+        self.assertEqual(self.service.call_count, 1)
+
+    def test_four_template_host_retains_both_previous_native_templates_on_rollback(self):
+        for name, data in self.files.items():
+            if name == deploy.NATIVE or any(name.startswith(deploy.base(t) + "/") for t in deploy.NEW):
+                path = self.app / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"# previous native module\n" if name == deploy.NATIVE else data)
+        self.old.update({key: self.added[key] for key in deploy.NEW})
+        backup = self.install()
+        self.assertEqual(deploy.previous_catalog(self.app, include_petshare=True), self.after)
+        deploy.rollback(backup, self.app)
+        self.assertEqual(deploy.previous_catalog(self.app, include_petshare=True), self.old)
+        self.assertEqual((self.app / deploy.NATIVE).read_bytes(), b"# previous native module\n")
+        self.assertFalse((self.app / deploy.PET_MODULE).exists())
 
     def test_incomplete_wrong_or_unready_catalog_is_detected(self):
         for target in self.after:

@@ -1,10 +1,10 @@
-# 日常模板真机投屏验收
+# 相册模板真机投屏验收
 
 使用安装了 Pillow 的 Python 3.10 或更高版本。待云端和手机都更新后，记录验收起点。在 App 里点目标模板的 Drop，检查 E590 显示的成图。要验收多张时，等上一张刷新成功再投下一张。
 
 从同一部手机、同一账号的 `Documents/echo-display-*` 目录导出 `display-timings.json`、`history.json` 和每个待验收模板最新记录的 `image.uri` 对应的原名 PNG。建议同时导出同目录的 `automation.json`，以便识别当前任务是否已结束。不要混用旧导出或改动原文件。验收文件包含个人照片，仅在本地核对。
 
-## 单独验收镭射贴纸或颜色验证码
+## 单独验收镭射贴纸、颜色验证码或宠物盯
 
 从项目根目录运行对应命令。把示例目录、设备 ID 和带时区的验收起点换成本次实际值。时间也可传 13 位毫秒时间戳。
 
@@ -13,6 +13,8 @@ python3 deploy/verify_daily_displays.py /private/tmp/echo-display-1234-abc \
   --device-id PHOTOWALL-E590 --since '2026-12-21T17:59:25+08:00' --template-id sticker_model_1 --sticker-version 0.2.5
 python3 deploy/verify_daily_displays.py /private/tmp/echo-display-1234-abc \
   --device-id PHOTOWALL-E590 --since '2026-12-21T17:30:00+08:00' --template-id colorwalk_model_2
+python3 deploy/verify_daily_displays.py /private/tmp/echo-display-1234-abc \
+  --device-id PHOTOWALL-E590 --since '2026-12-22T12:22:09+08:00' --template-id petshare_model_1
 ```
 
 每次只检验指定模板。新模板在调用、生成、发起发布、发布确认和显示回执这五个阶段都必须记录相同的模板 ID，预览下载事件通过任务 ID 关联。查到同模板更新的待显示记录或未完成的调用时，不沿用之前的成功记录。
@@ -20,6 +22,7 @@ python3 deploy/verify_daily_displays.py /private/tmp/echo-display-1234-abc \
 | 模板 ID | 画面检查 |
 | --- | --- |
 | `sticker_model_1` | 镭射贴纸允许边缘透明。验收 0.2.5 时附加版本参数，逐像素核对顶部 342 像素是否与指定的 A 款红封面一致，防止误用 0.2.4 回执。 |
+| `petshare_model_1` | 宠物盯要求不透明成图。核对本次云端任务版本、入选数量与手机成图后，再目视确认 E590 显示相同的标题、徽标与头像。零张兜底需独立记录，不能用来证明有照片的路径已通过。 |
 | `colorwalk_model_2` | 颜色验证码要求整个画布的每个像素均不透明，Alpha 必须为 255。 |
 
 ## 验收原有两套模板
@@ -42,5 +45,5 @@ python3 deploy/verify_daily_displays.py /private/tmp/echo-display-1234-abc \
 回归测试只用临时生成的数据与色块图。
 
 ```sh
-python3 -m unittest discover -s deploy -p 'test_verify_daily_displays.py'
+python3 -m unittest discover -s xmind/deploy -p 'test_verify_daily_displays.py'
 ```

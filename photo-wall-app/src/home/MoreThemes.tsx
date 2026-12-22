@@ -14,6 +14,7 @@ const art = {
   paper: require('../../assets/themes/f6468.png'), portrait: require('../../assets/themes/1e04f.png'), portraitTwo: require('../../assets/themes/9b4d8.png'),
   sixSeven: require('../../assets/themes/six-seven.png'),
   portraits: require('../../assets/onboarding/2c540.png'),
+  pets: require('../../assets/onboarding/c41e3.png'),
   check: require('../../assets/preferences/selected.svg'),
   stickerYellow: require('../../assets/themes/sticker-yellow.png'),
   stickerBlue: require('../../assets/themes/sticker-blue.png'),
@@ -27,6 +28,7 @@ export const dailyThemes = {
   cool_model_1: { title: '6767', english: 'six-seven', category: 'abstract', count: 10, background: '#cbff15', darkText: true },
   colorwalk_model_2: { title: '颜色验证码', english: 'Color CAPTCHA', category: 'color', count: 10, background: '#b9d8ff', darkText: true },
   sticker_model_1: { title: '镭射贴纸', english: 'Holo Stickers', category: 'abstract', count: 5, background: '#dcd4ff', darkText: true },
+  petshare_model_1: { title: '宠物盯', english: 'Pet Stare', category: 'pets', count: 9, background: '#f2ef8b', darkText: true },
 } satisfies Record<DailyTemplateId, Omit<Theme, 'id'>>;
 const themes: Theme[] = [
   ...(Object.keys(dailyThemes) as DailyTemplateId[]).map(id => ({ id, ...dailyThemes[id] })),
@@ -38,7 +40,7 @@ const themes: Theme[] = [
 ];
 const categories = [
   ['all', '全部 All'], ['color', '颜色 Color'], ['abstract', '抽象 Abstract'], ['christmas', '圣诞 Christmas'],
-  ['pets', '宠物 Pets'], ['party', '聚会 Party'], ['polaroid', '拍立得 Polaroid'],
+  ['pets', '宠物&儿童 Pets & Kids'], ['party', '聚会 Party'], ['polaroid', '拍立得 Polaroid'],
 ];
 const colorBlocks = [
   ['#f9c8b8', 0, 47.82, 48, 90], ['#f97494', -1, -0.18, 120, 48],
@@ -81,7 +83,39 @@ function StickerCover() {
     <Picture source={art.star} x={-7} y={48} w={39} h={29} />
   </>;
 }
+// The card uses bundled sample photos only. Each crop is [left, top, width, height]
+// inside an oval, in points before the horizontal mask transform.
+const petPortraits = [
+  { source: art.cat, bg: '#f3988d', crop: [-10, 0, 41, 31] },
+  { source: art.pets, bg: '#ffbb68', crop: [-20, -17, 117, 153] },
+  { source: art.dogTwo, bg: '#9abcdc', crop: [-3, -1, 38, 59] },
+  { source: art.pets, bg: '#bfbbff', crop: [-74, -25, 110, 145] },
+  { source: art.pets, bg: '#ffb996', crop: [-44, -50, 114, 150] },
+  { source: art.catTwo, bg: '#86ceba', crop: [-7, -2, 40, 31] },
+  { source: art.pets, bg: '#99d2ec', crop: [-87, -3, 126, 166] },
+  { source: art.dog, bg: '#efa5cc', crop: [-11, 2, 40, 46], upsideDown: true },
+  { source: art.pets, bg: '#e5b4ed', crop: [-6, -83, 83, 109] },
+] as const;
+function PetStareCover() {
+  return <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFillObject}>
+    {petPortraits.map((portrait, i) => {
+      const column = i % 3;
+      const [x, y, w, h] = portrait.crop;
+      return <View key={i} style={[s.petOval, {
+        left: 8 + column * 67.5, top: (column === 1 ? -1 : 7) + Math.floor(i / 3) * 31,
+        backgroundColor: portrait.bg, transform: [{ rotate: column === 1 ? '0deg' : column === 0 ? '-13deg' : '13deg' }, { scaleX: 0.81 }],
+      }]}>
+        <Picture source={portrait.source} x={x} y={y} w={w} h={h} rotate={'upsideDown' in portrait ? '180deg' : '0deg'} />
+      </View>;
+    })}
+    {[0, 1, 2, 3, 4, 5].map(i => <View key={i} style={[s.petMotif, { left: 35.5 + (i % 2) * 67.5, top: 6 + Math.floor(i / 2) * 31 }]}>
+      <Text allowFontScaling={false} style={s.petTitle}>{'Collection\nof Furry Friends'}</Text>
+      <Text allowFontScaling={false} style={s.petBadge}>{'PET\nCLUB'}</Text>
+    </View>)}
+  </View>;
+}
 function Cover({ id }: { id: ThemeId }) {
+  if (id === 'petshare_model_1') return <PetStareCover />;
   if (id === 'colorwalk_model_2') return <ColorCaptchaCover />;
   if (id === 'sticker_model_1') return <StickerCover />;
   if (id === 'colorwalk_model_1') return <>{colorBlocks.map(([backgroundColor, left, top, width, height]) =>
@@ -144,6 +178,10 @@ export function MoreThemes({ preview = false, onDrop, busy = false, loading = bu
   </View>;
 }
 const s = StyleSheet.create({
+  petOval: { position: 'absolute', width: 28, height: 28, borderRadius: 14, borderWidth: 1.3, borderColor: '#211916', overflow: 'hidden' },
+  petMotif: { position: 'absolute', width: 40, alignItems: 'center' },
+  petTitle: { color: '#211916', textAlign: 'center', fontFamily: 'ClashSemibold', fontSize: 5, lineHeight: 5, letterSpacing: -0.15 },
+  petBadge: { color: '#211916', textAlign: 'center', marginTop: 1.5, fontFamily: 'ClashSemibold', fontSize: 2.8, lineHeight: 3, borderWidth: 0.5, borderColor: '#211916', borderRadius: 5, width: 12, paddingVertical: 0.5 },
   captcha: { position: 'absolute', left: 38, top: 2, width: 103, padding: 4, gap: 1, flexDirection: 'row', flexWrap: 'wrap', backgroundColor: '#fff', borderRadius: 5, transform: [{ rotate: '-7deg' }] },
   tile: { width: 31, height: 31, overflow: 'hidden', backgroundColor: '#5586dd' },
   check: { position: 'absolute', top: 1, left: 1, width: 11, height: 11 },

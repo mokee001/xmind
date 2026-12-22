@@ -110,6 +110,18 @@ class DisplayProofTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "sticker header differs"):
             current()
 
+    def test_petshare_needs_its_own_history_and_hardware_revision(self):
+        template = "petshare_model_1"
+        record = self.single(template, "宠物盯")
+        self.assertEqual(self.check(template)[template]["revision"], record["revision"])
+        self.events[-1]["templateId"] = "pets.five_pet_collage"
+        with self.assertRaisesRegex(ValueError, "different template"):
+            self.check(template)
+        self.events[-1]["templateId"] = template
+        self.events[-1]["revision"] = "another-publication"
+        with self.assertRaisesRegex(ValueError, "revisions disagree"):
+            self.check(template)
+
     def test_color_captcha_requires_opaque_pixels_including_interior(self):
         template = "colorwalk_model_2"
         record = self.single(template, "颜色验证码")

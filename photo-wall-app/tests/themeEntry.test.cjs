@@ -5,13 +5,13 @@ const vm = require('node:vm');
 const ts = require('typescript');
 
 const modes = {colorwalk_model_1: 'color', cool_model_1: 'abstract',
-  colorwalk_model_2: 'colorwalk_model_2', sticker_model_1: 'sticker_model_1'};
+  colorwalk_model_2: 'colorwalk_model_2', sticker_model_1: 'sticker_model_1', petshare_model_1: 'petshare_model_1'};
 const ids = Object.keys(modes);
 const modeModule = { exports: {} };
 vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/display/dailyTemplateModes.ts', 'utf8'),
   {compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020}}).outputText, modeModule);
 const catalog = { contract: 'daily-template-v1', templates: ids.map(id => ({id, qualified: true})) };
-function fixture(response = catalog, wrongId = false) {
+function fixture(response = catalog, wrongId = false, sync = async () => true) {
   const calls = [];
   const dependencies = {
     'local-photo-curation': { generateDailyTemplate: async (_base, _token, _report, body) => {
@@ -29,7 +29,7 @@ function fixture(response = catalog, wrongId = false) {
     './photoPreferences': { preferredAlbumIds: () => [], preferredCollectionIds: () => [],
       preferenceFilters: () => ({}), preferenceSources: () => ['all'] },
     './recognizedContent': { selectionContract: 'test' },
-    './syncRecognizedAlbum': { syncRecognizedAlbum: async () => calls.push('sync') },
+    './syncRecognizedAlbum': { syncRecognizedAlbum: async () => { calls.push('sync'); return sync(); } },
   };
   const box = { exports: {}, require: name => dependencies[name], Error };
   vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/display/dailyTemplate.ts', 'utf8'),
@@ -81,6 +81,21 @@ for (const id of ids) {
   });
 }
 
+test('Pet Stare delegates photo count to generation and never treats a failed sync as an empty album', async () => {
+  const id = 'petshare_model_1';
+  const live = {contract: catalog.contract, templates: [{id, version: '0.3.0', qualified: true}]};
+  const empty = fixture(live, false, async () => true); // Scan completed, no upload required.
+  await empty.drop(id);
+  const body = empty.calls[2];
+  assert.equal(body.daily_template, id);
+  assert.equal(body.template, 'auto');
+  assert.equal(body.requireFivePet, undefined);
+  assert.equal(body.minPhotos, undefined);
+  const failed = fixture(live, false, async () => { throw new Error('sync failed'); });
+  await assert.rejects(failed.drop(id), /sync failed/);
+  assert.deepEqual(failed.calls, ['sync']);
+});
+
 // Exercise the real hook's dispatch, including the suspension while iOS shows the
 // permission sheet. No device, album, or live service is touched by this fixture.
 async function displayFixture({available = true, version = '18.0', permission = async () => true} = {}) {
@@ -113,9 +128,11 @@ async function displayFixture({available = true, version = '18.0', permission = 
 }
 
 test('offline catalog entries and unsupported iOS never open Photos or replace the current task', async () => {
-  const offline = await displayFixture({available: false});
-  await offline.display.publishDaily(ids[0]);
-  assert.deepEqual(offline.events, ['check:' + ids[0], '该主题暂未上线']);
+  for (const id of ids) {
+    const offline = await displayFixture({available: false});
+    await offline.display.publishDaily(id);
+    assert.deepEqual(offline.events, ['check:' + id, '该主题暂未上线']);
+  }
   const older = await displayFixture({version: '16.7'});
   await older.display.publishDaily(ids[1]);
   assert.deepEqual(older.events, ['此主题需要 iOS 17 或以上系统']);

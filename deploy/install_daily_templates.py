@@ -23,10 +23,10 @@ else:
 
 COLOR = "colorwalk_model_1"
 ABSTRACT = "cool_model_1"
-TEMPLATES = {**native.OLD, **native.NEW}
+TEMPLATES = {**native.OLD, **native.EXTENSIONS}
 CONTRACT = native.CONTRACT
 MODULES = {"backend/daily_abstract.py", "backend/daily_color_worker.py",
-           "backend/daily_model.py", native.ROUTES, native.NATIVE}
+           "backend/daily_model.py", *native.MODULES}
 SELECTION = "http://127.0.0.1:8001"
 CJK_FONT = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
 REGISTRATION = ("# daily-templates-v1\n"
@@ -76,16 +76,24 @@ def checked_path(root, name):
 def check_native_packages(sources, app):
     # Use the same pinned ZIPs, full file inventories and service modules as
     # the incremental installer. Only inspect bytes already verified above.
-    prefixes = tuple(native.base(t) + "/" for t in native.NEW)
+    prefixes = tuple(native.base(t) + "/" for t in native.EXTENSIONS)
     files = {}
     for path, data in sources.items():
         name = path.relative_to(app).as_posix()
-        if name in (native.NATIVE, native.ROUTES) or name.startswith(prefixes):
+        if name in native.MODULES or name.startswith(prefixes):
             files[name] = data
     try:
         expected = native.validate(files)
         for template, info in expected.items():
             prefix = native.base(template) + "/package/"
+            if template == native.PET:
+                spec = json.loads(files[prefix + "manifest.json"])
+                config = json.loads(files[prefix + "config/template.json"])
+                require(spec["templateId"] == config["templateId"] == "pet-stare"
+                        and spec["version"] == config["version"] == info["packageVersion"]
+                        and config["canvas"] == {"width": 750, "height": 1334, "exportScale": 2, "overflow": "clip"},
+                        "petshare_source_mismatch")
+                continue
             config = json.loads(files[prefix + "config.json"])
             if template == native.STICKER:
                 # This original handoff names the design people.sticker
@@ -170,7 +178,7 @@ def check_catalog(catalog, expected):
         require(row.get("qualified") is True and row.get("readiness") == "ready"
                 and row.get("available", True) is True, "template_not_ready: " + template)
         require(all(row.get(k) == expected[template][k] for k in
-                    ("packageVersion", "sha256", "contract", "category", "renderer", "canvas"))
+                    ("packageVersion", "sha256", "contract", "theme", "category", "renderer", "canvas"))
                 and [row.get("width"), row.get("height")] == expected[template]["canvas"],
                 "catalog_package_mismatch: " + template)
 

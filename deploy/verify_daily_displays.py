@@ -18,6 +18,7 @@ EXPECTED = {
 }
 TEMPLATES = {
     **EXPECTED,
+    "petshare_model_1": ("petshare_model_1", "宠物盯"),
     "sticker_model_1": ("sticker_model_1", "镭射贴纸"),
     "colorwalk_model_2": ("colorwalk_model_2", "颜色验证码"),
 }
@@ -88,8 +89,8 @@ def preview(directory, uri, prepared, downloaded, template):
                 "empty or solid-color preview")
         if template == "cool_model_1":
             check_abstract_edges(pixels)
-        elif template == "colorwalk_model_2":
-            require(pixels.getextrema()[3] == (255, 255), "expected fully opaque color CAPTCHA preview")
+        elif template in ("colorwalk_model_2", "petshare_model_1"):
+            require(pixels.getextrema()[3] == (255, 255), "expected fully opaque native preview")
         elif template == "sticker_model_1":
             # Allow transparent edges when checking sticker artwork.
             # RGB noise hidden in transparent pixels must not make a blank PNG pass.

@@ -1,0 +1,24 @@
+{
+  "templateId": "pet-stare",
+  "version": "0.3.0",
+  "files": {
+    "run.command": "92ae624bd225501d238e208634921950d57c0f9f7e4ddd3483674f2918ce8271",
+    "README.txt": "4ac52bb9c3b14789b6cbb916291ef12742d006cf29f52eb6ade8c13df39e22e8",
+    "config/template.json": "0f0bd368a06bb2503c52ff1be3a6ef022c05c849c6acb9d8ddbb93c75ce42fe0",
+    "config/layout-slots.json": "3d234f00de06336f5681f142073de52f30af76c66c36265355a11c590acbcbe3",
+    "config/design-assets.json": "7b9ff90dfa35bc0a589fa897cc8bcd8bc8568974f2a261ddaceb7b5d2ac9054e",
+    "docs/portable.md": "a973add30457ab62561351c5be2750f90a5c97d630da28a822d97c91c2f22ace",
+    "src/Native.swift": "0b4ed8bc9e535fef3985dc9f3c58450adbea017991a748f98a76ecc90c0df205",
+    "src/PhotoProcessing.swift": "6da13ae5777c34b509caecb87972099b98a5a55b0215768e4f1ab1ece6b53e4d",
+    "src/Render.swift": "0cb4f007c744744246c219229b940938724f91364afcb4c9b1d307d1135bc9e9",
+    "src/main.swift": "6828295ca5fcd978249ed61059d57a41bbbac881b16334a503208fd8c1efa94a",
+    "src/pipeline.py": "0220abbf97e0a23f6e0a39bcf06d62ca8be25812e180ab89b6e705d42d17cad4",
+    "src/verify_run.py": "95748e9c36a08f9670bc7443f11a4a6af94b28bfc8169005aa50c8c06f501e06",
+    "src/release.py": "69567eeb41b370f2db67eaeace2406cf3d77e7b68d5b13393fe1059c36747b2e",
+    "tests/test_pipeline.py": "a38f65c0d4fbd71099b325e8058aedcab54c77d93c0dd4ec7d15d654a3b14509",
+    "tests/test_portable.py": "f874a233893360fb65135993dece92afadafed30e393d2adbe0273d9f6b3c6a8"
+  },
+  "containsUserPhotos": false,
+  "containsPreprocessedPhotos": false,
+  "containsBuildCache": false
+}

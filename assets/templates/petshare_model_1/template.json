@@ -1,0 +1,15 @@
+{
+  "id": "petshare_model_1",
+  "theme": "pets",
+  "category": "pets",
+  "title": "宠物盯",
+  "packageVersion": "0.3.0",
+  "archive": "pet-stare-macos-0.3.0.zip",
+  "sha256": "3c54e6dcf9cc90b53cf8764be6a81c2c040900abd7684f8ed0952d7d2cc99782",
+  "canvas": [1800, 2400],
+  "minimumIOS": "17.0",
+  "renderer": "ios-pet-stare",
+  "contract": "daily-template-v1",
+  "themeLabel": "宠物&儿童",
+  "categoryLabel": "宠物&儿童"
+}

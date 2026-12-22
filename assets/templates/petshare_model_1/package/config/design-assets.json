@@ -1,0 +1,12 @@
+{
+  "templateId": "pet-stare",
+  "version": "0.3.0",
+  "fixedDesign": [
+    {"kind": "paper", "source": "template.json:colorRules.paper", "renderer": "src/Render.swift"},
+    {"kind": "oval-borders-and-clips", "source": "template.json:photoSlots,photoBorder,ink", "renderer": "src/Render.swift"},
+    {"kind": "repeated-titles-and-badges", "source": "template.json:motifs,themes", "renderer": "src/Render.swift"}
+  ],
+  "externalBitmapAssets": [],
+  "font": {"primary": "HelveticaNeue-CondensedBlack", "fallback": "NSFont.systemFont(.black)", "distributed": false},
+  "note": "所有固定设计由包内配置和渲染代码绘制；不依赖参考图位图、预制背景、外部字体或其他素材下载。字体由目标 Mac 系统提供。"
+}
