@@ -5,15 +5,17 @@ const vm = require('node:vm');
 const ts = require('typescript');
 
 const modes = {colorwalk_model_1: 'color', cool_model_1: 'abstract',
-  colorwalk_model_2: 'colorwalk_model_2', sticker_model_1: 'sticker_model_1', petshare_model_1: 'petshare_model_1'};
+  colorwalk_model_2: 'colorwalk_model_2', sticker_model_1: 'sticker_model_1', petshare_model_1: 'petshare_model_1',
+  christmas_model_1: 'christmas_model_1'};
 const ids = Object.keys(modes);
 const modeModule = { exports: {} };
 vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/display/dailyTemplateModes.ts', 'utf8'),
   {compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020}}).outputText, modeModule);
 const catalog = { contract: 'daily-template-v1', templates: ids.map(id => ({id, qualified: true})) };
-function fixture(response = catalog, wrongId = false, sync = async () => true) {
+function fixture(response = catalog, wrongId = false, sync = async () => true, loadProfile = async () => null) {
   const calls = [];
   const dependencies = {
+    '../home/profileStorage': { loadProfile },
     'local-photo-curation': { generateDailyTemplate: async (_base, _token, _report, body) => {
       calls.push(body);
       return { wallId: 'wall', imagePath: '/output/image.png', templateId: wrongId ? 'template_1' : body.daily_template };
@@ -50,6 +52,7 @@ for (const id of ids) {
     assert.equal(f.calls.length, 3);
     assert.deepEqual(f.calls.slice(0, 2), ['sync', 'generating']);
     assert.equal(f.calls[2].daily_template, id);
+    assert.equal(Object.hasOwn(f.calls[2], 'christmasNickname'), id === 'christmas_model_1');
     assert.equal(f.calls[2].task_id, 'task');
     assert.equal(f.calls[2].device_id, 'device');
     assert.equal(f.calls[2].deadlineAt, 1234);
@@ -80,6 +83,47 @@ for (const id of ids) {
     assert.deepEqual(f.calls, []);
   });
 }
+
+test('Christmas reads only the current profile for native rendering, even with zero photos', async () => {
+  const id = 'christmas_model_1';
+  const live = {contract: catalog.contract, templates: [{id, version: '1.0.0', qualified: true}]};
+  const reads = [];
+  let nickname = '  Sample 🎄  ';
+  const f = fixture(live, false, async () => true, async user => {
+    reads.push(user);
+    return { nickname, avatar: 'private-avatar' };
+  });
+  const wall = await f.drop(id);
+  const request = f.calls.at(-1);
+  assert.equal(request.christmasNickname, 'Sample 🎄');
+  assert.equal(request.daily_template, id);
+  assert.equal(request.minPhotos, undefined);
+  assert.equal(request.requireFivePet, undefined);
+  assert.equal(JSON.stringify(request).includes('private-avatar'), false);
+  assert.equal(JSON.stringify(wall).includes('Sample'), false);
+  nickname = 'Second';
+  await f.drop(id);
+  assert.equal(f.calls.at(-1).christmasNickname, 'Second');
+  assert.deepEqual(reads, ['user','user']);
+  for (const load of [async () => null, async () => ({ nickname: '   ' }), async () => { throw Error('locked'); }]) {
+    const empty = fixture(live, false, undefined, load);
+    await empty.drop(id);
+    assert.equal(empty.calls.at(-1).christmasNickname, '');
+  }
+  const other = fixture(catalog, false, undefined, async () => { reads.push('unexpected'); });
+  for (const otherId of ids.filter(item => item !== id)) await other.drop(otherId);
+  assert.deepEqual(reads, ['user','user']);
+});
+
+test('cancelled Christmas profile lookup and failed sync never start the native renderer', async () => {
+  const id = 'christmas_model_1';
+  const f = fixture(catalog, false, undefined, async () => { f.cancel(); return {nickname:'sample'}; });
+  await assert.rejects(f.drop(id), /已暂停/);
+  assert.deepEqual(f.calls, ['sync']);
+  const failed = fixture(catalog, false, async () => { throw Error('sync failed'); });
+  await assert.rejects(failed.drop(id), /sync failed/);
+  assert.deepEqual(failed.calls, ['sync']);
+});
 
 test('Pet Stare delegates photo count to generation and never treats a failed sync as an empty album', async () => {
   const id = 'petshare_model_1';

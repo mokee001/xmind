@@ -690,7 +690,7 @@ function staleOpeningBlock(h) {
  h.files['/d/automation.json']=JSON.stringify({completed:0,task:{id:'stuck-task',mode:'auto',state:'failed',phase:'sending',issue:'response_timeout',bindingId:'binding-1',startedAt:Date.now()-86400000},draft:{localFile:true,sending:true,uri:'/old.jpg',title:'我的一天'}});
  h.device={device_id:'a',binding_id:'binding-1',claimed:true,revision:'old',displayed_revision:'old',state:'displayed'};
 }
-const dailyIds={color:'colorwalk_model_1',abstract:'cool_model_1',colorwalk_model_2:'colorwalk_model_2',sticker_model_1:'sticker_model_1',petshare_model_1:'petshare_model_1'};
+const dailyIds={color:'colorwalk_model_1',abstract:'cool_model_1',colorwalk_model_2:'colorwalk_model_2',sticker_model_1:'sticker_model_1',petshare_model_1:'petshare_model_1',christmas_model_1:'christmas_model_1'};
 const themeIds={...dailyIds,template:'template_1',pet:'pets.five_pet_collage'};
 for (const [mode, id] of Object.entries(dailyIds)) {
  test(mode+' preserves the generation budget, pending template and exact device ACK across restart',async()=>{

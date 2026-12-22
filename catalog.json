@@ -139,6 +139,27 @@
         "displayAckAt": "2026-12-22T13:35:44+08:00",
         "record": "docs/petshare-0.3.0-20261222.md"
       }
+    },
+    {
+      "id": "christmas_model_1",
+      "name": "圣诞限定",
+      "entry": "christmas_model_1",
+      "version": "1.0.0",
+      "canvas": [
+        1800,
+        2400
+      ],
+      "descriptor": "assets/templates/christmas_model_1/template.json",
+      "displayAckDate": "2026-12-22",
+      "validation": {
+        "status": "device_verified",
+        "date": "2026-12-22",
+        "version": "1.0.0",
+        "scope": "iPhone 15 Pro 手动发起，125 张候选中 123 张合格，9 张不同原片组成一张背景与八张拍立得。云端与手机成图一致，E590 回执匹配。用户目视确认 E590 上的圣诞月历显示正常。",
+        "startedAt": "2026-12-22T16:44:30+08:00",
+        "displayAckAt": "2026-12-22T16:48:31+08:00",
+        "record": "docs/christmas-1.0.0-20261222.md"
+      }
     }
   ]
 }

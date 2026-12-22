@@ -1,0 +1,18 @@
+{
+  "id": "christmas_model_1",
+  "theme": "daily",
+  "category": "christmas",
+  "title": "圣诞限定",
+  "packageVersion": "1.0.0",
+  "archive": "christmas_model_1_1.0.0.zip",
+  "sha256": "e2d70cd05766f0468ecf586ab29d7c6f7083308686e869f94accbc948405cd8a",
+  "canvas": [
+    1800,
+    2400
+  ],
+  "minimumIOS": "17.0",
+  "renderer": "ios-christmas",
+  "contract": "daily-template-v1",
+  "themeLabel": "日常",
+  "categoryLabel": "圣诞"
+}

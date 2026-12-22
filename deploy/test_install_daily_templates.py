@@ -35,8 +35,14 @@ class InstallerTests(unittest.TestCase):
         metadata = []
         for template in deploy.TEMPLATES:
             relative = Path("assets/templates") / template
-            shutil.copytree(self.source / relative, self.bundle / relative,
-                            ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
+            if template == deploy.native.CHRISTMAS:
+                christmas = deploy.native.christmas_release()
+                for name in (christmas.DESCRIPTOR, *christmas.ASSETS):
+                    (self.bundle / name).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(self.source / name, self.bundle / name)
+            else:
+                shutil.copytree(self.source / relative, self.bundle / relative,
+                                ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
             info = json.loads((self.bundle / relative / "template.json").read_bytes())
             metadata.append(dict(info, readiness="ready", qualified=True, width=1800, height=2400))
         self.catalog = {"contract": deploy.CONTRACT, "templates": metadata}
@@ -79,9 +85,10 @@ class InstallerTests(unittest.TestCase):
         stream.geturl = lambda: url
         return stream
 
-    def test_five_matching_versions_are_only_catalog_ready(self):
+    def test_six_matching_versions_are_only_catalog_ready(self):
         self.assertEqual(set(self.expected), {"colorwalk_model_1", "cool_model_1",
-                                              "sticker_model_1", "colorwalk_model_2", "petshare_model_1"})
+                                              "sticker_model_1", "colorwalk_model_2", "petshare_model_1",
+                                              "christmas_model_1"})
         backup = deploy.install(self.bundle, self.app)
         for name, digest in json.loads(self.manifest.read_bytes()).items():
             self.assertEqual(hashlib.sha256((self.app / name).read_bytes()).hexdigest(), digest, name)
@@ -90,6 +97,7 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(self.old.stat().st_mode & 0o777, 0o640)
         self.assertIn("backend/daily_model.py", json.loads((backup / "new-files.json").read_bytes()))
         self.assertIn("backend/petshare.py", json.loads((backup / "new-files.json").read_bytes()))
+        self.assertIn("backend/christmas.py", json.loads((backup / "new-files.json").read_bytes()))
         self.service.assert_called_once_with(["systemctl", "restart", "photowall-selection"],
                                              check=True, timeout=90)
         self.probe.assert_called_once_with(self.app)
@@ -141,6 +149,8 @@ class InstallerTests(unittest.TestCase):
             reason = "wrong_source_zip" if template in deploy.native.NEW else "source_package_mismatch"
             if template == deploy.native.PET:
                 reason = "wrong_petshare_descriptor"
+            if template == deploy.native.CHRISTMAS:
+                reason = "wrong_christmas_descriptor"
             with self.assertRaisesRegex(ValueError, reason):
                 deploy.install(self.bundle, self.app)
             path.write_bytes(original)
@@ -159,6 +169,8 @@ class InstallerTests(unittest.TestCase):
             ("colorwalk_model_2", "runtime/photo-prompt.txt", "handoff_file_mismatch"),
             ("petshare_model_1", "src/pipeline.py", "petshare_file_mismatch"),
             ("petshare_model_1", "manifest.json", "wrong_petshare_manifest"),
+            ("christmas_model_1", "运行材料/设计快照/layout.json", "asset_changed"),
+            ("christmas_model_1", "运行材料/设计快照/foreground-sticker.png", "asset_changed"),
         )
         for template, name, error in cases:
             with self.subTest(template=template, file=name):
@@ -238,6 +250,7 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(self.old.stat().st_mode & 0o777, 0o640)
         self.assertFalse((self.app / "backend/daily_model.py").exists())
         self.assertFalse((self.app / "backend/petshare.py").exists())
+        self.assertFalse((self.app / "backend/christmas.py").exists())
         self.assertFalse(list((self.app / "assets").rglob("*.*")))
         self.assertEqual(self.http.call_args.args[0], deploy.SELECTION + "/healthz")
         self.assertNotIn("CATALOG_READY", self.logs.getvalue())
@@ -247,6 +260,45 @@ class InstallerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "template_not_ready"):
             deploy.install(self.bundle, self.app)
         self.assert_rolled_back()
+
+    def test_previous_five_template_catalog_rolls_back_incomplete_activation(self):
+        christmas = deploy.native.christmas_release()
+        self.catalog["templates"] = [r for r in self.catalog["templates"] if r["id"] != christmas.TEMPLATE]
+        self.gateway.write_bytes(b"import sys\n" + deploy.REGISTRATION)
+        original = {}
+        for name in json.loads(self.manifest.read_bytes()):
+            if name == christmas.NATIVE:
+                data = b"# five templates\n"
+            elif name in christmas.FILES:
+                continue
+            else:
+                data = (self.bundle / name).read_bytes()
+            file = self.app / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(data)
+            original[file] = data
+        with self.assertRaisesRegex(ValueError, "catalog_count"):
+            deploy.install(self.bundle, self.app)
+        for path, data in original.items():
+            self.assertEqual(path.read_bytes(), data, str(path))
+        for name in set(christmas.FILES) - {christmas.NATIVE}:
+            self.assertFalse((self.app / name).exists(), name)
+        self.assertEqual(self.service.call_count, 2)
+        self.probe.assert_not_called()
+
+    def test_christmas_excludes_desktop_files_and_requires_checked_title(self):
+        christmas = deploy.native.christmas_release()
+        desktop = self.bundle / christmas.PREFIX / "package/Start.command"
+        desktop.write_bytes(b"no desktop code")
+        self.refresh_manifest()
+        with self.assertRaisesRegex(ValueError, "unexpected_release_files"):
+            deploy.install(self.bundle, self.app)
+        self.service.assert_not_called()
+        self.http.assert_not_called()
+        row = next(r for r in self.catalog["templates"] if r["id"] == christmas.TEMPLATE)
+        row["title"] = "wrong"
+        with self.assertRaisesRegex(ValueError, "catalog_package_mismatch"):
+            deploy.check_catalog(self.catalog, self.expected)
 
     def test_model_access_denied_after_healthy_catalog_rolls_back(self):
         self.probe.side_effect = ValueError("template_model_call_failed")

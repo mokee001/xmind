@@ -25,6 +25,11 @@ else:
 require, digest, safe = service.require, service.digest, service.safe
 NATIVE, ROUTES = service.NATIVE, service.ROUTES
 BASELINE = "fd2e87fd11d3953a6f603552f7cbca5c0ddd7e0c301f147df731e55a7c055f2b"
+# This standalone bundle has no Christmas module. Only the verified five-template
+# registration may be packed, even if a newer service also imports petshare.
+FIVE_NATIVE = "f96603bf913797c8e70a92cff2f887504320c0c814f3e0de743bb10d216930cd"
+# Exact digest of the shipped 0.3.0 manifest, including both historical helpers.
+LEGACY_INDEX = "d4dea708513af07f935cc33e4c24fef27996d522b9c3d8f71cafb24d8bd6caaf"
 ROUTE_HASH = "e285b4ecd156800235af874981a7dfa8143d4aa423d78565ae4ff0f9a19d35d9"
 SOURCE_HASH = "3c54e6dcf9cc90b53cf8764be6a81c2c040900abd7684f8ed0952d7d2cc99782"
 MANIFEST_HASH = "ff82a5e8f3cc58b6fd410950e7b3c7508c0fcf714fde1cf0c47705336badd468"
@@ -76,6 +81,7 @@ def pack(root, output):
     root = Path(root).resolve()
     require(digest(safe(root, ROUTES).read_bytes()) == ROUTE_HASH, "unexpected_local_route")
     files = collect(root)
+    require(digest(files[NATIVE]) == FIVE_NATIVE, "expected_five_template_native")
     validate(files)
     files.update({name: Path(__file__).with_name(name).read_bytes() for name in HELPERS})
     files[INDEX] = json.dumps({k: digest(v) for k, v in files.items()}, sort_keys=True).encode()
@@ -103,9 +109,13 @@ def read_bundle(bundle):
                 require(item.isfile() and item.name not in files and len(files) < 32
                         and total < service.LIMIT, "invalid_archive")
                 files[item.name] = archive.extractfile(item).read()
-    require(json.loads(files.pop(INDEX)) == {k: digest(v) for k, v in files.items()}, "bundle_hash_mismatch")
+    index = files.pop(INDEX)
+    require(json.loads(index) == {k: digest(v) for k, v in files.items()}, "bundle_hash_mismatch")
     for name in HELPERS:
-        require(files.pop(name) == Path(__file__).with_name(name).read_bytes(), "installer_mismatch")
+        helper = files.pop(name)
+        require(digest(index) == LEGACY_INDEX or helper == Path(__file__).with_name(name).read_bytes(),
+                "installer_mismatch")
+    require(digest(files[NATIVE]) == FIVE_NATIVE, "expected_five_template_native")
     return files, validate(files)
 
 

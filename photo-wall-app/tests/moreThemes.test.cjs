@@ -8,12 +8,19 @@ const ts = require('typescript');
 const groups = {
   '颜色 Color': [['色彩漫步', 'colorwalk_model_1', 10, 'ColorWalk'], ['颜色验证码', 'colorwalk_model_2', 10, 'Color CAPTCHA']],
   '抽象 Abstract': [['6767', 'cool_model_1', 10, 'six-seven'], ['镭射贴纸', 'sticker_model_1', 5, 'Holo Stickers']],
+  '圣诞 Christmas': [['圣诞限定', 'christmas_model_1', 9, 'Christmas']],
 };
-const source = path.resolve(__dirname, '../src/home/MoreThemes.tsx');
-const code = ts.transpileModule(fs.readFileSync(source, 'utf8'), {
-  fileName: source,
-  compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2020 },
-}).outputText;
+const home = path.resolve(__dirname, '../src/home');
+const assetPath = name => require.resolve(path.resolve(home, name));
+function compile(fileName) {
+  return ts.transpileModule(fs.readFileSync(path.join(home, fileName), 'utf8'), {
+    fileName,
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2020 },
+  }).outputText;
+}
+const code = compile('MoreThemes.tsx');
+const assets = { exports: {}, require: assetPath };
+vm.runInNewContext(compile('assets.ts'), assets);
 
 // Render the real tabs, covers and buttons with host controls replaced by plain nodes.
 function fixture() {
@@ -31,11 +38,11 @@ function fixture() {
     'expo-image': { Image: 'Image' },
     'expo-linear-gradient': { LinearGradient: 'LinearGradient' },
     '../components/BrandLoading': { BrandLoading: 'BrandLoading' },
-    './assets': { homeArt: {} },
+    './assets': assets.exports,
   };
   const box = { exports: {}, require(name) {
     if (name in deps) return deps[name];
-    if (/\.(png|svg|jpg|webp)$/.test(name)) return require.resolve(path.resolve(path.dirname(source), name));
+    if (/\.(png|svg|jpg|webp)$/.test(name)) return assetPath(name);
     throw new Error('Unmocked dependency: ' + name);
   } };
   vm.runInNewContext(code, box);
@@ -65,7 +72,7 @@ function fixture() {
 }
 
 for (const [category, themes] of Object.entries(groups)) {
-  test(category + ' exposes both themes with the right counts and full Drop IDs', () => {
+  test(category + ' exposes its themes with the right counts and full Drop IDs', () => {
     const { render, drops } = fixture();
     const all = render();
     const labels = themes.map(([title]) => '使用' + title + '主题');
@@ -85,6 +92,20 @@ for (const [category, themes] of Object.entries(groups)) {
     assert.equal(drops.length, themes.length);
   });
 }
+
+test('the Christmas card in All retains the original artwork and starts a nine-photo Drop', () => {
+  const { render, drops } = fixture();
+  const cards = render().filter(b => b.accessibilityLabel === '使用圣诞限定主题');
+  assert.equal(cards.length, 1);
+  const [button] = cards;
+  const art = assets.exports.homeArt;
+  assert.deepEqual(button.parent.parent.images,
+    [art.theme, art.tree, art.snowman, art.cookie, art.bells].map(file => path.basename(file)));
+  assert.equal(button.parent.text, '9 picsDrop');
+  assert.equal(button.accessibilityState.disabled, false);
+  button.onPress();
+  assert.deepEqual(drops, ['christmas_model_1']);
+});
 
 test('Color CAPTCHA and Holo Stickers render their own bundled artwork', () => {
   const cards = fixture().render();
@@ -147,7 +168,7 @@ test('unreleased cards stay disabled and do not dispatch a Drop', () => {
   const { render, drops } = fixture();
   const unavailable = render().filter(b => b.text === '即将上线');
   assert.deepEqual(unavailable.map(b => b.accessibilityLabel).sort(),
-    ['使用宠物&儿童主题', '使用好友聚会主题', '使用圣诞限定主题'].sort());
+    ['使用宠物&儿童主题', '使用好友聚会主题'].sort());
   for (const button of unavailable) {
     assert.ok(button.disabled && button.accessibilityState.disabled);
     button.onPress?.();

@@ -15,12 +15,12 @@ from pathlib import Path
 from fastapi import HTTPException
 from PIL import Image
 
-from . import daily_model, petshare
+from . import daily_model, petshare, christmas
 
 ROOT = Path(__file__).resolve().parents[1] / "assets/templates"
 STICKER = "sticker_model_1"
 CAPTCHA = "colorwalk_model_2"
-IDS = (STICKER, CAPTCHA, petshare.ID)
+IDS = (STICKER, CAPTCHA, petshare.ID, christmas.ID)
 REVIEW = ('Return JSON only with boolean or null values: {"theme_coherent":null,"crop_problem":null,'
           '"background_cluttered":null,"header_legible":null}. Review this current single-color photo grid poster. '
           'theme_coherent: all nine photos visibly fit the named color; crop_problem: faces or main subjects visibly '
@@ -43,6 +43,8 @@ def package(template):
     if template not in IDS:
         raise ValueError("invalid_template")
     root = ROOT / template / "package"
+    if template == christmas.ID:
+        return root, christmas.package(root), christmas
     if template == petshare.ID:
         cfg, hashes, entry = petshare.package(root)
     else:
@@ -103,7 +105,7 @@ def next_evidence(job):
     if index < len(job["photos"]):
         job["next"] = dict(id=str(index), photo_id=job["photos"][index]["id"],
                            action={STICKER: "sticker-evidence", CAPTCHA: "captcha-evidence",
-                                   petshare.ID: "petshare-evidence"}[job["template"]])
+                                   petshare.ID: "petshare-evidence", christmas.ID: "christmas-evidence"}[job["template"]])
 
 
 def sticker_fact(photo_id, data):
@@ -154,6 +156,9 @@ def accept(job, directory, step, data, source):
     digest = sha(image_path.read_bytes())
     require(data.get("sha256") == digest)
     job.setdefault("source_hashes", {})[photo_id] = digest
+    if job["template"] == christmas.ID:
+        christmas.accept(job, step, data)
+        return
     if step["action"] == "sticker-process":
         process_result(job, directory, step, data)
         return
@@ -203,6 +208,9 @@ def process_result(job, directory, step, data):
 def material(job, directory, item, source):
     if item["kind"] == "source":
         path = source(job, directory, item["key"])
+    elif item["kind"] == "asset" and job["template"] == christmas.ID:
+        require(item["key"] in christmas.ASSETS)
+        path = ROOT / christmas.ID / "package" / christmas.SNAPSHOT / item["key"]
     elif item["kind"] == "asset":
         path = ROOT / STICKER / "package" / item["key"]
     else:
@@ -325,6 +333,8 @@ def advance(job, directory, persist):
         sticker_plan(job, root, cfg, engine)
     elif job["template"] == petshare.ID:
         petshare.compose(job, cfg, engine)
+    elif job["template"] == christmas.ID:
+        christmas.advance(job)
     elif job.get("model_index", 0) < len(job["records"]):
         classify(job, directory, root, engine, persist)
     else:
@@ -339,7 +349,7 @@ def review(job, directory, raw, persist):
         if job["template"] == STICKER:
             return
         require("A" not in image.getbands() or image.getchannel("A").getextrema() == (255, 255))
-        if job["template"] == petshare.ID:
+        if job["template"] in (petshare.ID, christmas.ID):
             return
         preview = BytesIO()
         image.convert("RGB").resize((750, 1000), Image.Resampling.LANCZOS).save(preview, "JPEG", quality=90)

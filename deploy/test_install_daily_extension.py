@@ -104,8 +104,12 @@ class ReleaseTests(unittest.TestCase):
             for item in tar:
                 self.assertTrue(item.isfile())
                 self.assertEqual((item.uname, item.gname, item.uid, item.gid, item.mtime), ("", "", 0, 0, 0))
-        self.assertEqual(len(self.files), 54)
-        self.assertEqual(set(self.added), {*deploy.NEW, deploy.PET})
+        self.assertEqual(len(self.files), 60)
+        self.assertEqual(set(self.added), {*deploy.NEW, deploy.PET, deploy.CHRISTMAS})
+        christmas = deploy.christmas_release()
+        self.assertEqual({n for n in self.files if n.startswith(christmas.PREFIX)},
+                         {christmas.DESCRIPTOR, *christmas.ASSETS})
+        self.assertIn(christmas.MODULE, self.files)
         self.assertIn("backend/petshare.py", self.files)
         self.assertIn("assets/templates/petshare_model_1/package/src/pipeline.py", self.files)
         self.assertFalse(self.http.called or self.service.called)
@@ -115,7 +119,9 @@ class ReleaseTests(unittest.TestCase):
         backup = deploy.install(bundle, self.app, baseline=self.baseline)
         self.assertEqual((backup / deploy.ROUTES).read_bytes(), b"# verified route\n")
         self.assertEqual(self.route.stat().st_mode & 0o777, 0o640)
-        self.assertEqual(deploy.previous_catalog(self.app, include_petshare=True), self.after)
+        self.assertEqual(deploy.previous_catalog(self.app, include_petshare=True, include_christmas=True), self.after)
+        self.assertEqual(set(deploy.previous_catalog(self.app, include_petshare=True)),
+                         {*deploy.OLD, *deploy.NEW, deploy.PET})
         self.assertEqual(set(deploy.previous_catalog(self.app)), {*deploy.OLD, *deploy.NEW})
         self.assertIn("DISPLAY_ACCEPTANCE_PENDING", self.logs.getvalue())
         self.assertIsNone(deploy.install(bundle, self.app))  # No restart or rewrite for a repeat.
@@ -140,6 +146,23 @@ class ReleaseTests(unittest.TestCase):
                 deploy.validate({k: v for k, v in self.files.items() if k != name})
         self.assertFalse(self.http.called or self.service.called)
 
+    def test_christmas_shipping_uses_only_checked_snapshot_and_no_desktop_runtime(self):
+        bundle = self.unpack()
+        christmas = deploy.christmas_release()
+        desktop = bundle / christmas.PREFIX / "package/Start.command"
+        desktop.write_bytes(b"# Desktop launcher must stay out of the release\n")
+        self.assertEqual(deploy.pack(bundle, self.base / "limited.tar.gz"), self.archive_hash)
+        with self.assertRaisesRegex(ValueError, "bundle_hash_mismatch"):
+            deploy.read_bundle(bundle)
+        for name in christmas.ASSETS:
+            with self.subTest(asset=name), self.assertRaisesRegex(ValueError, "asset_changed"):
+                deploy.validate({**self.files, name: self.files[name] + b" "})
+        with self.assertRaisesRegex(ValueError, "unexpected_release_files"):
+            deploy.validate({k: v for k, v in self.files.items() if k != christmas.MODULE})
+        with self.assertRaisesRegex(ValueError, "unexpected_release_files"):
+            deploy.validate({**self.files, desktop.relative_to(bundle).as_posix(): desktop.read_bytes()})
+        self.assertFalse(self.http.called or self.service.called)
+
     def test_standalone_petshare_backup_cannot_be_reverted_with_combined_installer(self):
         backup = self.install()
         path = backup / "restore.json"
@@ -159,11 +182,43 @@ class ReleaseTests(unittest.TestCase):
                 path.write_bytes(b"# previous native module\n" if name == deploy.NATIVE else data)
         self.old.update({key: self.added[key] for key in deploy.NEW})
         backup = self.install()
-        self.assertEqual(deploy.previous_catalog(self.app, include_petshare=True), self.after)
+        self.assertEqual(deploy.previous_catalog(self.app, include_petshare=True, include_christmas=True), self.after)
         deploy.rollback(backup, self.app)
         self.assertEqual(deploy.previous_catalog(self.app, include_petshare=True), self.old)
         self.assertEqual((self.app / deploy.NATIVE).read_bytes(), b"# previous native module\n")
         self.assertFalse((self.app / deploy.PET_MODULE).exists())
+
+    def test_five_template_host_restores_petshare_and_removes_only_christmas(self):
+        christmas = deploy.christmas_release()
+        self.old.update({key: row for key, row in self.added.items() if key != deploy.CHRISTMAS})
+        # A five-template service already uses the same route as this release.
+        for name, data in self.files.items():
+            if name != deploy.NATIVE and name in christmas.FILES:
+                continue
+            path = self.app / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"# previous native\n" if name == deploy.NATIVE else data)
+        self.baseline = deploy.digest(self.route.read_bytes())
+        def respond(path):
+            if path == "/healthz":
+                return {"status": "ok"}
+            activated = (self.app / deploy.NATIVE).read_bytes() == self.files[deploy.NATIVE]
+            rows = self.after if activated else self.old
+            return {"contract": deploy.CONTRACT, "templates": [
+                dict(row, qualified=True, available=True, readiness="ready", width=1800, height=2400)
+                for row in rows.values()]}
+        self.http.side_effect = respond
+        backup = self.install()
+        record = json.loads((backup / "restore.json").read_bytes())
+        self.assertEqual(record["catalog"], self.old)
+        self.assertEqual(set(record["changes"]), set(christmas.FILES))
+        self.assertIsNone(self.install())
+        deploy.rollback(backup, self.app)
+        self.assertEqual((self.app / deploy.NATIVE).read_bytes(), b"# previous native\n")
+        self.assertEqual((self.app / deploy.PET_MODULE).read_bytes(), self.files[deploy.PET_MODULE])
+        for name in set(christmas.FILES) - {deploy.NATIVE}:
+            self.assertFalse((self.app / name).exists(), name)
+        self.assertEqual(self.service.call_count, 2)
 
     def test_incomplete_wrong_or_unready_catalog_is_detected(self):
         for target in self.after:

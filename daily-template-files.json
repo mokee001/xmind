@@ -78,7 +78,7 @@
   "backend/daily_abstract.py": "493b9cd2d90cd770e1ed964f90aa9e60df4e093fc99baa580431cd920ff1b76b",
   "backend/daily_color_worker.py": "b7b1aa1fb4356b7d2a9b5cddcc17e997501b23c141c9b4f58e12ea7efd2c9465",
   "backend/daily_model.py": "be24e2c1827008b7a274f0222aa0262d84bf44bfeede41167b5c81ee41db1255",
-  "backend/daily_native.py": "f96603bf913797c8e70a92cff2f887504320c0c814f3e0de743bb10d216930cd",
+  "backend/daily_native.py": "a6cb17534ca20901336b5eaa81f83bd98887a74c27cc9c60d8658a404eff5819",
   "backend/daily_template_routes.py": "e285b4ecd156800235af874981a7dfa8143d4aa423d78565ae4ff0f9a19d35d9",
   "assets/templates/petshare_model_1/package/README.txt": "4ac52bb9c3b14789b6cbb916291ef12742d006cf29f52eb6ade8c13df39e22e8",
   "assets/templates/petshare_model_1/package/config/design-assets.json": "7b9ff90dfa35bc0a589fa897cc8bcd8bc8568974f2a261ddaceb7b5d2ac9054e",
@@ -97,5 +97,11 @@
   "assets/templates/petshare_model_1/package/tests/test_pipeline.py": "a38f65c0d4fbd71099b325e8058aedcab54c77d93c0dd4ec7d15d654a3b14509",
   "assets/templates/petshare_model_1/package/tests/test_portable.py": "f874a233893360fb65135993dece92afadafed30e393d2adbe0273d9f6b3c6a8",
   "assets/templates/petshare_model_1/template.json": "b18c4ceaea68b56f48d19bc2f6044f8bc0ac23d4d49d72dfd8182d768bc4295e",
-  "backend/petshare.py": "d1d45c9957ecd1df37342b87cb525878c2ee8b8606bd9533c66954cae687558a"
+  "backend/petshare.py": "d1d45c9957ecd1df37342b87cb525878c2ee8b8606bd9533c66954cae687558a",
+  "assets/templates/christmas_model_1/package/运行材料/设计快照/calendar-1259-4821.png": "9937d7071bb23789b7768a7015a98acdf1ccf4bc859fc8c2e4f7c20a4a921399",
+  "assets/templates/christmas_model_1/package/运行材料/设计快照/foreground-sticker.png": "dd573dad563f2ebff2b1ae2e949ed8d85cf4da7780a14d0f8b7082168f4afc97",
+  "assets/templates/christmas_model_1/package/运行材料/设计快照/layout.json": "d61767d1741e3e68388b5c608dde6c5f8e17486a3f40ab5c61d1ec9b592ab3c0",
+  "assets/templates/christmas_model_1/package/运行材料/设计快照/year-2026.png": "f0ad4845ea460cb1200fc28f5dd99147cfc35a194f34a9b0fee4dc6207712964",
+  "assets/templates/christmas_model_1/template.json": "ca0b43891f61778522046856630e9113736cdb5d9796f63506b9d7ebb6e89a4b",
+  "backend/christmas.py": "1467b73d21017fb81562c2a83b633683924499d2b614c5517ab9146134940948"
 }

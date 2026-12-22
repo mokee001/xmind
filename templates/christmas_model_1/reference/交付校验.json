@@ -1,0 +1,115 @@
+{
+  "format": "echoo-creator-handoff-v1",
+  "scope": "packaging-only",
+  "inventorySha256": "32e7a9df75a46b992fd0b23c643cc3952c8e634f42b03c50b41a0f3dc206903e",
+  "files": [
+    {
+      "path": "Start.command",
+      "role": "runtime",
+      "bytes": 228,
+      "sha256": "1713a962b0bf9a92f3bcb2d31b1e1144e715e1555b26897681a55d63e431901a"
+    },
+    {
+      "path": "模板说明.md",
+      "role": "documentation",
+      "bytes": 3918,
+      "sha256": "40cb26f95a5344be671c18d8f3e496252504f6498550642c129c35e2980e5188"
+    },
+    {
+      "path": "测试结果/测试记录.md",
+      "role": "test",
+      "bytes": 1503,
+      "sha256": "a20108c1d42756b063a928b4649cd7444ed0af7a78aab7d23ef3b8e45a6bc347"
+    },
+    {
+      "path": "设计来源.md",
+      "role": "documentation",
+      "bytes": 1069,
+      "sha256": "4c826ed806ad390024257c5b079ff922ee0f95ff13a6d1b7168aefbdc17de314"
+    },
+    {
+      "path": "运行材料/EchooChristmas",
+      "role": "runtime",
+      "bytes": 534416,
+      "sha256": "08331e5eb78e2d7fa1a7c226534958e36a3d8cbba44cc3aa1e6fd51711a98b21"
+    },
+    {
+      "path": "运行材料/接入说明.md",
+      "role": "documentation",
+      "bytes": 2659,
+      "sha256": "2d047235cbe36c4a8616284f61ec2ecbb1ce8e70d227a9c2f621c78bf69b1412"
+    },
+    {
+      "path": "运行材料/源码/Calendar.swift",
+      "role": "runtime",
+      "bytes": 6671,
+      "sha256": "7e40312e2f1487b43b1dbd6240969fb4074592c6af30734de3204d41a5987598"
+    },
+    {
+      "path": "运行材料/源码/Compose.swift",
+      "role": "runtime",
+      "bytes": 8041,
+      "sha256": "e2db16ed6501d10397ff84146bf145a25df6bc92e5ced069cd49b35eff06b1d3"
+    },
+    {
+      "path": "运行材料/源码/Fallback.swift",
+      "role": "runtime",
+      "bytes": 10274,
+      "sha256": "802d50082f6a4d757ad6b3e914f315b6e690d39b9aecf44d1385230016e06bad"
+    },
+    {
+      "path": "运行材料/源码/Graphics.swift",
+      "role": "runtime",
+      "bytes": 12746,
+      "sha256": "7d31b5a17230d23641b815fd63c9b0443f15e5eb3430fec71db168478a63b102"
+    },
+    {
+      "path": "运行材料/源码/Selection.swift",
+      "role": "runtime",
+      "bytes": 9787,
+      "sha256": "f05132fef8d8abd19515696e0ba8f98e3b0e72851812a64fd1c4695fdbabc2ab"
+    },
+    {
+      "path": "运行材料/源码/Vision.swift",
+      "role": "runtime",
+      "bytes": 6276,
+      "sha256": "cc26e9623b4a9f3eaff15fcca2bb41b8591d85563d7f03573d176d5a074bdf05"
+    },
+    {
+      "path": "运行材料/源码/main.swift",
+      "role": "runtime",
+      "bytes": 9255,
+      "sha256": "07546c3d27c1c19f44f836300bbd7c56692cc80f8b6ea256d5d5bf7592955c79"
+    },
+    {
+      "path": "运行材料/设计快照/calendar-1259-4821.png",
+      "role": "design",
+      "bytes": 388595,
+      "sha256": "9937d7071bb23789b7768a7015a98acdf1ccf4bc859fc8c2e4f7c20a4a921399"
+    },
+    {
+      "path": "运行材料/设计快照/foreground-sticker.png",
+      "role": "design",
+      "bytes": 1212074,
+      "sha256": "dd573dad563f2ebff2b1ae2e949ed8d85cf4da7780a14d0f8b7082168f4afc97"
+    },
+    {
+      "path": "运行材料/设计快照/layout.json",
+      "role": "design",
+      "bytes": 11575,
+      "sha256": "d61767d1741e3e68388b5c608dde6c5f8e17486a3f40ab5c61d1ec9b592ab3c0"
+    },
+    {
+      "path": "运行材料/设计快照/year-2026.png",
+      "role": "design",
+      "bytes": 3526,
+      "sha256": "f0ad4845ea460cb1200fc28f5dd99147cfc35a194f34a9b0fee4dc6207712964"
+    },
+    {
+      "path": "运行材料/运行说明.md",
+      "role": "documentation",
+      "bytes": 2878,
+      "sha256": "a02cb06cdbda2cef94f2df9e8e862c98bc174811ecd451b809e89b4e7014f875"
+    }
+  ]
+}

@@ -26,7 +26,22 @@ class PetShareReleaseTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         cls.addClassCleanup(directory.cleanup)
         cls.root = Path(directory.name).resolve()
-        cls.source = Path(__file__).resolve().parents[1]
+        cls.current = Path(__file__).resolve().parents[1]
+        cls.source = cls.root / "five"
+        # Exercise the standalone workflow against a five-template source
+        # fixture. The current tree intentionally needs an additional module.
+        for name in (release.ROUTES, release.MODULE,
+                     *(n for n in release.collect(cls.current) if n.startswith(release.PREFIX)),
+                     *(release.service.base(t) + "/template.json"
+                       for t in {**release.service.OLD, **release.service.NEW})):
+            path = cls.source / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(cls.current / name, path)
+        prior = b"from . import petshare\nIDS = (petshare.ID,)\n"
+        (cls.source / release.NATIVE).write_bytes(prior)
+        pin = patch.object(release, "FIVE_NATIVE", release.digest(prior))
+        pin.start()
+        cls.addClassCleanup(pin.stop)
         cls.bundle = cls.root / "stage.tar.gz"
         cls.sha = release.pack(cls.source, cls.bundle)
         cls.files, cls.descriptor = release.read_bundle(cls.bundle)
@@ -115,6 +130,35 @@ class PetShareReleaseTests(unittest.TestCase):
             release.validate({**self.files, "backend/unrelated.py": b"pass"})
         with self.assertRaisesRegex(ValueError, "wrong_petshare_descriptor"):
             release.validate({**self.files, release.DESCRIPTOR: b"{}"})
+
+    def test_standalone_does_not_ship_a_service_that_needs_christmas(self):
+        output = self.temp / "incomplete.tar.gz"
+        with self.assertRaisesRegex(ValueError, "expected_five_template_native"):
+            release.pack(self.current, output)
+        self.assertFalse(output.exists())
+        self.assertFalse(self.calls.called or self.http.called)
+
+    def test_only_exact_legacy_manifest_allows_older_helpers(self):
+        stage = self.temp / "prior-release"
+        with tarfile.open(self.bundle) as archive:
+            for member in archive:
+                path = release.safe(stage, member.name)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(archive.extractfile(member).read())
+        helper = stage / release.SCRIPT
+        manifest = stage / release.INDEX
+        def refresh():
+            index = json.loads(manifest.read_bytes())
+            index[release.SCRIPT] = release.digest(helper.read_bytes())
+            manifest.write_text(json.dumps(index, sort_keys=True))
+        helper.write_bytes(b"# historical helper\n")
+        refresh()
+        with patch.object(release, "LEGACY_INDEX", release.digest(manifest.read_bytes())):
+            self.assertEqual(release.read_bundle(stage), (self.files, self.descriptor))
+            helper.write_bytes(b"# untrusted helper\n")
+            refresh()
+            with self.assertRaisesRegex(ValueError, "installer_mismatch"):
+                release.read_bundle(stage)
 
     def test_unpacked_install_repeat_and_rollback(self):
         stage = self.temp / "stage"

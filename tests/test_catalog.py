@@ -25,10 +25,10 @@ def digest(path):
 class ReleaseCatalogTests(unittest.TestCase):
     def test_catalog_matches_version_and_canvas(self):
         items = load(ROOT / "catalog.json")["templates"]
-        self.assertEqual(len(items), 7)
+        self.assertEqual(len(items), 8)
         self.assertEqual({t["id"] for t in items}, {
             "template_1", "pets.five_pet_collage", "colorwalk_model_1", "cool_model_1",
-            "sticker_model_1", "colorwalk_model_2", "petshare_model_1",
+            "sticker_model_1", "colorwalk_model_2", "petshare_model_1", "christmas_model_1",
         })
         self.assertEqual({(ROOT / t["descriptor"]).parent for t in items},
                          {p for p in ASSETS.iterdir() if p.is_dir()})
@@ -83,7 +83,8 @@ class ReleaseCatalogTests(unittest.TestCase):
         receipts = set()
         for key, title, category in (("sticker_model_1", "镭射贴纸", "abstract"),
                                      ("colorwalk_model_2", "颜色验证码", "color"),
-                                     ("petshare_model_1", "宠物盯", "pets")):
+                                     ("petshare_model_1", "宠物盯", "pets"),
+                                     ("christmas_model_1", "圣诞限定", "christmas")):
             with self.subTest(template=key):
                 item = items[key]
                 descriptor = load(ROOT / item["descriptor"])
@@ -104,6 +105,26 @@ class ReleaseCatalogTests(unittest.TestCase):
                 for text in (key, title, item["version"], descriptor["sha256"],
                              start.strftime("%H:%M:%S"), end.strftime("%H:%M:%S")):
                     self.assertIn(text, summary)
+
+    def test_christmas_delivery_and_implementation(self):
+        root = ROOT / "templates/christmas_model_1/reference"
+        manifest = load(root / "交付校验.json")
+        self.assertEqual(digest(root / "交付清单.json").hex(), manifest["inventorySha256"])
+        assets = ASSETS / "christmas_model_1/package"
+        selected = []
+        for item in manifest["files"]:
+            key = Path(item["path"])
+            if key.parent.name == "源码":
+                path = root / "源码" / key.name
+            elif key.parent.name == "设计快照":
+                path = assets / key
+            else:
+                continue
+            self.assertEqual(digest(path).hex(), item["sha256"])
+            selected.append(key)
+        self.assertEqual(len(set(selected)), 11)
+        for name in ("ChristmasVision.swift", "ChristmasGraphics.swift"):
+            self.assertTrue((APP / "modules/local-photo-curation/ios" / name).is_file())
 
     def test_sticker_red_cover_has_its_own_receipt_after_the_ticket_version(self):
         from datetime import datetime
@@ -136,7 +157,8 @@ class ReleaseCatalogTests(unittest.TestCase):
     def test_daily_bundle_is_complete(self):
         sources, templates = read_bundle(ROOT, ROOT)
         self.assertEqual(set(templates), {"colorwalk_model_1", "cool_model_1",
-                                         "sticker_model_1", "colorwalk_model_2", "petshare_model_1"})
+                                         "sticker_model_1", "colorwalk_model_2", "petshare_model_1",
+                                         "christmas_model_1"})
         for key in templates:
             for asset in (ASSETS / key).rglob("*"):
                 if asset.is_file() and "__pycache__" not in asset.parts and asset.name != ".DS_Store":

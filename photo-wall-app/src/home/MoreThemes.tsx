@@ -21,7 +21,7 @@ const art = {
   top: require('../../assets/themes/998bd.svg'),
 };
 export type DropTheme = DailyTemplateId | 'polaroid' | 'dogs';
-type ThemeId = DropTheme | 'cats' | 'party' | 'christmas';
+type ThemeId = DropTheme | 'cats' | 'party';
 type Theme = { id: ThemeId; title: string; english: string; category: string; count: number; background: string; darkText?: boolean };
 export const dailyThemes = {
   colorwalk_model_1: { title: '色彩漫步', english: 'ColorWalk', category: 'color', count: 10, background: '#f6f6c9', darkText: true },
@@ -29,6 +29,7 @@ export const dailyThemes = {
   colorwalk_model_2: { title: '颜色验证码', english: 'Color CAPTCHA', category: 'color', count: 10, background: '#b9d8ff', darkText: true },
   sticker_model_1: { title: '镭射贴纸', english: 'Holo Stickers', category: 'abstract', count: 5, background: '#dcd4ff', darkText: true },
   petshare_model_1: { title: '宠物盯', english: 'Pet Stare', category: 'pets', count: 9, background: '#f2ef8b', darkText: true },
+  christmas_model_1: { title: '圣诞限定', english: 'Christmas', category: 'christmas', count: 9, background: '#000000' },
 } satisfies Record<DailyTemplateId, Omit<Theme, 'id'>>;
 const themes: Theme[] = [
   ...(Object.keys(dailyThemes) as DailyTemplateId[]).map(id => ({ id, ...dailyThemes[id] })),
@@ -36,7 +37,6 @@ const themes: Theme[] = [
   { id: 'polaroid', title: '宝丽来拍立得', english: 'Polariod', category: 'polaroid', count: 8, background: '#1a1a1a' },
   { id: 'party', title: '好友聚会', english: 'Party with Friend', category: 'party', count: 12, background: '#1a1a1a' },
   { id: 'dogs', title: '宠物&儿童', english: 'Pets & Kids', category: 'pets', count: 5, background: '#b8da5a', darkText: true },
-  { id: 'christmas', title: '圣诞限定', english: 'Christmas', category: 'christmas', count: 36, background: '#000000' },
 ];
 const categories = [
   ['all', '全部 All'], ['color', '颜色 Color'], ['abstract', '抽象 Abstract'], ['christmas', '圣诞 Christmas'],
@@ -128,7 +128,7 @@ function Cover({ id }: { id: ThemeId }) {
     {id === 'cats' && <><Picture source={art.leather} x={63.995} y={-33.1515} w={50.603} h={70.445} rotate="104deg" flip /><View style={{ position: 'absolute', left: -15, top: 42, width: 63, height: 63, overflow: 'hidden' }}><Picture source={art.cat} x={-4.908} y={0} w={67.221} h={63} /></View><Picture source={art.heart} x={62.22} y={40.5225} w={54.119} h={50.056} rotate="-8deg" /><View style={{ position: 'absolute', left: 117, top: 43, width: 65, height: 65, overflow: 'hidden' }}><Picture source={art.catTwo} x={0} y={1.5535} w={66.807} h={63.4465} /></View><Picture source={art.zipper} x={136.027} y={-8.899} w={34.062} h={50.797} rotate="38deg" flip /></>}
     {id === 'polaroid' && <><Polaroid back /><Polaroid /></>}
     {id === 'party' && <Image source={art.party} contentFit="cover" style={StyleSheet.absoluteFillObject} />}
-    {id === 'christmas' && <><Picture source={homeArt.theme} x={-108} y={-36} w={326} h={183} /><Picture source={homeArt.tree} x={55.895} y={64.415} w={24.914} h={32.218} rotate="-125.78deg" /><Picture source={homeArt.snowman} x={17} y={61} w={20} h={32} /><Picture source={homeArt.cookie} x={127.422} y={60.8625} w={29.056} h={31.075} rotate="-26.62deg" /><Picture source={homeArt.bells} x={95} y={-7} w={41} h={42} /></>}
+    {id === 'christmas_model_1' && <><Picture source={homeArt.theme} x={-108} y={-36} w={326} h={183} /><Picture source={homeArt.tree} x={55.895} y={64.415} w={24.914} h={32.218} rotate="-125.78deg" /><Picture source={homeArt.snowman} x={17} y={61} w={20} h={32} /><Picture source={homeArt.cookie} x={127.422} y={60.8625} w={29.056} h={31.075} rotate="-26.62deg" /><Picture source={homeArt.bells} x={95} y={-7} w={41} h={42} /></>}
     {id === 'dogs' && <><Picture source={art.lines} x={21} y={33} w={130} h={52} /><Picture source={art.star} x={109} y={-10} w={92} h={68} /><View style={{ position: 'absolute', left: 8.713, top: -20.287, width: 80.696, height: 80.696, overflow: 'hidden', transform: [{ rotate: '45deg' }] }}><Image source={art.dog} contentFit="fill" style={{ position: 'absolute', left: 10.15, top: 0, width: 61.07, height: 80.712, transform: [{ scaleX: -1 }, { scaleY: -1 }] }} /></View><Picture source={art.dogTwo} x={106.084} y={33} w={69.055} h={121} /><Picture source={art.bubble} x={0} y={54} w={59} h={72} rotate="180deg" flip /></>}
   </>;
 }
@@ -144,7 +144,7 @@ export function MoreThemes({ preview = false, onDrop, busy = false, loading = bu
     <ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={s.tabs}>{categories.map(([id, label]) => <Pressable key={id} accessibilityRole="button" accessibilityState={{ selected: category === id }} onPress={() => setCategory(id)} style={[s.tab, category !== id && { opacity: id === 'all' ? 0.7 : 0.6 }]}><Text style={s.tabText}>{label}</Text></Pressable>)}</ScrollView>
     <View style={s.grid}>{rows.map(row => <View key={row[0].id} style={s.gridRow}>
       {row.map(({ id, title, english, background, count, darkText }) => {
-        const available = id !== 'cats' && id !== 'party' && id !== 'christmas';
+        const available = id !== 'cats' && id !== 'party';
         const pending = loading && activeTheme === id;
         return <View key={id} style={{ width: cardWidth, height: 188 * scale }}>
           <View style={{ width: 179, height: 188, transformOrigin: 'top left', transform: [{ scale }] }}>

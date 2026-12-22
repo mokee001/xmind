@@ -70,7 +70,7 @@ class DailyTemplateTests(unittest.TestCase):
         self.assertEqual({row["id"]: (row["theme"], row["category"]) for row in catalog["templates"]},
                          {"colorwalk_model_1": ("daily", "color"), "cool_model_1": ("daily", "abstract"),
                           "colorwalk_model_2": ("daily", "color"), "sticker_model_1": ("daily", "abstract"),
-                          "petshare_model_1": ("pets", "pets")})
+                          "petshare_model_1": ("pets", "pets"), "christmas_model_1": ("daily", "christmas")})
         result = self.client.post(routes.ROUTE, json=dict(device_id="test-device", selection_contract="contract",
             daily_template="cool_model_1", task_id="task-2"))
         self.assertEqual(result.status_code, 403)

@@ -86,6 +86,15 @@ def check_native_packages(sources, app):
         expected = native.validate(files)
         for template, info in expected.items():
             prefix = native.base(template) + "/package/"
+            if template == native.CHRISTMAS:
+                design = native.christmas_release().DESIGN
+                layout = json.loads(files[design + "layout.json"])
+                require(layout["templateID"] == template and layout["version"] == info["packageVersion"]
+                        and [layout["canvasWidth"], layout["canvasHeight"]] == info["canvas"]
+                        and all(design + layout[key] in files
+                                for key in ("calendarAsset", "yearAsset", "foregroundAsset")),
+                        "christmas_source_mismatch")
+                continue
             if template == native.PET:
                 spec = json.loads(files[prefix + "manifest.json"])
                 config = json.loads(files[prefix + "config/template.json"])
@@ -177,7 +186,8 @@ def check_catalog(catalog, expected):
         seen.add(template)
         require(row.get("qualified") is True and row.get("readiness") == "ready"
                 and row.get("available", True) is True, "template_not_ready: " + template)
-        require(all(row.get(k) == expected[template][k] for k in
+        require((template != native.CHRISTMAS or row.get("title") == expected[template]["title"])
+                and all(row.get(k) == expected[template][k] for k in
                     ("packageVersion", "sha256", "contract", "theme", "category", "renderer", "canvas"))
                 and [row.get("width"), row.get("height")] == expected[template]["canvas"],
                 "catalog_package_mismatch: " + template)
@@ -311,9 +321,14 @@ def install(bundle, app=Path("/opt/photowall/app")):
     (backup / "new-files.json").write_text(json.dumps([str(p.relative_to(app)) for p in sources if previous[p] is None]))
     replaced = []
     try:
-        for path, data in sources.items():
+        # Stage assets and dependencies first, then enable the native handlers
+        # and finally any new daily route or gateway registration.
+        last = {app / native.NATIVE: 1, app / native.ROUTES: 2, gateway: 3}
+        for path in sorted(sources, key=lambda path: last.get(path, 0)):
+            data = sources[path]
             replace_file(path, data, previous[path])
             replaced.append(path)
+        require(all(path.read_bytes() == data for path, data in sources.items()), "post_write_mismatch")
         restart_and_wait(expected)
         check_live_model(app)
     except BaseException:

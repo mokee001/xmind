@@ -1,4 +1,4 @@
-"""Add the three native templates to a selection service with the two original templates.
+"""Add four native templates to a selection service with the two original templates.
 
 pack and verify run offline. install and rollback use only the local health and
 catalog GET endpoints, and restart photowall-selection. No generation or model
@@ -37,10 +37,12 @@ OLD = {"colorwalk_model_1": ("color", "cloud-png"), "cool_model_1": ("abstract",
 NEW = {STICKER: ("abstract", "ios-sticker"), GRID: ("color", "ios-color-grid")}
 # Keep OLD + NEW as the exact four-template baseline used by install_petshare.py.
 PET = "petshare_model_1"
-EXTENSIONS = {**NEW, PET: ("pets", "ios-pet-stare")}
+CHRISTMAS = "christmas_model_1"
+EXTENSIONS = {**NEW, PET: ("pets", "ios-pet-stare"), CHRISTMAS: ("christmas", "ios-christmas")}
 PET_MODULE = "backend/petshare.py"
-MODULES = (NATIVE, ROUTES, PET_MODULE)
-HELPERS = (SCRIPT, "install_petshare.py")
+CHRISTMAS_MODULE = "backend/christmas.py"
+MODULES = (NATIVE, ROUTES, PET_MODULE, CHRISTMAS_MODULE)
+HELPERS = (SCRIPT, "install_petshare.py", "install_christmas.py")
 # Freeze the designer-supplied inventory as well as the enclosing ZIP identity.
 # Nothing discovered in an unlisted folder gets added to the upload.
 ORIGINAL = {
@@ -78,10 +80,25 @@ def safe(root, name):
     return candidate
 
 
-def collect(root):
-    """Read only the required Python modules and the three isolated deliverable folders."""
+def christmas_release():
+    # install_petshare.py also ships this helper in four-to-five releases.
+    # Those bundles still work without the Christmas installer beside it.
+    if __package__:
+        from . import install_christmas
+    else:
+        import install_christmas
+    return install_christmas
+
+
+def collect(root, *, packaged=False):
+    """Do not ship the Christmas desktop launcher, binary, source or test inputs."""
     files = {}
     for template in EXTENSIONS:
+        if template == CHRISTMAS and not packaged:
+            christmas = christmas_release()
+            for name in (christmas.DESCRIPTOR, *christmas.ASSETS):
+                files[name] = safe(root, name).read_bytes()
+            continue
         folder = safe(root, base(template))
         require(folder.is_dir(), "missing_template_folder")
         for path in folder.rglob("*"):
@@ -115,8 +132,10 @@ def validate(files):
     else:
         import install_petshare as pet
     pet_files = {k: v for k, v in files.items() if k in (NATIVE, PET_MODULE) or k.startswith(pet.PREFIX)}
-    expected = {PET: pet.validate(pet_files)}
-    names = {ROUTES, *pet_files}
+    christmas = christmas_release()
+    christmas_files = {k: v for k, v in files.items() if k in christmas.FILES}
+    expected = {PET: pet.validate(pet_files), CHRISTMAS: christmas.validate(christmas_files)}
+    names = {ROUTES, *pet_files, *christmas_files}
     for template, (version, manifest_name, fingerprint, archive_hash) in ORIGINAL.items():
         prefix = base(template) + "/package/"
         info_name = base(template) + "/template.json"
@@ -152,6 +171,7 @@ def pack(root, output):
     files.update({name: Path(__file__).with_name(name).read_bytes() for name in HELPERS})
     index = {name: digest(data) for name, data in sorted(files.items())}
     files[INDEX] = (json.dumps(index, ensure_ascii=False, indent=2) + "\n").encode()
+    require(len(files) <= 64 and sum(map(len, files.values())) < LIMIT, "oversized_release")
     # Write no host timestamps, absolute names, UID/GID, extended attributes or owner names.
     with Path(output).open("xb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as gz:
         with tarfile.open(mode="w", fileobj=gz) as archive:
@@ -166,7 +186,7 @@ def pack(root, output):
 def read_bundle(bundle):
     path = Path(bundle).resolve()
     if path.is_dir():
-        files = collect(path)
+        files = collect(path, packaged=True)
         for name in (*HELPERS, INDEX):
             files[name] = safe(path, name).read_bytes()
     else:
@@ -208,7 +228,8 @@ def check_catalog(payload, expected):
         seen.add(template)
         require(row.get("qualified") is True and row.get("available") is True
                 and row.get("readiness") == "ready", "template_not_ready:" + template)
-        require(all(row.get(k) == expected[template][k] for k in
+        require((template != CHRISTMAS or row.get("title") == expected[template]["title"])
+                and all(row.get(k) == expected[template][k] for k in
                     ("theme", "category", "contract", "packageVersion", "renderer", "sha256", "canvas"))
                 and [row.get("width"), row.get("height")] == [1800, 2400], "wrong_template_version:" + template)
 
@@ -247,9 +268,11 @@ def replace(path, data, meta):
             name.unlink(missing_ok=True)
 
 
-def previous_catalog(app, *, include_petshare=False):
+def previous_catalog(app, *, include_petshare=False, include_christmas=False):
     expected = {}
-    for template in {**OLD, **(EXTENSIONS if include_petshare else NEW)}:
+    for template in {**OLD, **EXTENSIONS}:
+        if (template == PET and not include_petshare) or (template == CHRISTMAS and not include_christmas):
+            continue
         path = safe(app, base(template) + "/template.json")
         if template in OLD or path.exists():
             expected[template] = descriptor(template, path.read_bytes())
@@ -310,7 +333,8 @@ def rollback(backup, app=APP):
     record = json.loads(safe(backup, "restore.json").read_bytes())
     # Older extensions had no kind. The standalone Pet Stare delta shares the
     # backup location but must use its own stricter baseline and idle checks.
-    if any(n == PET_MODULE or n.startswith(base(PET) + "/") for n in record["changes"]):
+    if any(n in (PET_MODULE, CHRISTMAS_MODULE) or n.startswith((base(PET) + "/", base(CHRISTMAS) + "/"))
+           for n in record["changes"]):
         require(record.get("kind") == INDEX, "not_daily_extension_backup")
     restore(app, backup, record["changes"], record["catalog"])
 
@@ -322,7 +346,7 @@ def install(bundle, app=APP, baseline=BASELINE):
     require(all(safe(app, name).is_file() for name in (ROUTES, "backend/selection_gateway.py")),
             "existing_selection_required")
     original = digest(safe(app, ROUTES).read_bytes())
-    previous = previous_catalog(app, include_petshare=True)
+    previous = previous_catalog(app, include_petshare=True, include_christmas=True)
     expected = {**previous, **added}
     # Write the route last, after all modules and template data on which it depends.
     changes = {}

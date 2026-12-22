@@ -6,6 +6,7 @@ export const dailyModeByTemplate = {
   colorwalk_model_2: 'colorwalk_model_2',
   sticker_model_1: 'sticker_model_1',
   petshare_model_1: 'petshare_model_1',
+  christmas_model_1: 'christmas_model_1',
 } as const;
 export type DailyTemplateId = keyof typeof dailyModeByTemplate;
 export type DailyTemplateMode = (typeof dailyModeByTemplate)[DailyTemplateId];
@@ -21,6 +22,6 @@ export function dailyModeForTemplate(template?: string): DailyTemplateMode | und
 }
 
 export function generationBudgetMs(mode: string) {
-  return mode === 'colorwalk_model_2' || mode === 'sticker_model_1' || mode === 'petshare_model_1'
+  return mode === 'colorwalk_model_2' || mode === 'sticker_model_1' || mode === 'petshare_model_1' || mode === 'christmas_model_1'
     ? 1_800_000 : 600_000;
 }

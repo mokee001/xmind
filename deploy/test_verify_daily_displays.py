@@ -122,6 +122,32 @@ class DisplayProofTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "revisions disagree"):
             self.check(template)
 
+    def test_christmas_requires_its_own_task_and_hardware_ack(self):
+        template = "christmas_model_1"
+        record = self.single(template, "圣诞限定")
+        proof = self.check(template)[template]
+        self.assertEqual((proof["task"], proof["revision"]), (record["taskId"], record["revision"]))
+        self.events[-1]["templateId"] = "petshare_model_1"
+        with self.assertRaisesRegex(ValueError, "different template"):
+            self.check(template)
+        self.events[-1]["templateId"] = template
+        self.events[-1]["revision"] = "another-publication"
+        with self.assertRaisesRegex(ValueError, "revisions disagree"):
+            self.check(template)
+
+    def test_christmas_requires_an_opaque_full_size_poster(self):
+        template = "christmas_model_1"
+        self.single(template, "圣诞限定")
+        with Image.open(self.images[0]) as poster:
+            image = poster.convert("RGBA")
+        image.crop((0, 0, 1800, 2399)).save(self.images[0])
+        with self.assertRaisesRegex(ValueError, "1800×2400 PNG"):
+            self.check(template)
+        image.putpixel((900, 1200), (34, 55, 99, 254))
+        image.save(self.images[0])
+        with self.assertRaisesRegex(ValueError, "fully opaque"):
+            self.check(template)
+
     def test_color_captcha_requires_opaque_pixels_including_interior(self):
         template = "colorwalk_model_2"
         record = self.single(template, "颜色验证码")

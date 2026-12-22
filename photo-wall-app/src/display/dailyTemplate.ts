@@ -5,6 +5,7 @@ import { preferredAlbumIds, preferredCollectionIds, preferenceFilters, preferenc
 import { selectionContract } from './recognizedContent';
 import { syncRecognizedAlbum } from './syncRecognizedAlbum';
 import type { DailyTemplateId } from './dailyTemplateModes';
+import { loadProfile } from '../home/profileStorage';
 
 export type { DailyTemplateId } from './dailyTemplateModes';
 
@@ -34,9 +35,18 @@ export async function prepareDailyTemplate(binding: Binding, signal: AbortSignal
     maxPages: 1, maxUploads: 12, pageSize: 24,
   });
   if (signal.aborted) throw new Error('本次投屏已暂停，可稍后继续');
+  // Local rendering input only. Read the active account at render time; never
+  // include it in photo sync, progress, the journal or the returned wall.
+  let christmasNickname: string | undefined;
+  if (template === 'christmas_model_1') {
+    const profile = await loadProfile(phone).catch(() => null);
+    christmasNickname = typeof profile?.nickname === 'string' ? profile.nickname.trim() : '';
+    if (signal.aborted) throw new Error('本次投屏已暂停，可稍后继续');
+  }
   onGeneration?.();
   const wall = await generateDailyTemplate(binding.apiBase, binding.accountToken, progress, {
     template: 'auto', daily_template: template, task_id: taskId, device_id: binding.deviceId,
+    ...(christmasNickname !== undefined ? { christmasNickname } : {}),
     selection_contract: selectionContract, selection_sources: preferenceSources(preferences),
     ...preferenceFilters(preferences), exclude_filters: [], deadlineAt,
   }, signal);

@@ -14,7 +14,7 @@ import { DropCalendar } from './DropCalendar';
 import { FixedNavigation } from '../components/FixedNavigation';
 import { DisplayProgress } from './DisplayProgress';
 import type { DisplayStatus } from '../display/displayStatus';
-import { MoreThemes, type DropTheme } from './MoreThemes';
+import { dailyThemes, MoreThemes, type DropTheme } from './MoreThemes';
 import { dailyTemplateForMode } from '../display/dailyTemplateModes';
 import { StatusBar } from 'expo-status-bar';
 import { Avatar, DefaultAvatar } from './DefaultAvatar';
@@ -48,6 +48,7 @@ function readNickname() {
 
 
 function ThemeCard() {
+  const theme = dailyThemes.christmas_model_1;
   const [width, setWidth] = useState(383);
   const scale = width / 383;
   return <View onLayout={event => setWidth(event.nativeEvent.layout.width)} style={[s.theme, { height: 255 * scale }]}>
@@ -59,8 +60,8 @@ function ThemeCard() {
       <Image source={a.tree} style={{ position: 'absolute', left: 129.5, top: 173.28, width: 45.779, height: 59.2, transform: [{ rotate: '-125.78deg' }] }} />
       <Image source={a.snowman} style={{ position: 'absolute', left: 14, top: 132, width: 36, height: 58 }} />
       <LinearGradient colors={['#14141800', '#141418']} style={{ position: 'absolute', top: 55, width: 383, height: 200 }} />
-      <View style={s.themeTop}><View style={s.themeDate}><Text style={s.black}>10</Text><Text style={s.monthDark}>DEC</Text></View><View><Text style={s.bold14}>即将上线</Text><Text style={s.pics}>36 pics</Text></View></View>
-      <View style={s.themeCaption}><Text style={s.bold14}>圣诞特别限定</Text><Text style={s.caption}>Specia Christmas Themes 4U</Text></View>
+      <View style={s.themeTop}><View style={s.themeDate}><Text style={s.black}>10</Text><Text style={s.monthDark}>DEC</Text></View><Text style={s.pics}>{theme.count} pics</Text></View>
+      <View style={s.themeCaption}><Text style={s.bold14}>{theme.title}</Text><Text style={s.caption}>{theme.english}</Text></View>
     </View>
   </View>;
 }

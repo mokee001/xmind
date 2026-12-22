@@ -26,7 +26,7 @@ enum DailyTemplateRunner {
   }
 
   private static let nativeVersions = ["sticker_model_1": "0.2.5", "colorwalk_model_2": "0.3.3",
-                                       "petshare_model_1": "0.3.0"]
+                                       "petshare_model_1": "0.3.0", "christmas_model_1": "1.0.0"]
 
   private static func digest(_ data: Data) -> String {
     SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
@@ -51,17 +51,45 @@ enum DailyTemplateRunner {
     let id, key, kind, sha256: String
   }
 
+  private static func christmasArtwork(_ plan: [String: Any], materials: [String: [String: Data]],
+                                       layers: [String: Data], nickname: String) throws -> Data {
+    guard plan["version"] as? String == nativeVersions["christmas_model_1"],
+          let slots = plan["slots"] as? [String: [String: Any]],
+          slots.count <= 9, materials["asset"]?.count == 4,
+          slots.count == (materials["source"]?.count ?? 0)
+    else { throw failure("模板任务不匹配，请重新生成") }
+    var processed = [String: Data]()
+    for (slot, entry) in slots {
+      try Task.checkCancellation()
+      guard let pid = entry["candidate_id"] as? String, let raw = materials["source"]?[pid],
+            let expected = entry["processedSHA256"] as? String, let subject = entry["hasSubject"] as? Bool
+      else { throw failure("模板任务不匹配，请重新生成") }
+      // On a resumed job, rebuild any missing local layer from its verified source.
+      var bytes = layers[expected]
+      if bytes == nil {
+        let reply = try ChristmasTemplate.process(raw, spec: ["slot": slot, "hasSubject": subject])
+        if let png = reply["png"] as? String { bytes = Data(base64Encoded: png) }
+      }
+      guard let bytes, digest(bytes) == expected else { throw failure("画面资源读取失败，请重试") }
+      processed[slot] = bytes
+    }
+    return try ChristmasTemplate.render(plan: plan, assets: materials["asset"] ?? [:],
+                                        processed: processed, nickname: nickname)
+  }
+
   private static func nativeArtwork(_ composition: Data, template: String,
+                                    layers: [String: Data], nickname: String,
                                     download: (String) async throws -> Data) async throws -> Data {
     guard let record = try JSONSerialization.jsonObject(with: composition) as? [String: Any],
           let plan = record["plan"] as? [String: Any],
           let entries = record["files"] as? [[String: Any]],
-          template == "petshare_model_1" ? (0...9).contains(entries.count) : (1...16).contains(entries.count)
+          (template == "christmas_model_1" ? 4...13 : (template == "petshare_model_1" ? 0...9 : 1...16)).contains(entries.count)
     else { throw failure("模板任务不匹配，请重新生成") }
     let planData = try JSONSerialization.data(withJSONObject: plan)
     let files = try JSONDecoder().decode([Material].self, from: JSONSerialization.data(withJSONObject: entries))
     let sticker = template == "sticker_model_1"
-    let allowed = sticker ? ["asset", "processed"] : ["source"]
+    let allowed = template == "christmas_model_1" ? ["asset", "source"]
+      : (sticker ? ["asset", "processed"] : ["source"])
     var ids = Set<String>()
     var materials: [String: [String: Data]] = [:]
     // File names are opaque map keys, never filesystem paths or URL components.
@@ -82,6 +110,9 @@ enum DailyTemplateRunner {
           return try StickerTemplate.render(plan: plan, assets: materials["asset"] ?? [:],
                                             processed: materials["processed"] ?? [:])
         }
+        if template == "christmas_model_1" {
+          return try christmasArtwork(plan, materials: materials, layers: layers, nickname: nickname)
+        }
         if template == "petshare_model_1" {
           guard plan["version"] as? String == nativeVersions[template] else {
             throw failure("模板任务不匹配，请重新生成")
@@ -97,7 +128,7 @@ enum DailyTemplateRunner {
   private static func run(base: String, token: String, body: String,
                           progress: AsyncStream<String>.Continuation) async throws -> [String: String] {
     guard let root = URL(string: base), root.scheme == "https", root.host == "api.mokeedesign.cn",
-          !token.isEmpty, let payload = try JSONSerialization.jsonObject(with: Data(body.utf8)) as? [String: Any],
+          !token.isEmpty, var payload = try JSONSerialization.jsonObject(with: Data(body.utf8)) as? [String: Any],
           let template = payload["daily_template"] as? String,
           ["colorwalk_model_1", "cool_model_1"].contains(template) || nativeVersions[template] != nil
     else { throw failure("请先连接设备后再生成") }
@@ -136,8 +167,13 @@ enum DailyTemplateRunner {
       return job
     }
     let petshare = template == "petshare_model_1"
-    progress.yield(petshare ? "正在为宠物盯准备照片…" : "正在为日常模板准备照片…")
-    var job = try decode(await request(route, body: Data(body.utf8)))
+    let christmas = template == "christmas_model_1"
+    // Profile text is only used by the local renderer. Do not add it to a cloud job.
+    let nickname = payload.removeValue(forKey: "christmasNickname") as? String ?? ""
+    var layers = [String: Data]()
+    progress.yield(christmas ? "正在为圣诞限定准备照片…" : (petshare ? "正在为宠物盯准备照片…" : "正在为日常模板准备照片…"))
+    let requestData = try JSONSerialization.data(withJSONObject: payload)
+    var job = try decode(await request(route, body: requestData))
     guard let jobID = job["job_id"] as? String, jobID.count == 64, jobID.allSatisfy(\.isHexDigit)
     else { throw failure("模板任务不匹配，请重新生成") }
     let jobURL = route.appendingPathComponent(jobID)
@@ -150,12 +186,13 @@ enum DailyTemplateRunner {
         let png: Data
         if expectedVersion != nil {
           switch template {
+          case "christmas_model_1": progress.yield("正在合成圣诞月历…")
           case "petshare_model_1": progress.yield("正在合成宠物盯画面…")
           case "sticker_model_1": progress.yield("正在合成贴纸画面…")
           default: progress.yield("正在按颜色选片并生成画面…")
           }
           let composition = try await request(jobURL.appendingPathComponent("composition"))
-          png = try await nativeArtwork(composition, template: template) { id in
+          png = try await nativeArtwork(composition, template: template, layers: layers, nickname: nickname) { id in
             try await request(jobURL.appendingPathComponent("material").appendingPathComponent(id))
           }
         } else {
@@ -172,25 +209,38 @@ enum DailyTemplateRunner {
         if expectedVersion != nil {
           let action = next["action"] as? String
           let sticker = template == "sticker_model_1"
-          let evidenceAction = petshare ? "petshare-evidence" : (sticker ? "sticker-evidence" : "captcha-evidence")
+          let evidenceAction = christmas ? "christmas-evidence" : petshare ? "petshare-evidence" : (sticker ? "sticker-evidence" : "captcha-evidence")
           let spec: Data?
-          if sticker, action == "sticker-process", let request = next["spec"] as? [String: Any] {
+          if christmas, action == "christmas-process", let request = next["spec"] as? [String: Any] {
+            progress.yield("正在处理圣诞照片…")
+            spec = try JSONSerialization.data(withJSONObject: request)
+          } else if sticker, action == "sticker-process", let request = next["spec"] as? [String: Any] {
             progress.yield("正在处理贴纸照片…")
             spec = try JSONSerialization.data(withJSONObject: request)
           } else if action == evidenceAction {
             let index = (job["completed_count"] as? Int ?? 0) + 1
             let count = job["candidate_count"] as? Int ?? 0
             switch template {
+            case "christmas_model_1": progress.yield("正在分析圣诞照片（\(index)/\(count)）…")
             case "petshare_model_1": progress.yield("正在识别猫狗照片（\(index)/\(count)）…")
             case "sticker_model_1": progress.yield("正在分析贴纸照片（\(index)/\(count)）…")
             default: progress.yield("正在分析颜色照片（\(index)/\(count)）…")
             }
             spec = nil
           } else { throw failure("照片处理任务不匹配，请重试") }
-          result = try await nativeWork {
+          let evidence = try await nativeWork {
             do {
               var reply: [String: Any]
-              if let spec {
+              if christmas {
+                if let spec {
+                  guard let request = try JSONSerialization.jsonObject(with: spec) as? [String: Any]
+                  else { throw failure("照片处理任务不匹配，请重试") }
+                  reply = try ChristmasTemplate.process(data, spec: request)
+                } else {
+                  reply = try ChristmasTemplate.analyze(data)
+                }
+                reply["sha256"] = digest(data)
+              } else if let spec {
                 guard let request = try JSONSerialization.jsonObject(with: spec) as? [String: Any]
                 else { throw failure("照片处理任务不匹配，请重试") }
                 let (png, meta) = try StickerTemplate.process(data, request: request)
@@ -207,6 +257,23 @@ enum DailyTemplateRunner {
               return try JSONSerialization.data(withJSONObject: reply)
             } catch is CancellationError { throw CancellationError() }
             catch { throw failure("照片分析暂未完成，请重试") }
+          }
+          // Keep processed photography local. Only report its digest and luminance.
+          if christmas, spec != nil {
+            guard var receipt = try JSONSerialization.jsonObject(with: evidence) as? [String: Any]
+            else { throw failure("照片处理任务不匹配，请重试") }
+            if let encoded = receipt.removeValue(forKey: "png") as? String {
+              guard let bytes = Data(base64Encoded: encoded), !bytes.isEmpty else {
+                throw failure("画面资源读取失败，请重试")
+              }
+              let key = digest(bytes)
+              if layers.count >= 12 { layers.removeAll(keepingCapacity: true) }
+              layers[key] = bytes
+              receipt["processedSHA256"] = key
+            }
+            result = try JSONSerialization.data(withJSONObject: receipt)
+          } else {
+            result = evidence
           }
           type = "application/json"
         } else if next["action"] as? String == "color-evidence" {
@@ -229,6 +296,7 @@ enum DailyTemplateRunner {
           throw failure("照片处理任务不匹配，请重试")
         }
         switch template {
+        case "christmas_model_1": progress.yield("正在为圣诞限定选片…")
         case "petshare_model_1": progress.yield("正在为宠物盯选片…")
         case "sticker_model_1": progress.yield("正在为贴纸选片…")
         case "cool_model_1": progress.yield("云端正在为抽象模板选片…")

@@ -1,0 +1,84 @@
+{
+  "format": "echoo-creator-handoff-v1",
+  "template": {
+    "id": "christmas_model_1",
+    "name": "christmas_model_1",
+    "theme": "daily",
+    "version": "1.0.0",
+    "author": "EchO0o"
+  },
+  "files": [
+    {
+      "path": "模板说明.md",
+      "role": "documentation"
+    },
+    {
+      "path": "设计来源.md",
+      "role": "documentation"
+    },
+    {
+      "path": "运行材料/运行说明.md",
+      "role": "documentation"
+    },
+    {
+      "path": "运行材料/接入说明.md",
+      "role": "documentation"
+    },
+    {
+      "path": "测试结果/测试记录.md",
+      "role": "test"
+    },
+    {
+      "path": "Start.command",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/EchooChristmas",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/源码/Calendar.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/源码/Vision.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/源码/Compose.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/源码/Graphics.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/源码/Selection.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/源码/Fallback.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/源码/main.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/设计快照/calendar-1259-4821.png",
+      "role": "design"
+    },
+    {
+      "path": "运行材料/设计快照/foreground-sticker.png",
+      "role": "design"
+    },
+    {
+      "path": "运行材料/设计快照/year-2026.png",
+      "role": "design"
+    },
+    {
+      "path": "运行材料/设计快照/layout.json",
+      "role": "design"
+    }
+  ]
+}
