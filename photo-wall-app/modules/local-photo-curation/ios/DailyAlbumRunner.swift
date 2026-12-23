@@ -22,7 +22,7 @@ struct DailyAlbumResult: Sendable {
 // The coordinate and source bytes of a local original stay in this process.
 @available(iOS 17, *)
 enum DailyAlbumRunner {
-  static let templates = ["traveljournal_model_1", "calendar_model_1", "dailylife_model_1"]
+  static let templates = ["traveljournal_model_1", "calendar_model_1", "dailylife_model_1", "go_model_1"]
   typealias Fetch = (String, Data?, String) async throws -> Data
 
   private struct Source: Decodable {
@@ -93,7 +93,7 @@ enum DailyAlbumRunner {
 
   // PhotoKit is intentionally called away from MainActor. A new edit must not replace
   // a previously admitted photo. Use the admitted export if that revision is unavailable.
-  private static func localPhoto(_ source: Source, _ lookup: [String: String], travel: Bool) throws -> LocalPhoto? {
+  private static func localPhoto(_ source: Source, _ lookup: [String: String], travel: Bool, go: Bool) throws -> LocalPhoto? {
     for ref in source.keys {
       guard let id = lookup[ref.key], let asset = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject,
             asset.mediaType == .image, !asset.isHidden, !asset.mediaSubtypes.contains(.photoScreenshot),
@@ -112,9 +112,10 @@ enum DailyAlbumRunner {
       try Task.checkCancellation()
       guard let bytes else { continue }
       let coordinate = travel ? asset.location?.coordinate : nil
-      let screenshot = travel && PHAssetResource.assetResources(for: asset).contains { resource in
+      let screenshot = (travel || go) && PHAssetResource.assetResources(for: asset).contains { resource in
         let name = resource.originalFilename.lowercased()
-        return ["screenshot", "屏幕快照", "截屏"].contains(where: name.contains)
+        let markers = go ? ["screenshot", "screen shot", "截图", "屏幕快照", "截屏"] : ["screenshot", "屏幕快照", "截屏"]
+        return markers.contains(where: name.contains)
       }
       return LocalPhoto(data: bytes, date: asset.creationDate, latitude: coordinate?.latitude,
                         longitude: coordinate?.longitude, screenshot: screenshot)
@@ -156,7 +157,9 @@ enum DailyAlbumRunner {
       guard source.id.count == 64, source.id.allSatisfy(\.isHexDigit), mapping[source.id] == nil else { throw Invalid() }
       progress.yield("正在读取日常照片（\(n + 1)/\(info.sources.count)）…")
       trace.mark("read", n + 1)
-      let local = try autoreleasepool { try localPhoto(source, lookup, travel: template == "traveljournal_model_1") }
+      let local = try autoreleasepool {
+        try localPhoto(source, lookup, travel: template == "traveljournal_model_1", go: template == "go_model_1")
+      }
       let bytes: Data
       if let local { bytes = local.data; originals += 1 }
       else {
@@ -196,7 +199,13 @@ enum DailyAlbumRunner {
       artwork = try DailyLifeTemplate.render(photos: photos, assets: assets, plan: response)
     } else {
       let result: DailyAlbumResult
-      if template == "traveljournal_model_1" {
+      if template == "go_model_1" {
+        do {
+          result = try GoTemplate.render(photos: photos, assets: assets, progress: report)
+        } catch is GoError {
+          throw Invalid()
+        }
+      } else if template == "traveljournal_model_1" {
         #if ECHOO_TRAVEL_APPLE_LOOKUP
         let allowLookup = true
         #else

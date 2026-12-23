@@ -1,4 +1,4 @@
-"""Three daily themes share authorization but keep independent selection contracts."""
+"""Native album themes share authorization but keep independent selection contracts."""
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -88,6 +88,61 @@ class AlbumTests(unittest.TestCase):
         final = self.post(job, "artwork", content=self.png())
         self.assertEqual(final, self.start(album.TRAVEL))
         self.assertEqual(final["wall"]["photoIDs"], sorted(keys))
+
+    def test_go_frozen_handoff_matches_native_assets(self):
+        reference = IOS.parents[3] / "templates/go_model_1/reference"
+        if not reference.is_dir():
+            reference = IOS.parents[4] / "templates/go_model_1/reference"
+        verification = json.loads((reference / "交付校验.json").read_bytes())
+        self.assertEqual(sha256((reference / "交付清单.json").read_bytes()).hexdigest(),
+                         verification["inventorySha256"])
+        assets = album.manifest(album.GO)
+        confirmed = set()
+        for row in verification["files"]:
+            rel = Path(row["path"])
+            if rel.name in assets:
+                self.assertEqual(assets[rel.name], row["sha256"])
+                confirmed.add(rel.name)
+            elif rel.suffix == ".py":
+                self.assertEqual(sha256((reference / rel).read_bytes()).hexdigest(), row["sha256"])
+        self.assertEqual(confirmed, set(assets))
+        self.assertEqual(len(assets), 8)
+        actual = {p.name for p in (IOS / "Resources").glob("go_model_1--*")}
+        expected = {"go_model_1--" + k + (".bin" if k.endswith(".png") else "") for k in assets}
+        self.assertEqual(actual, expected)
+
+    def test_go_standard_and_replacement(self):
+        keys = self.seed(2)
+        job = self.start(album.GO)
+        report = dict(candidateCount=2, qualifiedPhotos=2, qualifiedFaces=3, attempts=2,
+                      rejected=1, pending=0, selectedCount=1, slots=[1], status="replacement")
+        data = dict(mapping=dict(zip(keys, keys)), originals=2, ids=keys[1:], report=report)
+        self.post(job, "album-plan", 422, json=dict(data, ids=keys))
+        self.post(job, "album-plan", 422, json=dict(data, ids=["e"*64]))
+        for invalid in (dict(pending=1), dict(attempts=4), dict(slots=[True]), dict(status="standard")):
+            self.post(job, "album-plan", 422, json=dict(data, report={**report, **invalid}))
+        self.assertEqual(self.post(job, "album-plan", json=data), {"version": "1.0.2", "slots": [1]})
+        self.post(job, "album-plan", 409, json=dict(data, ids=keys[:1]))
+        self.post(job, "artwork", 422, content=self.png(254))
+        wall = self.post(job, "artwork", content=self.png())["wall"]
+        self.assertEqual((wall["template"], wall["templateVersion"], wall["photoIDs"]),
+                         (album.GO, "1.0.2", keys[1:]))
+        standard = dict(report, attempts=1, rejected=0, status="standard")
+        self.assertEqual(album.validate_report(album.GO, standard, 2, 1), standard)
+
+    def test_go_decorations_require_complete_analysis(self):
+        job = self.start(album.GO)
+        report = dict(candidateCount=0, qualifiedPhotos=0, qualifiedFaces=0, attempts=0,
+                      rejected=0, pending=0, selectedCount=0, slots=[], status="decoration_only")
+        data = dict(mapping={}, originals=0, ids=[], report=report)
+        self.post(job, "album-plan", 422, json=dict(data, report=dict(report, pending=1)))
+        self.post(job, "album-plan", json=data)
+        self.assertEqual(self.post(job, "artwork", content=self.png())["wall"]["photoIDs"], [])
+        partial = dict(report, candidateCount=1, qualifiedPhotos=1, qualifiedFaces=2, attempts=1, rejected=1)
+        with self.assertRaises(ValueError):
+            album.validate_report(album.GO, partial, 1, 0)
+        complete = dict(partial, attempts=2, rejected=2)
+        self.assertEqual(album.validate_report(album.GO, complete, 1, 0), complete)
 
     def test_calendar_empty_cannot_invent_a_photo(self):
         job = self.start(album.CALENDAR)

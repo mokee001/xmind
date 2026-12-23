@@ -1,0 +1,163 @@
+{
+  "fileKey": "6kPPEVoKPa0RFepIfgEPBw",
+  "node": "85:2047",
+  "designVersion": null,
+  "retrievalCompleted": "2026-12-21T10:59:56+08:00",
+  "source": "Figma get_metadata, get_screenshot, use_figma (read only), download_assets",
+  "layers": [
+    {
+      "id": "85:2048",
+      "name": "sticker_go",
+      "role": "design",
+      "path": "assets/sticker_go.png",
+      "sha256": "8f0a82d6159889fd56715e4b331b7603f47cd92cd15b3da7b203a05b0fec75ef",
+      "frame": [
+        0,
+        101,
+        1800,
+        1554
+      ],
+      "transform": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          101
+        ]
+      ]
+    },
+    {
+      "id": "85:2049",
+      "name": "sticker_star3",
+      "role": "design",
+      "path": "assets/sticker_star3.png",
+      "sha256": "46414a660016ed078b9d33bbadde3146b0605f49aaa2d4d8d855ec8784da2010",
+      "frame": [
+        471.72332763671875,
+        608,
+        634.20458984375,
+        751.1249389648438
+      ],
+      "transform": [
+        [
+          0.8310950994491577,
+          -0.5561302900314331,
+          471.72332763671875
+        ],
+        [
+          0.5561302900314331,
+          0.8310950994491577,
+          608
+        ]
+      ]
+    },
+    {
+      "id": "85:2050",
+      "name": "photo_1",
+      "role": "dynamic",
+      "frame": [
+        380,
+        940,
+        1040,
+        1001
+      ],
+      "transform": [
+        [
+          1,
+          0,
+          380
+        ],
+        [
+          0,
+          1,
+          940
+        ]
+      ]
+    },
+    {
+      "id": "85:2051",
+      "name": "sticker_star2",
+      "role": "design",
+      "path": "assets/sticker_star2.png",
+      "sha256": "3d01960bd7cb922d76d3a6016841fedf2251a211b8f27e3aab85e4c03a76c8f0",
+      "frame": [
+        1190.5081787109375,
+        1563,
+        560.2852783203125,
+        560.2852783203125
+      ],
+      "transform": [
+        [
+          0.9642324447631836,
+          -0.26505807042121887,
+          1190.5081787109375
+        ],
+        [
+          0.26505807042121887,
+          0.9642324447631836,
+          1563
+        ]
+      ]
+    },
+    {
+      "id": "85:2052",
+      "name": "Mind in Motion",
+      "role": "text-render",
+      "path": "assets/Mind-in-Motion.png",
+      "sha256": "43eab4b2a2f91ebbc8f5fd11c75c062b56115c60de09ed3213f73deba803e8fa",
+      "frame": [
+        673,
+        2137,
+        454,
+        70
+      ],
+      "transform": [
+        [
+          1,
+          0,
+          673
+        ],
+        [
+          0,
+          1,
+          2137
+        ]
+      ]
+    },
+    {
+      "id": "85:2053",
+      "name": "sticker_star1",
+      "role": "design",
+      "path": "assets/sticker_star1.png",
+      "sha256": "4636571141ed74f10f5e390b4b6feb60f5a27fef4beeb26d1ef3d08a6e043bb9",
+      "frame": [
+        402,
+        594,
+        1147.5,
+        822.5
+      ],
+      "transform": [
+        [
+          1,
+          0,
+          402
+        ],
+        [
+          0,
+          1,
+          594
+        ]
+      ]
+    }
+  ],
+  "sourceSHA256": "365464b017c7f1199552267b2f68ea92dfd3de347026ce362880b2785182b607",
+  "canvas": [
+    1800,
+    2400
+  ],
+  "version": "1.0.0"
+}

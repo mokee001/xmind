@@ -7,7 +7,11 @@ const ts = require('typescript');
 
 const groups = {
   '颜色 Color': [['色彩漫步', 'colorwalk_model_1', 10, 'ColorWalk'], ['颜色验证码', 'colorwalk_model_2', 10, 'Color CAPTCHA']],
-  '抽象 Abstract': [['6767', 'cool_model_1', 10, 'six-seven'], ['镭射贴纸', 'sticker_model_1', 5, 'Holo Stickers']],
+  '抽象 Abstract': [
+    ['6767', 'cool_model_1', 10, 'six-seven'],
+    ['镭射贴纸', 'sticker_model_1', 5, 'Holo Stickers'],
+    ['超赞', 'go_model_1', 1, 'gogo'],
+  ],
   '圣诞 Christmas': [['圣诞限定', 'christmas_model_1', 9, 'Christmas']],
   '日常 Daily': [
     ['旅行日记', 'traveljournal_model_1', 10, 'Travel Diary'],
@@ -24,6 +28,8 @@ function compile(fileName) {
   }).outputText;
 }
 const code = compile('MoreThemes.tsx');
+const modes = { exports: {} };
+vm.runInNewContext(compile('../display/dailyTemplateModes.ts'), modes);
 const assets = { exports: {}, require: assetPath };
 vm.runInNewContext(compile('assets.ts'), assets);
 
@@ -43,6 +49,7 @@ function fixture() {
     'expo-image': { Image: 'Image' },
     'expo-linear-gradient': { LinearGradient: 'LinearGradient' },
     '../components/BrandLoading': { BrandLoading: 'BrandLoading' },
+    '../display/dailyTemplateModes': modes.exports,
     './assets': assets.exports,
   };
   const box = { exports: {}, require(name) {
@@ -60,13 +67,15 @@ function fixture() {
       if (typeof node !== 'object') return String(node);
       if (typeof node.type === 'function') return walk(node.type(node.props), parent);
       if (node.type === 'BrandLoading') return '[loading]';
-      const item = { ...node.props, parent, images: [] };
+      const item = { ...node.props, parent, images: [], textNodes: [] };
+      item.text = walk(node.props.children, item);
       if (node.type === 'Image' && typeof item.source === 'string') {
         for (let ancestor = parent; ancestor; ancestor = ancestor.parent) {
           ancestor.images.push(path.basename(item.source));
         }
+      } else if (node.type === 'Text') {
+        for (let ancestor = parent; ancestor; ancestor = ancestor.parent) ancestor.textNodes.push(item.text);
       }
-      item.text = walk(node.props.children, item);
       if (node.type === 'Pressable') buttons.push(item);
       return item.text;
     }
@@ -85,11 +94,11 @@ for (const [category, themes] of Object.entries(groups)) {
     all.find(b => b.text === category).onPress();
     const visible = render().filter(b => b.accessibilityLabel);
     assert.deepEqual(visible.map(b => b.accessibilityLabel), labels);
-    for (const [title, id, count, english] of themes) {
+    for (const [title, id, count, english = ''] of themes) {
       const button = visible.find(b => b.accessibilityLabel === '使用' + title + '主题');
       assert.ok(button.parent.parent.text.includes(title + english), title);
       assert.equal(button.text, 'Drop');
-      assert.ok(button.parent.text.startsWith(count + ' pics'), title);
+      assert.equal(button.parent.text, (count === 1 ? '1 pic' : count + ' pics') + 'Drop', title);
       assert.equal(button.disabled, false);
       button.onPress();
       assert.equal(drops.at(-1), id);
@@ -97,6 +106,30 @@ for (const [category, themes] of Object.entries(groups)) {
     assert.equal(drops.length, themes.length);
   });
 }
+
+test('超赞 / gogo keeps one bilingual card, its cover and its own Drop and progress in All and Abstract', () => {
+  const { render, drops } = fixture();
+  for (const tab of ['全部 All', '抽象 Abstract']) {
+    render().find(b => b.text === tab).onPress();
+    const buttons = render();
+    const matches = buttons.filter(b => b.accessibilityLabel === '使用超赞主题');
+    assert.equal(matches.length, 1);
+    assert.ok(!buttons.some(b => b.accessibilityLabel?.includes('go_model_1')));
+    const [go] = matches;
+    const card = go.parent.parent;
+    assert.deepEqual(card.textNodes, ['超赞', 'gogo', '1 pic', 'Drop']);
+    assert.deepEqual(card.images.slice().sort(), [
+      'mind-in-motion.png', 'sticker_go.png', 'sticker_star1.png', 'sticker_star2.png', 'sticker_star3.png',
+    ]);
+    go.onPress();
+    assert.deepEqual(drops.splice(0), ['go_model_1']);
+    const pending = render({ busy: true, activeTheme: 'go_model_1', progressLabel: '42%' })
+      .filter(b => b.accessibilityState?.busy);
+    assert.deepEqual(pending.map(b => b.accessibilityLabel), ['使用超赞主题']);
+    assert.equal(pending[0].text, '[loading]42%');
+    assert.deepEqual(pending[0].parent.parent.textNodes, ['超赞', 'gogo', '42%']);
+  }
+});
 
 test('Daily and Christmas filters never share a Drop or its pending indicator', () => {
   const { render, drops } = fixture();

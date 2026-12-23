@@ -1,4 +1,4 @@
-"""Reviewed camera-roll inputs for the three native 日常 templates."""
+"""Reviewed camera-roll inputs for native photo templates."""
 from datetime import datetime
 import hashlib
 import json
@@ -8,7 +8,7 @@ import re
 from fastapi import HTTPException
 from . import dailylife
 
-TRAVEL, CALENDAR, LIFE = IDS = ("traveljournal_model_1", "calendar_model_1", "dailylife_model_1")
+TRAVEL, CALENDAR, LIFE, GO = IDS = ("traveljournal_model_1", "calendar_model_1", "dailylife_model_1", "go_model_1")
 ROOT = Path(__file__).resolve().parents[1] / "assets/templates"
 HASH = re.compile("[a-f0-9]{64}")
 HIDE = [9, 10, 7, 6, 3, 5, 4, 8, 1, 2]
@@ -25,7 +25,7 @@ def manifest(template):
     data = (root / "package/manifest.json").read_bytes()
     files = json.loads(data)
     require(info["id"] == template and hashlib.sha256(data).hexdigest() == info["assetManifestSHA256"])
-    require(len(files) == (5, 7, 25)[IDS.index(template)] and
+    require(len(files) == (5, 7, 25, 8)[IDS.index(template)] and
             all(key == Path(key).name and HASH.fullmatch(value) for key, value in files.items()))
     if template == LIFE:
         dailylife._visibility()
@@ -73,7 +73,25 @@ def photo(job, photo_id):
     return data
 
 
+def go_report(report, count, selected):
+    # An unprocessed source must never silently turn into decoration-only art.
+    numeric = ("candidateCount", "qualifiedPhotos", "qualifiedFaces", "attempts",
+               "rejected", "pending", "selectedCount")
+    require(all(type(report[k]) is int and 0 <= report[k] <= 10**9 for k in numeric))
+    require(report["candidateCount"] == count and report["selectedCount"] == selected <= 1)
+    photos, faces, attempts = report["qualifiedPhotos"], report["qualifiedFaces"], report["attempts"]
+    require(photos <= count and photos <= faces and bool(photos) == bool(faces))
+    require(report["pending"] == 0 and report["rejected"] + selected == attempts <= faces)
+    require(selected or attempts == faces)
+    require(report["slots"] == ([1] if selected else []) and all(type(i) is int for i in report["slots"]))
+    expected = ("standard" if attempts == 1 else "replacement") if selected else "decoration_only"
+    require(report["status"] == expected)
+    return {k: report[k] for k in (*numeric, "status", "slots")}
+
+
 def validate_report(template, report, count, selected):
+    if template == GO:
+        return go_report(report, count, selected)
     travel = template == TRAVEL
     capacity = 10 if travel else 6
     numeric = ["candidateCount", "selectedCount"]

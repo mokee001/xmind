@@ -14,3 +14,5 @@
 | `colorwalk-033.json` | 同一九模板版本的 `assets/templates/colorwalk_model_2/template.json`，按旧安装器核对版本和原包 SHA-256 |
 
 压缩文件仅使用 gzip 压缩原始字节，时间戳为零。可用 `gzip -dc <文件> | shasum -a 256` 复核原文摘要。旧版服务的路由和原生模块有各自对应的依赖，更新当前模板时请保留历史快照及原有校验值。
+
+`album-nine-040.py.gz` 是 1f2ec56 的九款模板相册协议，供 GO 增量安装和旧安装器回归测试使用。

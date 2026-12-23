@@ -5,7 +5,7 @@ import { api, headers, imageUrl } from './displayApi';
 import { preferredAlbumIds, preferredCollectionIds, preferenceFilters, preferenceSources, type PhotoPreferences } from './photoPreferences';
 import { selectionContract } from './recognizedContent';
 import { syncRecognizedAlbum } from './syncRecognizedAlbum';
-import { DailyTemplateSystemError, dailyTemplateSystemMessage, type DailyTemplateId } from './dailyTemplateModes';
+import { DailyTemplateSystemError, dailyTemplateDisplayTitle, dailyTemplateSystemMessage, type DailyTemplateId } from './dailyTemplateModes';
 import { loadProfile } from '../home/profileStorage';
 import { albumSourceClientId } from './displayStorage';
 export type { DailyTemplateId } from './dailyTemplateModes';
@@ -45,7 +45,7 @@ export async function prepareDailyTemplate(binding: Binding, signal: AbortSignal
   if (template === 'christmas_model_1') {
     const profile = await loadProfile(phone).catch(() => null);
     renderInputs.christmasNickname = typeof profile?.nickname === 'string' ? profile.nickname.trim() : '';
-  } else if (template === 'traveljournal_model_1' || template === 'calendar_model_1' || template === 'dailylife_model_1') {
+  } else if (template === 'go_model_1' || template === 'traveljournal_model_1' || template === 'calendar_model_1' || template === 'dailylife_model_1') {
     renderInputs.album_source_client = await albumSourceClientId();
   }
   if (signal.aborted) throw new Error('本次投屏已暂停，可稍后继续');
@@ -59,5 +59,5 @@ export async function prepareDailyTemplate(binding: Binding, signal: AbortSignal
   }, signal);
   if (signal.aborted) throw new Error('本次投屏已暂停，可稍后继续');
   if (!wall?.wallId || !wall.imagePath || wall.templateId !== template) throw new Error('模板任务不匹配，请重新生成');
-  return { wallId: wall.wallId, uri: imageUrl(binding, wall.imagePath), title: wall.title, templateId: wall.templateId };
+  return { wallId: wall.wallId, uri: imageUrl(binding, wall.imagePath), title: dailyTemplateDisplayTitle(template, wall.title), templateId: wall.templateId };
 }

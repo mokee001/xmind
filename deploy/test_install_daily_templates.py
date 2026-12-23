@@ -88,11 +88,11 @@ class InstallerTests(unittest.TestCase):
         stream.geturl = lambda: url
         return stream
 
-    def test_nine_matching_versions_are_only_catalog_ready(self):
+    def test_ten_matching_versions_are_only_catalog_ready(self):
         self.assertEqual(set(self.expected), {"colorwalk_model_1", "cool_model_1",
                                               "sticker_model_1", "colorwalk_model_2", "petshare_model_1",
                                               "christmas_model_1", "calendar_model_1", "traveljournal_model_1",
-                                              "dailylife_model_1"})
+                                              "dailylife_model_1", "go_model_1"})
         self.assertEqual(self.expected[deploy.native.GRID]["packageVersion"], "0.4.0")
         self.assertEqual(self.expected[deploy.native.GRID]["title"], "颜色验证码")
         backup = deploy.install(self.bundle, self.app)
@@ -159,6 +159,8 @@ class InstallerTests(unittest.TestCase):
                 reason = "wrong_christmas_descriptor"
             if template in deploy.daily.TEMPLATES:
                 reason = "wrong_daily_descriptor"
+            if template == deploy.go.ID:
+                reason = "unexpected_release_content:assets/templates/go_model_1/template.json"
             with self.assertRaisesRegex(ValueError, reason):
                 deploy.install(self.bundle, self.app)
             path.write_bytes(original)

@@ -1,0 +1,120 @@
+{
+  "format": "echoo-creator-handoff-v1",
+  "template": {
+    "id": "go-85-2047",
+    "name": "GO",
+    "theme": "people",
+    "version": "1.0.2",
+    "author": "未署名"
+  },
+  "files": [
+    {
+      "path": "模板说明.md",
+      "role": "documentation"
+    },
+    {
+      "path": "设计来源.md",
+      "role": "documentation"
+    },
+    {
+      "path": "运行材料/运行说明.md",
+      "role": "documentation"
+    },
+    {
+      "path": "运行材料/接入说明.md",
+      "role": "documentation"
+    },
+    {
+      "path": "运行材料/依赖说明.md",
+      "role": "documentation"
+    },
+    {
+      "path": "启动.command",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/main.py",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/native.py",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/scan.py",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/ranking.py",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/clarity.py",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/separation.py",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/head.py",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/locks.py",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/compose.py",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/layout.py",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/screenprint.py",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/selection.json",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/warm-print.json",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/runtime.tar.gz",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/设计快照/board.json",
+      "role": "design"
+    },
+    {
+      "path": "运行材料/设计快照/assets/sticker_go.png",
+      "role": "design"
+    },
+    {
+      "path": "运行材料/设计快照/assets/sticker_star1.png",
+      "role": "design"
+    },
+    {
+      "path": "运行材料/设计快照/assets/sticker_star2.png",
+      "role": "design"
+    },
+    {
+      "path": "运行材料/设计快照/assets/sticker_star3.png",
+      "role": "design"
+    },
+    {
+      "path": "运行材料/设计快照/assets/Mind-in-Motion.png",
+      "role": "design"
+    },
+    {
+      "path": "测试结果/测试记录.md",
+      "role": "test"
+    }
+  ]
+}

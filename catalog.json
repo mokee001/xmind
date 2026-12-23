@@ -1,5 +1,5 @@
 {
-  "verifiedThrough": "2026-12-22",
+  "verifiedThrough": "2026-12-23",
   "device": "E590",
   "appRevision": "f36b1a5a7c58a60d1b5158674501c88e407ec701",
   "templates": [
@@ -233,6 +233,30 @@
         "startedAt": "2026-12-22T17:36:21+08:00",
         "displayAckAt": "2026-12-22T17:38:14+08:00",
         "record": "docs/dailylife-0.5.15-20261222.md"
+      }
+    },
+    {
+      "id": "go_model_1",
+      "name": "超赞",
+      "english": "gogo",
+      "entry": "go_model_1",
+      "version": "1.0.2",
+      "canvas": [
+        1800,
+        2400
+      ],
+      "descriptor": "assets/templates/go_model_1/template.json",
+      "displayAckDate": "2026-12-23",
+      "validation": {
+        "status": "device_verified",
+        "date": "2026-12-23",
+        "version": "1.0.2",
+        "scope": "iPhone 15 Pro 手动发起。125 张本机原片中有 10 张照片、11 个头像符合初选条件。首选未通过，第二个头像入画。12:54:13 E590 回报已显示，12:55:18 App 记录成功。手机与云端的成图和此前用户确认实屏正常的原图逐字节一致。",
+        "startedAt": "2026-12-23T12:52:48.189+08:00",
+        "displayAckAt": "2026-12-23T12:55:18.000+08:00",
+        "deviceDisplayedAt": "2026-12-23T12:54:13.248+08:00",
+        "record": "docs/go-1.0.2-20261223.md",
+        "route": "publish-last-wall"
       }
     }
   ]

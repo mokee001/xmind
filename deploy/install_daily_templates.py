@@ -16,14 +16,14 @@ import urllib.request
 from zoneinfo import ZoneInfo
 
 if __package__:
-    from . import install_daily_extension as native, install_daily_three as daily
+    from . import install_daily_extension as native, install_daily_three as daily, install_go_102 as go
 else:
-    import install_daily_extension as native, install_daily_three as daily
+    import install_daily_extension as native, install_daily_three as daily, install_go_102 as go
 
 
 COLOR = "colorwalk_model_1"
 ABSTRACT = "cool_model_1"
-TEMPLATES = {**native.OLD, **native.EXTENSIONS, **daily.TEMPLATES}
+TEMPLATES = {**native.OLD, **native.EXTENSIONS, **daily.TEMPLATES, go.ID: ("abstract", "ios-go")}
 CONTRACT = native.CONTRACT
 MODULES = {"backend/daily_abstract.py", "backend/daily_color_worker.py",
            "backend/daily_model.py", *native.MODULES, *daily.MODULES}
@@ -179,6 +179,7 @@ def read_bundle(bundle, app):
     files = {path.relative_to(app).as_posix(): data for path, data in sources.items()}
     expected.update(daily.validate({k: v for k, v in files.items()
                                     if k in daily.MODULES or k.startswith(prefixes)}))
+    expected[go.ID] = go.validate({k: v for k, v in files.items() if k == go.ALBUM or k.startswith(go.BASE)})
     return sources, expected
 
 
@@ -193,7 +194,7 @@ def check_catalog(catalog, expected):
         seen.add(template)
         require(row.get("qualified") is True and row.get("readiness") == "ready"
                 and row.get("available", True) is True, "template_not_ready: " + template)
-        require((template not in (native.CHRISTMAS, native.GRID, *daily.TEMPLATES) or row.get("title") == expected[template]["title"])
+        require((template not in (native.CHRISTMAS, native.GRID, go.ID, *daily.TEMPLATES) or row.get("title") == expected[template]["title"])
                 and all(row.get(k) == expected[template][k] for k in
                     ("packageVersion", "sha256", "contract", "theme", "category", "renderer", "canvas"))
                 and [row.get("width"), row.get("height")] == expected[template]["canvas"],

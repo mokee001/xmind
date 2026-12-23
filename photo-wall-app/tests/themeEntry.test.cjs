@@ -4,19 +4,20 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const ts = require('typescript');
 
-const dailyReleases = {traveljournal_model_1: '1.0.0', calendar_model_1: '1.0.0', dailylife_model_1: '0.5.15'};
+const localSourceReleases = {go_model_1: '1.0.2', traveljournal_model_1: '1.0.0',
+  calendar_model_1: '1.0.0', dailylife_model_1: '0.5.15'};
 const modes = {colorwalk_model_1: 'color', cool_model_1: 'abstract',
   colorwalk_model_2: 'colorwalk_model_2', sticker_model_1: 'sticker_model_1', petshare_model_1: 'petshare_model_1',
-  christmas_model_1: 'christmas_model_1', ...Object.fromEntries(Object.keys(dailyReleases).map(id => [id, id]))};
+  christmas_model_1: 'christmas_model_1', ...Object.fromEntries(Object.keys(localSourceReleases).map(id => [id, id]))};
 const ids = Object.keys(modes);
 const modeModule = { exports: {} };
 vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/display/dailyTemplateModes.ts', 'utf8'),
   {compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020}}).outputText, modeModule);
-const catalog = { contract: 'daily-template-v1', templates: ids.map(id => ({id, qualified: true, version: dailyReleases[id]})) };
+const catalog = { contract: 'daily-template-v1', templates: ids.map(id => ({id, qualified: true, version: localSourceReleases[id]})) };
 function fixture(response = catalog, wrongId = false, sync = async () => true, loadProfile = async () => null, version = '18.0',
   readClient = async () => 'photos-test-install') {
   const calls = [], requests = [];
-  let clientReads = 0;
+  let clientReads = 0, generationError;
   const dependencies = {
     'react-native': {Platform: {OS: 'ios', Version: version}},
     './dailyTemplateModes': modeModule.exports,
@@ -24,7 +25,9 @@ function fixture(response = catalog, wrongId = false, sync = async () => true, l
     '../home/profileStorage': { loadProfile },
     'local-photo-curation': { generateDailyTemplate: async (_base, _token, _report, body) => {
       calls.push(body);
-      return { wallId: 'wall', imagePath: '/output/image.png', templateId: wrongId ? 'template_1' : body.daily_template };
+      if (generationError) throw generationError;
+      return { wallId: 'wall', imagePath: '/output/image.png', templateId: wrongId ? 'template_1' : body.daily_template,
+        title: body.daily_template === 'go_model_1' ? 'gogo' : '原有主题名' };
     } },
     './displayApi': {
       api: async (_base, path) => {
@@ -48,6 +51,7 @@ function fixture(response = catalog, wrongId = false, sync = async () => true, l
   const signal = controller.signal;
   return { calls, requests, get clientReads() { return clientReads; }, available: id => box.exports.dailyTemplateAvailable(binding, signal, id),
     cancel: () => controller.abort(),
+    failGeneration: error => { generationError = error; },
     drop: id => box.exports.prepareDailyTemplate(binding, signal, () => {}, 'user', {}, id, 'task', 1234,
       () => calls.push('generating')) };
 }
@@ -59,7 +63,7 @@ for (const id of ids) {
     assert.equal(f.calls.length, 3);
     assert.deepEqual(f.calls.slice(0, 2), ['sync', 'generating']);
     assert.equal(f.calls[2].daily_template, id);
-    const usesLocalSource = Object.hasOwn(dailyReleases, id);
+    const usesLocalSource = Object.hasOwn(localSourceReleases, id);
     assert.equal(f.clientReads, usesLocalSource ? 1 : 0);
     assert.equal(Object.hasOwn(f.calls[2], 'album_source_client'), usesLocalSource);
     if (usesLocalSource) {
@@ -74,6 +78,7 @@ for (const id of ids) {
     assert.equal(f.calls[2].device_id, 'device');
     assert.equal(f.calls[2].deadlineAt, 1234);
     assert.equal(result.templateId, id);
+    assert.equal(result.title, id === 'go_model_1' ? '超赞' : '原有主题名');
   });
   test(id + ' rejects missing and unqualified entries before photo access', async () => {
     for (const response of [
@@ -103,7 +108,7 @@ for (const id of ids) {
 }
 
 test('local-source themes never generate without the installation ID or after cancellation while reading it', async () => {
-  for (const id of Object.keys(dailyReleases)) {
+  for (const id of Object.keys(localSourceReleases)) {
     const failed = fixture(catalog, false, undefined, undefined, '18.0', async () => { throw new Error('storage unavailable'); });
     await assert.rejects(failed.drop(id), /storage unavailable/);
     assert.deepEqual(failed.calls, ['sync']);
@@ -113,19 +118,21 @@ test('local-source themes never generate without the installation ID or after ca
   }
 });
 
-test('Daily modes round-trip without category aliases and use the 30 minute generation budget', () => {
-  for (const id of Object.keys(dailyReleases)) {
+test('local-source modes round-trip without category aliases and use the 30 minute generation budget', () => {
+  for (const id of Object.keys(localSourceReleases)) {
     assert.equal(modeModule.exports.dailyModeForTemplate(id), id);
     assert.equal(modeModule.exports.dailyTemplateForMode(id), id);
     assert.equal(modeModule.exports.generationBudgetMs(id), 30 * 60 * 1000);
   }
 });
 
-test('a pre-Daily catalog cannot substitute Christmas or a previous theme for a new Drop', async () => {
-  const older = {...catalog, templates: catalog.templates.filter(item => !(item.id in dailyReleases))};
+test('an older catalog cannot substitute Christmas or an existing abstract theme for a new Drop', async () => {
+  const older = {...catalog, templates: catalog.templates.filter(item => !(item.id in localSourceReleases))};
   const f = fixture(older);
   assert.equal(await f.available('christmas_model_1'), true);
-  for (const id of Object.keys(dailyReleases)) {
+  assert.equal(await f.available('cool_model_1'), true);
+  assert.equal(await f.available('sticker_model_1'), true);
+  for (const id of Object.keys(localSourceReleases)) {
     assert.equal(await f.available(id), false);
     await assert.rejects(f.drop(id), /此日常模板暂不可用/);
   }
@@ -180,6 +187,22 @@ test('Color grid distinguishes pending sync from a completed scan and stops on f
   const failed = fixture(catalog, false, async () => { throw new Error('sync failed'); });
   await assert.rejects(failed.drop('colorwalk_model_2'), /sync failed/);
   assert.deepEqual(failed.calls, ['sync']);
+});
+
+test('GO propagates sync, missing-original and analysis failures without substituting a decoration-only result', async () => {
+  const id = 'go_model_1';
+  const failed = fixture(catalog, false, async () => { throw new Error('sync failed'); });
+  await assert.rejects(failed.drop(id), /sync failed/);
+  assert.deepEqual(failed.calls, ['sync']);
+  assert.equal(failed.clientReads, 0);
+  for (const message of ['original pending', 'analysis failed']) {
+    const f = fixture();
+    const failure = new Error(message);
+    f.failGeneration(failure);
+    await assert.rejects(f.drop(id), error => error === failure);
+    assert.equal(f.calls.length, 3);
+    assert.equal(f.calls[2].daily_template, id);
+  }
 });
 
 test('Pet Stare delegates photo count to generation and never treats a failed sync as an empty album', async () => {

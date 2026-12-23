@@ -1,6 +1,18 @@
-# 九个相册模板的发布与回滚
+# 十个相册模板的发布与回滚
 
 完整安装器更新现有的 `photowall-selection`，检查模板包、本机服务目录和 6767 的 iOS 合成兼容性，并用一批 4 张合成图验证模型调用权限和结果序号。真实出图、设备接收与屏幕刷新还需单独验收。
+
+## 从九款相册模板新增 gogo 1.0.2
+
+从 `1f2ec56` 的九款服务升级时，运行 `python3 -B deploy/install_go_102.py pack go-102.tar.gz`。将包上传到测试机后，核对打印出的 SHA-256，在新建的私有目录中解开。使用选片服务的 Python 在该目录依次运行以下命令。
+
+```sh
+python -B install_go_102.py verify .
+python -B install_go_102.py preflight .
+python -B install_go_102.py install .
+```
+
+增量包只添加 gogo（`go_model_1`）的描述文件和素材摘要，更新共享的相册协议。安装器核对九款模板、服务代码和进行中的选片与投屏任务。仅在空闲时切换并重启选片服务。异常时自动恢复，手动恢复可用 `python -B install_go_102.py rollback <本次备份目录>`。用相同版本的 iPhone App 完成单独的实屏验收。旧版专用安装器只用于对应的历史服务。
 
 ## 九个相册模板中只更新颜色验证码
 
@@ -92,8 +104,8 @@ python3 -B deploy/install_daily_extension.py verify daily-extension.tar.gz
 ## 完整发布前
 
 1. 按现有维护流程选择空闲时段，确认没有进行中的投屏或选片。使用服务自己的 Python 环境，默认项目目录为 `/opt/photowall/app`。
-2. 发布目录应包含 `backend/daily_abstract.py`、`backend/daily_color_worker.py`、`backend/daily_model.py`、`backend/daily_template_routes.py`、`backend/daily_native.py`、`backend/petshare.py`、`backend/christmas.py`、`backend/daily_album.py` 和 `backend/dailylife/` 下的五个 Python 文件及 `slot-visibility.json`，以及 `assets/templates/` 下的 `colorwalk_model_1`、`cool_model_1`、`sticker_model_1`、`colorwalk_model_2`、`petshare_model_1`、`christmas_model_1`、`traveljournal_model_1`、`calendar_model_1`、`dailylife_model_1`。保留同目录的 `deploy/install_daily_templates.py`、`deploy/install_daily_extension.py`、`deploy/install_petshare.py`、`deploy/install_christmas.py` 和 `deploy/install_daily_three.py`，五者共用原包校验。将文件相对路径与对应 SHA-256 十六进制摘要写成 `daily-template-files.json` 对象。前五套模板按原清单保留完整文件。圣诞限定只列入 `template.json` 及 `package/运行材料/设计快照/` 下的 `layout.json`、`calendar-1259-4821.png`、`year-2026.png` 和 `foreground-sticker.png`。新增日常三款只列入各自的 `template.json` 和 `package/manifest.json`，画面素材、字体及许可随手机 App 分发。发布工具及其回归测试、日志和凭证不放入此清单。
-3. 核对交付包来源。安装器检查清单和文件内容是否一致，校验九个原包的版本、必要素材、画布和渲染方式。安装前还会检查 Python 语法、Pillow 色彩管理、NumPy、FontTools、上海时区、Ubuntu Noto 中文字体能否加载，以及现有 `127.0.0.1:8001/healthz` 是否正常。检查失败时不会改动线上文件。
+2. 发布目录应包含 `backend/daily_abstract.py`、`backend/daily_color_worker.py`、`backend/daily_model.py`、`backend/daily_template_routes.py`、`backend/daily_native.py`、`backend/petshare.py`、`backend/christmas.py`、`backend/daily_album.py` 和 `backend/dailylife/` 下的五个 Python 文件及 `slot-visibility.json`，以及 `assets/templates/` 下的 `colorwalk_model_1`、`cool_model_1`、`sticker_model_1`、`colorwalk_model_2`、`petshare_model_1`、`christmas_model_1`、`traveljournal_model_1`、`calendar_model_1`、`dailylife_model_1`、`go_model_1`。保留同目录的 `deploy/install_daily_templates.py`、`deploy/install_daily_extension.py`、`deploy/install_petshare.py`、`deploy/install_christmas.py`、`deploy/install_daily_three.py` 和 `deploy/install_go_102.py`，六者共用原包校验。将文件相对路径与对应 SHA-256 十六进制摘要写成 `daily-template-files.json` 对象。前五套模板按原清单保留完整文件。圣诞限定只列入 `template.json` 及 `package/运行材料/设计快照/` 下的 `layout.json`、`calendar-1259-4821.png`、`year-2026.png` 和 `foreground-sticker.png`。日常三款和 gogo 只列入各自的 `template.json` 和 `package/manifest.json`，画面素材、字体及许可随手机 App 分发。发布工具及其回归测试、日志和凭证不放入此清单。
+3. 核对交付包来源。安装器检查清单和文件内容是否一致，校验十个原包的版本、必要素材、画布和渲染方式。安装前还会检查 Python 语法、Pillow 色彩管理、NumPy、FontTools、上海时区、Ubuntu Noto 中文字体能否加载，以及现有 `127.0.0.1:8001/healthz` 是否正常。检查失败时不会改动线上文件。
 4. 确认选片服务依次加载 `/etc/photowall-staging.env` 和 `/etc/photowall-selection-model.env`，后者可以覆盖前者。模型账号和调用地址必须匹配。安装器按整行 SHA-256 摘要识别已知旧工作区的固定地址。精确匹配时，会将网关改为优先使用 `QWEN_DECISION_BASE_URL`，留空时使用 `https://dashscope.aliyuncs.com/compatible-mode/v1`。该配置由选片服务共用。凭证仅由服务器管理，勿写入发布包、命令行或验收记录。
 
 离线回归可以从项目根目录运行。测试在临时目录中模拟依赖异常、服务响应和重启，不访问相册或外部模型。
@@ -110,7 +122,7 @@ python3 -B -m unittest discover -s deploy -p 'test_install*.py'
 /opt/photowall/venv/bin/python -B deploy/install_daily_templates.py .
 ```
 
-安装器先把将被覆盖的文件复制到 `/opt/photowall/releases/daily-templates-<UTC 时间>`，用 `new-files.json` 记录新增路径，先写入素材和依赖，再依次切换原生模块、路由及有变化的网关。每个文件原子替换，全部回读比对后才重启。只有选片服务会重启。验收检查本机 8001 端口的健康状态和 `/api/selection/daily-template/catalog`。目录必须符合 `daily-template-v1`，九个模板各出现一次，均为 `qualified=true`、`readiness=ready`，若存在 `available` 则必须为真。版本、源包摘要、分类、渲染方式和尺寸都须与本次发布一致。
+安装器先把将被覆盖的文件复制到 `/opt/photowall/releases/daily-templates-<UTC 时间>`，用 `new-files.json` 记录新增路径，先写入素材和依赖，再依次切换原生模块、路由及有变化的网关。每个文件原子替换，全部回读比对后才重启。只有选片服务会重启。验收检查本机 8001 端口的健康状态和 `/api/selection/daily-template/catalog`。目录必须符合 `daily-template-v1`，十个模板各出现一次，均为 `qualified=true`、`readiness=ready`，若存在 `available` 则必须为真。版本、源包摘要、分类、渲染方式和尺寸都须与本次发布一致。
 
 目录通过后，安装器核对服务实际加载的环境文件及顺序，用相同配置以 `photowall` 身份运行一次检查。先核对模型可见性及 6767 原包指定的模型，再使用原包 `analyze.txt` 和本地绘制的 4 张 500 × 500 色块图，发起 **1 次可能计费的真实批量分析**。响应必须覆盖整数序号 0 至 3，每个恰好一次，按序号还原对应关系后逐项校验分析结果。缺项、重号、序号越界、分析格式不合规，或模型可列出但调用返回 403，都会导致验收失败。此检查无需访问用户相册。目录读取和健康轮询不会触发该批量调用。
 

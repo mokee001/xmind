@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import type { DailyTemplateId } from '../display/dailyTemplate';
+import { goThemeNames, type DailyTemplateId } from '../display/dailyTemplateModes';
 import { homeArt } from './assets';
 
 const art = {
@@ -18,6 +18,11 @@ const art = {
   check: require('../../assets/preferences/selected.svg'),
   stickerYellow: require('../../assets/themes/sticker-yellow.png'),
   stickerBlue: require('../../assets/themes/sticker-blue.png'),
+  go: require('../../assets/themes/go/sticker_go.png'),
+  goStars: require('../../assets/themes/go/sticker_star1.png'),
+  goRedStar: require('../../assets/themes/go/sticker_star2.png'),
+  goPinkStar: require('../../assets/themes/go/sticker_star3.png'),
+  goTagline: require('../../assets/themes/go/mind-in-motion.png'),
   travel: require('../../assets/themes/daily/travel-lisbon.jpg'),
   almanac: require('../../assets/themes/daily/almanac.svg'),
   dailyPaper: require('../../assets/themes/daily/paper.png'),
@@ -30,12 +35,13 @@ const art = {
 };
 export type DropTheme = DailyTemplateId | 'polaroid' | 'dogs';
 type ThemeId = DropTheme | 'cats' | 'party';
-type Theme = { id: ThemeId; title: string; english: string; category: string; count: number; background: string; darkText?: boolean };
+type Theme = { id: ThemeId; title: string; english?: string; category: string; count: number; background: string; darkText?: boolean };
 export const dailyThemes = {
   colorwalk_model_1: { title: '色彩漫步', english: 'ColorWalk', category: 'color', count: 10, background: '#f6f6c9', darkText: true },
   cool_model_1: { title: '6767', english: 'six-seven', category: 'abstract', count: 10, background: '#cbff15', darkText: true },
   colorwalk_model_2: { title: '颜色验证码', english: 'Color CAPTCHA', category: 'color', count: 10, background: '#b9d8ff', darkText: true },
   sticker_model_1: { title: '镭射贴纸', english: 'Holo Stickers', category: 'abstract', count: 5, background: '#dcd4ff', darkText: true },
+  go_model_1: { ...goThemeNames, category: 'abstract', count: 1, background: '#ffffff', darkText: true },
   petshare_model_1: { title: '宠物盯', english: 'Pet Stare', category: 'pets', count: 9, background: '#f2ef8b', darkText: true },
   christmas_model_1: { title: '圣诞限定', english: 'Christmas', category: 'christmas', count: 9, background: '#000000' },
   traveljournal_model_1: { title: '旅行日记', english: 'Travel Diary', category: 'daily', count: 10, background: '#1b2633' },
@@ -145,7 +151,17 @@ function DailyLifeCover() {
     <Picture source={art.bow} x={111} y={6} w={62} h={62} rotate="13deg" />
   </>;
 }
+function GoCover() {
+  return <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFillObject}>
+    <Picture source={art.go} x={3} y={4} w={159} h={137.27} />
+    <Picture source={art.goPinkStar} x={9} y={48} w={42} h={49.74} rotate="33.79deg" />
+    <Picture source={art.goRedStar} x={124} y={66} w={45} h={45} rotate="15.37deg" />
+    <Picture source={art.goStars} x={75} y={8} w={104} h={74.55} />
+    <Picture source={art.goTagline} x={54} y={94} w={69} h={6.47} />
+  </View>;
+}
 function Cover({ id }: { id: ThemeId }) {
+  if (id === 'go_model_1') return <GoCover />;
   if (id === 'traveljournal_model_1') return <>
     <Image accessible={false} source={art.travel} contentFit="cover" style={StyleSheet.absoluteFillObject} />
     <LinearGradient colors={['#00000000', '#000000a6']} style={s.fade} />
@@ -188,14 +204,14 @@ export function MoreThemes({ preview = false, onDrop, busy = false, loading = bu
             <View style={s.card}>
               <View style={[s.cover, { backgroundColor: background }]}>
                 <Cover id={id} />
-                {id !== 'cool_model_1' && id !== 'traveljournal_model_1' && <LinearGradient colors={[`${background}00`, background]} locations={[0, 0.5]} style={s.fade} />}
+                {id !== 'cool_model_1' && id !== 'traveljournal_model_1' && id !== 'go_model_1' && <LinearGradient colors={[`${background}00`, background]} locations={[0, 0.5]} style={s.fade} />}
                 <View style={s.caption}>
-                  <Text style={[s.cardTitle, darkText && s.dark]}>{title}</Text>
-                  <Text style={[s.cardEnglish, darkText && s.dark]}>{english}</Text>
+                  <Text style={[english ? s.cardTitle : s.cardEnglish, darkText && s.dark]}>{title}</Text>
+                  {english && <Text style={[s.cardEnglish, darkText && s.dark]}>{english}</Text>}
                 </View>
               </View>
               <View style={s.footer}>
-                {!pending && <Text style={s.count}>{count} pics</Text>}
+                {!pending && <Text style={s.count}>{count === 1 ? '1 pic' : `${count} pics`}</Text>}
                 <Pressable accessibilityRole="button" accessibilityLabel={`使用${title}主题`}
                   accessibilityState={{ disabled: busy || !available, busy: pending }}
                   disabled={busy || !available} onPress={() => { if (available) onDrop(id); }} hitSlop={8}

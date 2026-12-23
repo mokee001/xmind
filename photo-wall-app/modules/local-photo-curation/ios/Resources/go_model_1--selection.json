@@ -1,0 +1,14 @@
+{
+    "version": "1.0.2",
+    "facePixels": 280,
+    "captureQuality": 0.40,
+    "minClarity": 40,
+    "clarityBand": 5,
+    "headroom": 1.12,
+    "sideRoom": 0.83,
+    "maxAbsYawRad": 0.76,
+    "maxRollDeg": 35,
+    "minSeparation": 0.41,
+    "minJaw": 0.26,
+    "weights": [30, 30, 20, 15, 5]
+}

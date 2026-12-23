@@ -5,6 +5,7 @@ export const dailyModeByTemplate = {
   cool_model_1: 'abstract',
   colorwalk_model_2: 'colorwalk_model_2',
   sticker_model_1: 'sticker_model_1',
+  go_model_1: 'go_model_1',
   petshare_model_1: 'petshare_model_1',
   christmas_model_1: 'christmas_model_1',
   traveljournal_model_1: 'traveljournal_model_1',
@@ -38,4 +39,12 @@ export function dailyTemplateSystemMessage(template: DailyTemplateId, os: string
 export function generationBudgetMs(mode: string) {
   // Full-ID daily modes get 30 minutes. Legacy color/abstract and other flows keep 10.
   return dailyTemplateForMode(mode) === mode ? 1_800_000 : 600_000;
+}
+
+export const goThemeNames = { title: '超赞', english: 'gogo' } as const;
+
+// Older calendar entries may only have the original ID or English title.
+export function dailyTemplateDisplayTitle<T extends string | undefined>(templateId: string | undefined, title: T) {
+  const isGo = templateId ? templateId === 'go_model_1' : title === 'go_model_1' || title === goThemeNames.english;
+  return isGo ? goThemeNames.title : title;
 }

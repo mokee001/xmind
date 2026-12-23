@@ -38,7 +38,7 @@ import { useToast } from '../components/Toast';
 import { artwork } from '../opening/assets';
 import { homeArt as a } from './assets';
 
-export type Drop = { id: string; image: number | { uri: string }; date: string; title?: string; liked?: boolean };
+export type Drop = { id: string; image: number | { uri: string }; date: string; title?: string; templateId?: string; liked?: boolean };
 type Props = { onConfigureDevice?: () => void; onResumeDisplay?: () => void; onResetOnboarding?: () => Promise<void>; onLogin?: () => void; displayStatus?: DisplayStatus; displayTaskOpen?: boolean; onPublishTemplate?: () => void | Promise<void>; onPublishDaily?: (template: Exclude<DropTheme, 'dogs' | 'polaroid'>) => void | Promise<void>; bindingError?: string; onRefreshBinding?: () => void; onLogout?: () => Promise<void>; binding?: Binding; deviceId?: string; onUnbind?: () => Promise<void>; phone?: string; drops?: Drop[]; displayDays?: number; deviceName?: string; onAddDevice: () => void; onPhotoPermission: () => void; preview?: boolean; displayButtonLabel?: string; displayMessage?: string; displayBusy?: boolean; displayPending?: boolean; onTestSchedule?: (date: Date) => void; onPublish?: () => void; onPublishPet?: () => void | Promise<void>; onPublishDefault?: () => void; onRefreshDisplay?: () => void };
 const HomeStack = createNativeStackNavigator<{ HomeFeed: undefined; Profile: undefined; Calendar: undefined; DropDetail: { id: string } }>();
 const noDrops: Drop[] = [];

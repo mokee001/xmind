@@ -1,0 +1,20 @@
+{
+  "id": "go_model_1",
+  "theme": "daily",
+  "category": "abstract",
+  "title": "gogo",
+  "packageVersion": "1.0.2",
+  "archive": "Echoo-GO-Mac-1.0.2.zip",
+  "sha256": "33e1ca130fdac2c292a4747d948dddaa6a80ec4661db6fe3f9b2969b06930365",
+  "canvas": [
+    1800,
+    2400
+  ],
+  "minimumIOS": "17.0",
+  "renderer": "ios-go",
+  "contract": "daily-template-v1",
+  "themeLabel": "日常",
+  "categoryLabel": "抽象",
+  "photoCount": 1,
+  "assetManifestSHA256": "b241ac8362e58d4b7250dfc7146eaa2f6192ca4b2af142c2db07d61933433b4d"
+}

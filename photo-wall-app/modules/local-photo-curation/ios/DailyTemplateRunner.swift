@@ -28,7 +28,7 @@ enum DailyTemplateRunner {
   private static let nativeVersions = ["sticker_model_1": "0.2.5", "colorwalk_model_2": "0.4.0",
                                        "petshare_model_1": "0.3.0", "christmas_model_1": "1.0.0",
                                        "traveljournal_model_1": "1.0.0", "calendar_model_1": "1.0.0",
-                                       "dailylife_model_1": "0.5.15"]
+                                       "dailylife_model_1": "0.5.15", "go_model_1": "1.0.2"]
 
   private static func digest(_ data: Data) -> String {
     SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()

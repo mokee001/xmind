@@ -15,6 +15,7 @@
 | [旅行日记](assets/templates/traveljournal_model_1/) | 更多主题 → 日常 | 1.0.0 | 1800 × 2400 | 2026-12-22 |
 | [那年今日老黄历](assets/templates/calendar_model_1/) | 更多主题 → 日常 | 1.0.0 | 1800 × 2400 | 2026-12-22 |
 | [我的日常](assets/templates/dailylife_model_1/) | 更多主题 → 日常 | 0.5.15 | 1800 × 2400 | 2026-12-22 |
+| [超赞 gogo](assets/templates/go_model_1/) | 更多主题 → 抽象 | 1.0.2 | 1800 × 2400 | 2026-12-23 |
 
 色彩漫步 0.8.3 增加人像曝光校正，并将校正后仍缺少高光层次的显著人脸照片从选片、局部复用及重排中排除。2026-12-21 已完成线上更新，iPhone 15 Pro 发起的新投屏通过 E590 显示回执和现场目视确认。具体规则与验证范围见[本次更新记录](docs/colorwalk-0.8.3-20261221.md)。
 
@@ -31,18 +32,19 @@
 - **旅行日记**使用 [iPhone 原生 Vision 选片和合成](photo-wall-app/modules/local-photo-curation/ios/TravelJournalTemplate.swift)，最多 10 张。先确定城市，缺乏城市证据时按地点特征或通用标题排版。
 - **那年今日老黄历**使用 [iPhone 日期筛选与红白日历合成](photo-wall-app/modules/local-photo-curation/ios/AlmanacTemplate.swift)。最多 6 张往年同月同日照片，找不到时显示当天日历与提示。
 - **我的日常**在 [iPhone 分析日常照片](photo-wall-app/modules/local-photo-curation/ios/DailyLifeTemplate.swift)，[云端去重和均衡选片](backend/dailylife/)，再由 [iPhone 复核裁切并合成](photo-wall-app/modules/local-photo-curation/ios/DailyLifeRenderer.swift)最多 4 张。
+- **超赞 gogo**由[云端](backend/daily_album.py)提供已审核的相册清单。运行 iOS 17 或更高版本的 iPhone 使用 [Vision 选片和原生渲染](photo-wall-app/modules/local-photo-curation/ios/GoTemplate.swift)，最多放入一个头像。首选不合适时依次尝试下一位，分析完成且全部不合适时保留纯装饰画面。云端核对选片报告和成图，再下发到设备。
 
 ## 如何使用这份归档
 
 本分支只收录模板和相关代码。完整 App 见[对应的宿主工程](https://github.com/mokee001/xmind/tree/f36b1a5a7c58a60d1b5158674501c88e407ec701/photo-wall-app)。本分支的 `photo-wall-app` 仅包含模板相关模块、资源和测试，精简了共享类型与依赖清单。请在宿主工程中构建 App，保留其完整的项目配置、原生桥接和运行依赖。
 
 - [云端代码](backend/)接入既有照片墙服务，使用宿主提供的身份验证、相册、模型网关 `echoo_gateway`、发布和回执能力。五宠入口沿用服务器配置的 `ECHOO_FIVE_PET_DEVICE_ID`。当前模板目录不包含已停用的蓝天绿地，历史协议名仅用于兼容。
-- 色彩漫步、6767、镭射贴纸、颜色验证码和宠物盯的 `package` 目录保留原包文件。圣诞限定的 `package` 保存设计快照，[原版参考](templates/christmas_model_1/reference/)保留交付源码和校验清单。随包说明记录交付当时的状态，后续接入和复测结果见下文。原压缩包的摘要保存在描述文件中。[相册模板发布清单](daily-template-files.json)覆盖九个相册模板和依赖的服务代码。
+- 色彩漫步、6767、镭射贴纸、颜色验证码和宠物盯的 `package` 目录保留原包文件。圣诞限定的 `package` 保存设计快照，[原版参考](templates/christmas_model_1/reference/)保留交付源码和校验清单。随包说明记录交付当时的状态，后续接入和复测结果见下文。原压缩包的摘要保存在描述文件中。[相册模板发布清单](daily-template-files.json)覆盖十个相册模板和依赖的服务代码。
 - [相册模板部署与回滚](deploy/install_daily_templates.md)和[真机验收](deploy/verify_daily_displays.md)分别说明服务安装与上屏复核。安装器只保存旧工作区固定配置行的摘要。服务凭证、用户照片、原始设备记录均留在归档之外。
 
-## 「日常」三款模板的接入
+## 「日常」三款与「抽象」gogo 的接入
 
-[三套 iPhone 模板](photo-wall-app/modules/local-photo-curation/ios/DailyAlbumRunner.swift)共用[已审核相册来源](backend/daily_album.py)，从宿主工程接入 PhotoKit 和 PhotoReview 资源包。将 [37 个素材和许可文件](photo-wall-app/modules/local-photo-curation/ios/Resources/)按原名放入模块的 Resources 目录，再更新原生依赖。各模板的 `package/manifest.json` 记录逻辑文件名和原始摘要。「我的日常」PNG 的磁盘文件名保留额外的 `.bin` 后缀。App 入口和封面见[更多主题](photo-wall-app/src/home/MoreThemes.tsx)。
+[四套 iPhone 模板](photo-wall-app/modules/local-photo-curation/ios/DailyAlbumRunner.swift)共用[已审核相册来源](backend/daily_album.py)，从宿主工程接入 PhotoKit 和 PhotoReview 资源包。将 [45 个素材和许可文件](photo-wall-app/modules/local-photo-curation/ios/Resources/)按原名放入模块的 Resources 目录，再更新原生依赖。各模板的 `package/manifest.json` 记录逻辑文件名和原始摘要。「我的日常」与「超赞 gogo」的 PNG 文件名保留额外的 `.bin` 后缀。App 入口和封面见[更多主题](photo-wall-app/src/home/MoreThemes.tsx)。
 
 只有用户授权本次坐标查询的测试构建才启用 `ECHOO_TRAVEL_APPLE_LOOKUP`。旅行日记只对入选且相册和离线地图均无法确认城市的照片使用 Apple 反查。默认构建不发送坐标。`ECHOO_ALBUM_ACCEPTANCE` 仅供本机诊断，保存一个可覆盖的处理步骤、序号和错误代号，不保存图片内容或位置。
 
@@ -66,6 +68,7 @@
 | [旅行日记 1.0.0](docs/traveljournal-1.0.0-20261222.md) | 2026-12-22 17:32:32 发起，17:33:58 收到 E590 显示回执。125 张本机原片都通过初筛，10 张不同照片入画，裁切复核没有失败。未取得可用城市名，按地点特征使用标题「Views Along the Way」。现场确认白底、编号、10 张照片和标题显示正常。 |
 | [那年今日老黄历 1.0.0](docs/calendar-1.0.0-20261222.md) | 2026-12-22 17:34:17 发起，17:35:28 收到 E590 显示回执。125 张本机原片均有日期，往年 12 月 22 日命中 0 张。原版无匹配版显示 2026 年 12 月 22 日、星期二和对应提示，现场确认红白日历正常。有照片的版式只做了离线回放。 |
 | [我的日常 0.5.15](docs/dailylife-0.5.15-20261222.md) | 2026-12-22 17:36:21 发起，17:38:14 收到 E590 显示回执。125 张本机原片产生 96 个完整候选，28 张证据未决、1 张被排除。4 个位置各使用 1 张不同的照片，现场确认四张完整、画面正常。 |
+| [超赞 gogo 1.0.2](docs/go-1.0.2-20261223.md) | 2026-12-23 12:52:48 发起。125 张本机原片中有 11 个合格头像，第二个入画。12:54:13 E590 已显示，12:55:18 App 记录成功。成图与用户确认过的实屏原图完全一致。 |
 
 ## 离线检查
 

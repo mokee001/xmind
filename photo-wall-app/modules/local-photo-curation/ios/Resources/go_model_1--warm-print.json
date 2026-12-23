@@ -1,0 +1,13 @@
+{
+  "name": "warm-print",
+  "periodsAcrossEyes": 12,
+  "pitchLimits": [
+    13,
+    20
+  ],
+  "faceMidtone": 0.71,
+  "warmth": 0.115,
+  "hairInk": 0.39,
+  "strength": 0.308,
+  "maxScale": 2.15
+}

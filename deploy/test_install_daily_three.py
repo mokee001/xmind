@@ -34,6 +34,7 @@ class DailyDelta(unittest.TestCase):
         cls.source = cls.base / "nine-033"
         for name in release.FILES:
             data = (fixtures.frozen("routes-nine-033.py.gz") if name == release.ROUTES
+                    else fixtures.frozen("album-nine-040.py.gz") if name == release.ALBUM
                     else (fixtures.ROOT / name).read_bytes())
             put(cls.source, name, data)
         put(cls.source, release.NATIVE, fixtures.frozen("native-six.py.gz"))

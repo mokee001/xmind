@@ -25,11 +25,11 @@ def digest(path):
 class ReleaseCatalogTests(unittest.TestCase):
     def test_catalog_matches_version_and_canvas(self):
         items = load(ROOT / "catalog.json")["templates"]
-        self.assertEqual(len(items), 11)
+        self.assertEqual(len(items), 12)
         self.assertEqual({t["id"] for t in items}, {
             "template_1", "pets.five_pet_collage", "colorwalk_model_1", "cool_model_1",
             "sticker_model_1", "colorwalk_model_2", "petshare_model_1", "christmas_model_1",
-            "traveljournal_model_1", "calendar_model_1", "dailylife_model_1",
+            "traveljournal_model_1", "calendar_model_1", "dailylife_model_1", "go_model_1",
         })
         self.assertEqual({(ROOT / t["descriptor"]).parent for t in items},
                          {p for p in ASSETS.iterdir() if p.is_dir()})
@@ -88,12 +88,14 @@ class ReleaseCatalogTests(unittest.TestCase):
                                      ("christmas_model_1", "圣诞限定", "christmas"),
                                      ("traveljournal_model_1", "旅行日记", "daily"),
                                      ("calendar_model_1", "那年今日老黄历", "daily"),
-                                     ("dailylife_model_1", "我的日常", "daily")):
+                                     ("dailylife_model_1", "我的日常", "daily"),
+                                     ("go_model_1", "超赞", "abstract")):
             with self.subTest(template=key):
                 item = items[key]
                 descriptor = load(ROOT / item["descriptor"])
                 self.assertEqual((item["entry"], item["name"]), (key, title))
-                self.assertEqual((descriptor["category"], descriptor["title"]), (category, title))
+                service_title = "gogo" if key == "go_model_1" else title
+                self.assertEqual((descriptor["category"], descriptor["title"]), (category, service_title))
                 proof = item["validation"]
                 self.assertEqual(proof["status"], "device_verified")
                 self.assertEqual(proof["version"], item["version"])
@@ -109,6 +111,17 @@ class ReleaseCatalogTests(unittest.TestCase):
                 for text in (key, title, item["version"], descriptor["sha256"],
                              start.strftime("%H:%M:%S"), end.strftime("%H:%M:%S")):
                     self.assertIn(text, summary)
+                if key == "go_model_1":
+                    # Earlier on the same day the development build used /publish.
+                    # Only a new cloud job after the ten-template rollout qualifies.
+                    self.assertEqual(item["english"], service_title)
+                    self.assertEqual(item["descriptor"], "assets/templates/go_model_1/template.json")
+                    self.assertEqual(item["version"], "1.0.2")
+                    self.assertEqual(proof["route"], "publish-last-wall")
+                    self.assertGreaterEqual(start, datetime.fromisoformat("2026-12-23T12:45:49+08:00"))
+                    self.assertEqual(proof["record"], "docs/go-1.0.2-20261223.md")
+                    self.assertIn(service_title, summary)
+                    self.assertIn(proof["route"], summary)
 
     def test_christmas_delivery_and_implementation(self):
         root = ROOT / "templates/christmas_model_1/reference"
@@ -162,7 +175,7 @@ class ReleaseCatalogTests(unittest.TestCase):
         sources, templates = read_bundle(ROOT, ROOT)
         self.assertEqual(set(templates), {"colorwalk_model_1", "cool_model_1",
                                          "sticker_model_1", "colorwalk_model_2", "petshare_model_1",
-                                         "christmas_model_1", "traveljournal_model_1", "calendar_model_1", "dailylife_model_1"})
+                                         "christmas_model_1", "traveljournal_model_1", "calendar_model_1", "dailylife_model_1", "go_model_1"})
         for key in templates:
             for asset in (ASSETS / key).rglob("*"):
                 if asset.is_file() and "__pycache__" not in asset.parts and asset.name != ".DS_Store":
