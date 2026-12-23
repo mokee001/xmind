@@ -1,4 +1,4 @@
-"""Five-pet Vision selection with post-cutout edge checks on the Vision-batches baseline. Check the SHA-256
+"""Five-pet Vision selection with bounded model recovery on the post-cutout baseline. Check the SHA-256
 from pack before unpacking to a fresh private directory. Only changed
 selection and readiness modules are replaced. No model calls, Drops or album access.
 """
@@ -24,10 +24,10 @@ service, require, digest, safe, APP = go.service, go.require, go.digest, go.safe
 READINESS = "backend/automatic_templates.py"
 PREVIOUS = {
     "backend/five_pet_selector.py": "30155c373552d33b41e241f63e3bdcb23621017928f01de9f00582062d599d0f",
-    "backend/five_pet_job.py": "6798c0ca392e8111fcfd7f94295ae63c17eb5677d720ad1f8520a3b9de348853",
+    "backend/five_pet_job.py": "cccef46b10eb6882314fac45828106c400d043580ef196c0e9748d68c7e526e9",
     "backend/pet_candidate_pool.py": "35a84bfec86c1ee13a066b1f0bdcc53d6f3c3bff75c8268f49b367e62568aad0",
     READINESS: "524814a6dca0fbb36171722788f858fdda7ab93a4cde369c48a9b1d3ca8403d2",
-    "backend/five_pet_routes.py": "d6419d07954558dc8876d4e3aebdc4f5335a6e2be262f86de25abbf7f53641bb",
+    "backend/five_pet_routes.py": "09ecbf54ddf03258efae273cb7214a590d32d320e44bbeea0c64029f97baa2ed",
 }
 FILES = tuple(PREVIOUS)
 # The readiness module lives in deploy in the repository and backend on the server.

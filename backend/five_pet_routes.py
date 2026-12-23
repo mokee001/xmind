@@ -5,6 +5,7 @@ from collections import deque
 import hashlib
 import json
 import logging
+import math
 import os
 import re
 import time
@@ -21,6 +22,7 @@ from PIL import Image, ImageOps
 
 from .pet_candidate_pool import pet_tier, select_pet_candidates, record_pet_usage
 from .five_pet_job import RENDERER_CAPABILITY, FivePetJob
+from .five_pet_selector import EDGES
 
 TEMPLATE = "pets.five_pet_collage"
 ROUTE = "/api/selection/five-pet"
@@ -41,7 +43,12 @@ graphic violence and nudity. Do not transcribe text. A naturally hidden body par
 In multi-pet photos select one clearly bounded target or return pending.
 For every photo pair return a, b, same_individual (same/different/unknown). Same color or
 species is insufficient. Return unknown for missing evidence. Identity is only a preference
-and never changes admission. Return exactly the supplied IDs."""
+and never changes admission. Return exactly the supplied IDs.
+Write one compact JSON object. "photos" and "identity_pairs" are arrays of objects.
+Use the exact field names above. Each cut_edges is an object with the four named
+keys. Use JSON booleans, null for unknown facts, and decimal numbers with a leading
+zero for fractions. Use a short string for pose and an object for scores.
+Never add explanations, comments or Markdown."""
 
 REVIEW_PROMPT = """Compare the original (left) and the Vision cutout on gray (right).
 Return JSON {"status":"pass"|"fail"|"unknown"}. Check that the cutout is the pet within the
@@ -60,6 +67,7 @@ class Trial:
     total: int
     batch: int = 0
     pending_before: int = 0
+    incomplete_analysis: bool = False
     touched: float = field(default_factory=time.monotonic)
 
     def label(self, key):
@@ -83,7 +91,87 @@ def _bounded_photo(path):
         return _jpeg(image), list(image.size)
 
 
+class _MalformedReply(Exception):
+    """A completed reply with unusable content, distinct from transport failure."""
+
+
+def _unique_fields(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise _MalformedReply("duplicate_key")
+    return result
+
+
+def _invalid_number(_):
+    raise _MalformedReply("number")
+
+
+def _read_reply(raw, selection, labels):
+    if not isinstance(raw, str):
+        raise _MalformedReply("content_type")
+    # Remove only an unambiguous wrapper. Never guess missing facts or pair
+    # an unidentified result with a photo by position.
+    raw = raw.strip()
+    if raw.startswith("```") and raw.endswith("```"):
+        raw = re.sub(r"^\s*json\b", "", raw[3:-3], count=1, flags=re.I).strip()
+    try:
+        answer = json.loads(raw, object_pairs_hook=_unique_fields, parse_constant=_invalid_number)
+    except (ValueError, RecursionError):
+        raise _MalformedReply("json") from None
+    if not isinstance(answer, dict):
+        raise _MalformedReply("object")
+    if not selection:
+        if answer.get("status") not in ("pass", "fail", "unknown"):
+            raise _MalformedReply("status")
+        return answer
+    rows = answer.get("photos")
+    if (not isinstance(rows, list) or len(rows) != len(labels)
+            or not all(isinstance(r, dict) and isinstance(r.get("image_id"), str) for r in rows)
+            or {r["image_id"] for r in rows} != labels):
+        raise _MalformedReply("photo_ids")
+    pairs = answer.get("identity_pairs", [])
+    if not isinstance(pairs, list) or any(
+        not isinstance(p, dict) or not all(isinstance(p.get(k), str) and p[k] in labels
+                                          for k in ("a", "b"))
+        or p.get("same_individual") not in ("same", "different", "unknown")
+        for p in pairs
+    ):
+        raise _MalformedReply("pair_ids")
+    for row in rows:
+        if row.get("admission") not in ("pass", "exclude", "pending"):
+            raise _MalformedReply("admission")
+        if row["admission"] != "pass":
+            continue
+        # Explicit null means unknown and stays ineligible. Missing fields,
+        # strings in place of booleans and malformed boxes are protocol errors.
+        if not {"face_complete", "target_bbox", "face_bbox", "cut_edges"} <= row.keys():
+            raise _MalformedReply("required_fields")
+        if row["face_complete"] is not None and not isinstance(row["face_complete"], bool):
+            raise _MalformedReply("face_complete")
+        edges = row["cut_edges"]
+        if edges is not None and (not isinstance(edges, dict) or set(edges) != set(EDGES)
+                                  or any(v is not None and not isinstance(v, bool)
+                                         for v in edges.values())):
+            raise _MalformedReply("cut_edges")
+        for box in (row["face_bbox"], row["target_bbox"]):
+            if box is not None and (not isinstance(box, list) or len(box) != 4
+                                    or any(v is not None and
+                                           (type(v) not in (int, float) or not 0 <= v <= 1)
+                                           for v in box)):
+                raise _MalformedReply("bbox")
+        scores = row.get("scores") or {}
+        if (not isinstance(scores, dict) or any(
+                v is not None and (type(v) not in (int, float) or not 0 <= v <= 5)
+                for v in scores.values())
+                or not isinstance(row.get("pose"), (str, type(None)))):
+            raise _MalformedReply("scores_or_pose")
+    return answer
+
+
 def _model(provider, prompt, images):
+    selection = prompt == ORIGINAL_PROMPT
+    stage = "selection" if selection else "review"
+    labels = {label for label, _ in images}
     content = [{"type": "text", "text": prompt}]
     for label, data in images:
         content.extend(
@@ -98,42 +186,48 @@ def _model(provider, prompt, images):
                 },
             ]
         )
-    try:
-        result = provider._post(
-            {
-                "model": QWEN_MODEL,
-                "enable_thinking": False,
-                "temperature": 0,
-                "max_tokens": 16000 if prompt == ORIGINAL_PROMPT else 512,
-                "response_format": {"type": "json_object"},
-                "messages": [{"role": "user", "content": content}],
-            },
-            timeout=120,
-            total_timeout=160,
-        )
-        choice = result["choices"][0]
-        if choice["message"].get("refusal"):
-            raise ProviderError("qwen_refusal")
-        if choice["finish_reason"] != "stop":
-            raise ProviderError(
-                "qwen_output_limit"
-                if choice["finish_reason"] == "length"
-                else "qwen_incomplete"
+    # The iPhone waits at most 180s per request. Share the original 160s
+    # provider budget. Only an explicitly completed, malformed answer can retry.
+    deadline = time.monotonic() + 160
+    for attempt in range(2):
+        budget = math.floor(deadline - time.monotonic())
+        if budget < 10:
+            raise _MalformedReply("budget")
+        try:
+            result = provider._post(
+                {
+                    "model": QWEN_MODEL, "enable_thinking": False, "temperature": 0,
+                    "max_tokens": 16000 if selection else 512,
+                    "response_format": {"type": "json_object"},
+                    "messages": [{"role": "user", "content": content}],
+                },
+                timeout=min(120, budget), total_timeout=budget,
             )
-        answer = json.loads(choice["message"]["content"])
-        if not isinstance(answer, dict):
-            raise TypeError()
+            choice = result["choices"][0]
+            if choice["message"].get("refusal"):
+                raise ProviderError("qwen_refusal")
+            if choice["finish_reason"] != "stop":
+                raise ProviderError("qwen_output_limit" if choice["finish_reason"] == "length"
+                                    else "qwen_incomplete")
+            answer = _read_reply(choice["message"].get("content"), selection, labels)
+        except _MalformedReply as exc:
+            logger.warning("five_pet model stage=%s malformed=%s attempt=%d", stage, exc, attempt + 1)
+            if attempt:
+                raise
+            hint = ('Return one JSON object with photos in the supplied ID order: '
+                    + ', '.join(label for label, _ in images) + '. Use each ID exactly once.'
+                    if selection else 'Return one JSON object with only the status field.')
+            content = [dict(type="text", text=prompt + "\n" + hint), *content[1:]]
+            continue
+        except (ProviderError, KeyError, IndexError, TypeError, AttributeError, ValueError) as error:
+            code = str(error) if isinstance(error, ProviderError) else ""
+            if not re.fullmatch(r"qwen_[a-z_0-9]+", code):
+                code = "invalid_model_response"
+            logger.warning("five_pet model stage=%s code=%s", stage, code)
+            raise HTTPException(503, "五宠拼贴分析暂未完成") from None
+        if attempt:
+            logger.info("five_pet model stage=%s recovered=1", stage)
         return answer
-    except (ProviderError, KeyError, IndexError, TypeError, ValueError) as error:
-        code = str(error) if isinstance(error, ProviderError) else ""
-        if not re.fullmatch(r"qwen_[a-z_0-9]+", code):
-            code = "invalid_model_response"
-        logger.warning(
-            "five_pet model stage=%s code=%s",
-            "selection" if prompt == ORIGINAL_PROMPT else "review",
-            code,
-        )
-        raise HTTPException(503, "五宠拼贴分析暂未完成") from None
 
 
 def _job_state(trial):
@@ -154,6 +248,8 @@ def _job_state(trial):
         result.update(state="processing", next=next_photos[0])
     elif trial.remaining and len(plan["assignments"]) < 5:
         result.update(state="more", reason="unseen_candidates")
+    elif trial.incomplete_analysis and len(plan["assignments"]) < 5:
+        raise HTTPException(503, "五宠拼贴分析暂未完成")
     elif plan["state"] in ("standard", "fallback"):
         result["assignments"] = trial.job.finalized_plan()["assignments"]
     elif pending:
@@ -196,7 +292,7 @@ def _analyze(provider, photos):
 
 
 def _advance(trial, provider):
-    """At most one paid analysis per request. Commit the cursor only after validation."""
+    """Preserve reviewed photos across batches, including an unresolved batch."""
     from itertools import islice
 
     if not trial.remaining:
@@ -207,13 +303,20 @@ def _advance(trial, provider):
     batch = list(islice(trial.remaining, min(8, capacity)))
     try:
         photos = {key: _bounded_photo(path) for key, path, _ in batch}
-        facts = _analyze(provider, photos)
+        incomplete = False
+        try:
+            facts = _analyze(provider, photos)
+        except _MalformedReply:
+            incomplete = True
+            facts = dict(photos=[dict(image_id=k, source_asset_id=k, admission="pending")
+                                 for k in photos], identity_pairs=[])
         job = trial.job.extend(facts)
         plan = job.plan()
     except (OSError, KeyError, ValueError, TypeError, ZeroDivisionError, OverflowError):
         raise HTTPException(503, "选片证据无法核验") from None
 
     trial.pending_before += len(previous.get("pending_ids", ()))
+    trial.incomplete_analysis |= incomplete
     trial.job = job
     trial.photos = photos  # retained originals have already been reviewed on the phone
     trial.batch += 1
@@ -412,7 +515,11 @@ def register(gateway):
                     + " Target box: "
                     + json.dumps(next_photos[0]["target_bbox"])
                 )
-                result = _model(provider, prompt, [(photo_id, _jpeg(sample))])
+                try:
+                    result = _model(provider, prompt, [(photo_id, _jpeg(sample))])
+                except _MalformedReply:
+                    trial.incomplete_analysis = True
+                    result = {"status": "unknown"}
                 status = result.get("status")
                 if status not in ("pass", "fail", "unknown"):
                     status = "unknown"
@@ -438,7 +545,7 @@ def register(gateway):
                     return trial.wall
                 try:
                     plan = trial.job.finalized_plan()
-                    if trial.remaining and len(plan["assignments"]) < 5:
+                    if (trial.remaining or trial.incomplete_analysis) and len(plan["assignments"]) < 5:
                         raise ValueError("unfinished pool")
                     with Image.open(BytesIO(png)) as image:
                         if image.format != "PNG" or image.size != (1800, 2400):
