@@ -17,7 +17,7 @@
     },
     {
       "id": "pets.five_pet_collage",
-      "name": "五宠拼贴",
+      "name": "宠物公园",
       "entry": "dogs",
       "version": "0.3.0",
       "canvas": [
@@ -25,7 +25,17 @@
         2400
       ],
       "descriptor": "assets/templates/five_pet/layout.json",
-      "displayAckDate": "2026-11-11"
+      "displayAckDate": "2026-12-23",
+      "english": "Pet Park",
+      "validation": {
+        "status": "device_verified",
+        "version": "0.3.0",
+        "date": "2026-12-23",
+        "scope": "首轮第二批模型回复无效，未发布。iPhone 15 Pro 手动重试，36 张候选分 4 批筛到第 32 张，12 次 Vision 抠图，5 张入画。中心位主体完整，右下位截断边在画布外。手机和云端文件一致，E590 显示回执与发布版本一致。",
+        "startedAt": "2026-12-23T17:40:33.863+08:00",
+        "displayAckAt": "2026-12-23T17:43:52.884+08:00",
+        "record": "docs/pet-park-0.3.0-20261223.md"
+      }
     },
     {
       "id": "colorwalk_model_1",

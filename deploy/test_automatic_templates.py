@@ -12,6 +12,15 @@ class MatchingTests(unittest.TestCase):
     def test_does_not_fill_with_duplicate_or_rejected_photos(self):
         photos=[photo(1,['cat'])]*20+[photo(i,['cat'],0) for i in range(20)]
         self.assertEqual(match_photos(photos)['template'], 'template_1')
+    def test_vision_pet_is_only_extra_evidence_for_a_manual_five_pet_drop(self):
+        rows = [photo(1, ['local_pets', 'person_1'])] * 2 + [
+            photo(2, ['local_pets', 'cat', 'person_1']),
+            photo(3, ['local_pets'], 0), photo(4, ['local_pets', 'person_2']),
+            photo(5, ['local_pets', 'person_1', 'skip']), photo(6, ['local_people', 'person_1'])]
+        filters = dict(prefer=['person_1'], exclude=['skip'])
+        self.assertEqual(match_photos(rows, **filters)['petCount'], 1)
+        self.assertEqual(match_photos(rows, manual_five_pet=True, **filters)['petCount'], 2)
+
     def test_small_pet_minority_not_forced(self):
         photos=[photo(i,['cat'] if i<5 else ['landscape']) for i in range(40)]
         self.assertEqual(match_photos(photos)['template'], 'template_1')
@@ -20,8 +29,6 @@ class MatchingTests(unittest.TestCase):
         photos=[photo(i,['cat','person_2']) for i in range(12)]
         for kwargs in ({'prefer':['person_1']},{'exclude':['cat']}):
             self.assertEqual(match_photos(photos,**kwargs)['petCount'],0)
-
-if __name__=='__main__':unittest.main()
 
 class RouteTests(unittest.TestCase):
     def test_match_keeps_auth_and_scope_and_preserves_explicit_template(self):
@@ -70,6 +77,37 @@ class NativeRouteTests(unittest.TestCase):
         self.assertEqual(result['template'], FIVE_PET)
         self.assertFalse(result['ready'])
         self.assertEqual(result['match']['petCount'], 1)
+        # Exhaustion requires independent confirmation from the phone and current cloud revision.
+        scope_revision = 'a' * 64
+        selection.preparation = lambda scope: dict(stage='ready', workerActive=False,
+            currentRevisionComplete=True, resumeRequired=False, _revision=scope_revision)
+        for count in range(6):
+            selection.candidate_pool = lambda scope: dict(input_revision=scope_revision,
+                photos=[photo(i, ['local_pets']) for i in range(count)])
+            manual = route(req, 'token', 'five-pet-0.3.0', FIVE_PET)
+            self.assertEqual(manual['match']['petCount'], count)
+            self.assertEqual(manual['ready'], count >= 5)
+            self.assertNotIn('petScanVersion', manual)
+            self.assertEqual(route(req, 'token', 'five-pet-0.3.0', '', 'complete-v1')['match']['petCount'], 0)
+            result = route(req, 'token', 'five-pet-0.3.0', FIVE_PET, 'complete-v1')
+            self.assertEqual(result['ready'], count > 0)
+            self.assertEqual(result['action'], 'generate' if count else 'upload')
+            if 0 < count < 5:
+                self.assertEqual(result['code'], 'pet_candidates_exhausted')
+                self.assertEqual(result['petScanVersion'], 'complete-v1')
+            else:
+                self.assertNotIn('petScanVersion', result)
+        selection.candidate_pool = lambda scope: dict(input_revision=scope_revision, photos=[photo(1, ['cat'])])
+        self.assertFalse(route(req, 'token', 'five-pet-0.3.0', FIVE_PET, 'complete-v0')['ready'])
+        unsupported = route(req, 'token', 'five-pet-0.2.0', FIVE_PET, 'complete-v1')
+        self.assertFalse(unsupported['ready'])
+        self.assertNotIn('petScanVersion', unsupported)
+        for stage, complete, revision in [('provisional', False, scope_revision),
+                                           ('failed', False, scope_revision), ('ready', True, None),
+                                           ('ready', True, 'b' * 64)]:
+            selection.preparation = lambda scope: dict(stage=stage, workerActive=False,
+                currentRevisionComplete=complete, resumeRequired=False, _revision=revision)
+            self.assertFalse(route(req, 'token', 'five-pet-0.3.0', FIVE_PET, 'complete-v1')['ready'])
         # Current general feed contains no pets, while the eligible full pool
         # contains five. The preflight must use the pool that generation uses.
         selection.candidates=lambda scope: {'photos':[photo(99,['landscape'])]}
@@ -87,3 +125,6 @@ class NativeRouteTests(unittest.TestCase):
         selection.candidate_pool=unavailable
         result=route(req, 'token', 'five-pet-0.3.0', FIVE_PET)
         self.assertNotIn('match',result)
+
+if __name__ == '__main__':
+    unittest.main()

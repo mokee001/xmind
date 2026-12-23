@@ -1,18 +1,18 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript');
-function fixture({petError=false,selection={},generalReady=true,ready=true,failSync=false,albumIds=[],collectionIds=[],unsuitable=false,matchingVersion='photo-fit-v1',template='template_1',petCounts=[],currentRevisionComplete=true,stage='ready',completeAfter=Infinity,catalog={templates:[{id:'template_1',qualified:true,width:960,height:1280}]}}={}){
+function fixture({petError=false,fivePetResult,timing,selection={},generalReady=true,ready=true,failSync=false,albumIds=[],collectionIds=[],unsuitable=false,matchingVersion='photo-fit-v1',template='template_1',petCounts=[],currentRevisionComplete=true,stage='ready',completeAfter=Infinity,readinessExtra=()=>({}),catalog={templates:[{id:'template_1',qualified:true,width:960,height:1280}]}}={}){
  const calls=[];const contract='unified-recollections-v1';
  let syncs=0,checks=0;
  const deps={
  'expo-media-library':{getPermissionsAsync:async()=>({granted:true})},
- 'local-photo-curation':{generatePetTrial:async(base,token,progress,selection)=>{calls.push({path:'pet',selection});if(petError)throw Error('request timed out');if(unsuitable)return{unsuitable:'true'};return{wallId:'pet',imagePath:'/pet.png',title:'宠物'}},generateFivePetTrial:async(base,token,progress,selection)=>{calls.push({path:'five-pet',selection});return{wallId:'five-pet',imagePath:'/five-pet.png',title:'五宠拼贴',templateId:'pets.five_pet_collage'}}},
+ 'local-photo-curation':{generatePetTrial:async(base,token,progress,selection)=>{calls.push({path:'pet',selection});if(petError)throw Error('request timed out');if(unsuitable)return{unsuitable:'true'};return{wallId:'pet',imagePath:'/pet.png',title:'宠物'}},generateFivePetTrial:async(base,token,progress,selection)=>{calls.push({path:'five-pet',selection});if(fivePetResult)return fivePetResult();return{wallId:'five-pet',imagePath:'/five-pet.png',title:'五宠拼贴',templateId:'pets.five_pet_collage'}}},
  'react-native':{Platform:{OS:'ios'}},
  './photoPreferences':{defaultPreferences:{version:2,selected:[]},preferredAlbumIds:()=>albumIds,preferredCollectionIds:()=>collectionIds,preferenceSources:()=>albumIds.length||collectionIds.length?[...albumIds.map(id=>'album:'+id),...collectionIds.map(id=>'picked:'+id)]:['all'],preferenceFilters:()=>({filters:['local_people','travel']})},
  './syncRecognizedAlbum':{syncRecognizedAlbum:async(...args)=>{calls.push({path:'sync',limits:args.at(-1)});if(failSync)throw Error('network unavailable');return ++syncs>=completeAfter}},
  './recognizedContent':{selectionContract:contract,},
- './displayApi':{headers:()=>({'X-Account-Token':'test'}),imageUrl:(_,p)=>`https://test${p}`,api:async(base,path,options)=>{calls.push({path,options});if(path==='/api/templates')return catalog;if(path==='/api/selection/readiness' && JSON.parse(options.body).template==='template_1')return{contract,ready:generalReady};if(path==='/api/selection/readiness')return{contract,ready,matchingVersion,currentRevisionComplete,stage,template,renderer:template==='template_1'?'cloud':template==='pets.five_pet_collage'?'native-five-pet':'native-pet',match:{petCount:petCounts[Math.min(checks++,petCounts.length-1)]},reason:'recognition pending'};return{wall_id:'w',image_url:'/output/w.png'}}},
+ './displayApi':{headers:()=>({'X-Account-Token':'test'}),imageUrl:(_,p)=>`https://test${p}`,api:async(base,path,options)=>{calls.push({path,options});if(path==='/api/templates')return catalog;if(path==='/api/selection/readiness' && JSON.parse(options.body).template==='template_1')return{contract,ready:generalReady};if(path==='/api/selection/readiness')return{contract,ready,matchingVersion,currentRevisionComplete,stage,template,renderer:template==='template_1'?'cloud':template==='pets.five_pet_collage'?'native-five-pet':'native-pet',match:{petCount:petCounts[Math.min(checks++,petCounts.length-1)]},reason:'recognition pending',...readinessExtra(options.headers,checks)};return{wall_id:'w',image_url:'/output/w.png'}}},
  };
  const box={exports:{},require:n=>deps[n],Error,AbortController,setTimeout:callback=>setTimeout(callback,0),clearTimeout};vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/display/albumPublish.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText,box);
- return {calls,run:()=>box.exports.prepareAlbumWall({apiBase:'https://test',deviceId:'a'},new AbortController().signal,()=>{},undefined,undefined,'',false,undefined,selection)};
+ return {calls,run:()=>box.exports.prepareAlbumWall({apiBase:'https://test',deviceId:'a'},new AbortController().signal,()=>{},undefined,undefined,'',false,timing,selection)};
 }
 test('real selections use unified routing and contract for readiness and generation',async()=>{const f=fixture();await f.run();const generation=f.calls.at(-1);assert.equal(generation.path,'/api/generate');assert.equal(generation.options.headers['X-Selection-Contract'],'unified-recollections-v1');const body=JSON.parse(generation.options.body);assert.deepEqual(body.filters,['local_people','travel']);assert.equal(body.selection_contract,'unified-recollections-v1');assert.equal(body.device_id,'a');});
 for(const options of [{failSync:true,ready:false},{ready:false}])test(`unsafe generation blocked: ${JSON.stringify(options)}`,async()=>{const f=fixture(options);await assert.rejects(f.run());assert.equal(f.calls.some(c=>c.path==='/api/generate'),false)});
@@ -106,6 +106,44 @@ test('Pet Drop keeps the screen unchanged with one candidate after a bounded sca
  assert.equal(f.calls.some(c=>c.path==='five-pet'||c.path==='/api/generate'),false);
 });
 
+const exhausted = {ready:true,code:'pet_candidates_exhausted',petScanVersion:'complete-v1',action:'generate'};
+test('Pet Drop confirms the entire source and the current cloud revision before using 1–4 candidates',async()=>{
+ for (const count of [1,2,3,4]) {
+  const limits=count%2 ? {albumIds:['pets']} : {};
+  const scans=[];
+  const deadlineAt=Date.now()+1800000;
+  const f=petDrop({...limits,ready:false,petCounts:[count],completeAfter:1,selection:{requireFivePet:true,deadlineAt},
+   readinessExtra:headers=>{
+    assert.equal(headers['X-Echo-Requested-Template'],'pets.five_pet_collage');
+    scans.push(headers['X-Echo-Pet-Scan']);
+    if(!scans.at(-1))return {};
+    return scans.at(-2) ? exhausted : {stage:'provisional',currentRevisionComplete:false};
+   }});
+  assert.equal((await f.run()).wallId,'five-pet');
+  // Unscoped freshness can return true but does not establish a complete phone scan.
+  assert.deepEqual(scans,[undefined,...(limits.albumIds ? [] : [undefined]),'complete-v1','complete-v1']);
+  const batches=f.calls.filter(c=>c.path==='sync'&&!c.limits.recentOnly);
+  assert.equal(batches.length,1);
+  assert.equal(batches[0].limits.requireConfirmedScan,true);
+  assert.equal(f.calls.at(-1).selection.deadlineAt,deadlineAt);
+ }
+});
+test('Pet Drop rejects unconfirmed, unavailable, stale or empty small pools',async()=>{
+ for(const extra of [{petScanVersion:undefined},{petScanVersion:'complete-v0'},{ready:false},
+    {code:'pet_renderer_unavailable'},{action:'wait'},{currentRevisionComplete:false},
+    {stage:'provisional'},{match:{petCount:0}},{matchingVersion:'old'}]){
+  const f=petDrop({albumIds:['pets'],petCounts:[4],completeAfter:1,readinessExtra:()=>({...exhausted,...extra})});
+  await assert.rejects(f.run());
+  assert.equal(f.calls.some(c=>c.path==='five-pet'||c.path==='/api/generate'),false);
+ }
+});
+test('Pet Drop never treats the six batch limit as a completed scan even if the service reports exhaustion',async()=>{
+ const f=petDrop({collectionIds:['picked'],petCounts:[4],readinessExtra:()=>exhausted});
+ await assert.rejects(f.run(),/重试可继续补传/);
+ assert.equal(f.calls.filter(c=>c.path==='sync').length,6);
+ assert.equal(f.calls.some(c=>c.options?.headers?.['X-Echo-Pet-Scan']||c.path==='five-pet'),false);
+});
+
 test('unknown pet count is never reported as zero or a preference problem',async()=>{
  const f=petDrop({petCounts:[],completeAfter:1});
  await assert.rejects(f.run(),error=>/尚未识别完成/.test(error.message)&& !/0 张|照片偏好/.test(error.message));
@@ -122,4 +160,41 @@ test('cloud analysis failure is not a zero-pet result',async()=>{
 test('completed all-library result does not tell user to change nonexistent source preference',async()=>{
  const f=petDrop({petCounts:[0],completeAfter:1});
  await assert.rejects(f.run(),error=>/0 张/.test(error.message)&&/添加更多/.test(error.message)&& !/照片偏好/.test(error.message));
+});
+
+
+test('five-pet analysis stops on every terminal selection failure and records only allowlisted codes',async()=>{
+ for(const [failure,reason] of [
+  ['no_eligible','no_eligible'],['pending','pending'],['analysis_failed','analysis_failed'],
+  ['invalid_plan','invalid_plan'],['private model detail','invalid_plan'],[undefined,'invalid_plan']
+ ]) {
+  const events=[];
+  const timing={mark:(event,details)=>events.push({event,...details}),measure:(_event,work)=>work()};
+  const f=petDrop({albumIds:['pets'],petCounts:[6],timing,fivePetResult:async()=>({petFailure:failure})});
+  await assert.rejects(f.run(),{code:reason==='no_eligible'?'pet_no_eligible':'pet_analysis'});
+  assert.equal(f.calls.filter(c=>c.path==='five-pet').length,1);
+  assert.equal(f.calls.some(c=>c.path==='/api/generate'),false);
+  assert.equal(events.find(e=>e.event==='template_matched').petCandidateCount,6);
+  assert.deepEqual(events.at(-1),{event:'pet_selection_failed',templateId:'pets.five_pet_collage',petReason:reason});
+ }
+});
+test('five-pet valid fallback and full plans preserve selection counts while rejecting empty renders',async()=>{
+ for(const count of [0,1,4,5]) {
+  const events=[];
+  const timing={mark:(event,details)=>events.push({event,...details}),measure:(_event,work)=>work()};
+  const f=petDrop({albumIds:['pets'],petCounts:[6],timing,fivePetResult:async()=>({
+   wallId:'wall',imagePath:'/wall.jpg',templateId:'pets.five_pet_collage',selectedCount:String(count)
+  })});
+  if(count===0) await assert.rejects(f.run(),{code:'pet_analysis'});
+  else {
+   assert.equal((await f.run()).wallId,'wall');
+   assert.deepEqual(events.at(-1),{event:'pet_selection_confirmed',templateId:'pets.five_pet_collage',selectedCount:count});
+  }
+ }
+});
+test('five-pet native transport failures retain their codes',async()=>{
+ for(const code of [-1001,-1009]) {
+  const f=petDrop({petCounts:[5],fivePetResult:async()=>{throw Object.assign(new Error('network'),{code})}});
+  await assert.rejects(f.run(),{code});
+ }
 });

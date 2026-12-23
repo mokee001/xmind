@@ -5,7 +5,7 @@
 | 模板 | App 入口 | 版本 | 成图尺寸 | 当前版本 E590 验证 |
 | --- | --- | --- | --- | --- |
 | [宝丽来拍立得](assets/templates/template_1/) | 首次出图 / 拍立得 | 1.0.0 | 2000 × 2668 | 2026-10-29 |
-| [五宠拼贴](assets/templates/five_pet/) | 宠物 Drop | 0.3.0 | 1800 × 2400 | 2026-11-11 |
+| [宠物公园](assets/templates/five_pet/) | 宠物&儿童 → 宠物公园 | 0.3.0 | 1800 × 2400 | 2026-12-23 |
 | [色彩漫步](assets/templates/colorwalk_model_1/) | 日常 → 颜色 | 0.8.3-no-cutout | 1800 × 2400 | 2026-12-21 |
 | [6767](assets/templates/cool_model_1/) | 日常 → 抽象 | 1.0.0-ios.1 | 1800 × 2400 | 2026-12-18 |
 | [镭射贴纸](assets/templates/sticker_model_1/) | 日常 → 抽象 | 0.2.5 | 1800 × 2400 | 2026-12-21 |
@@ -22,7 +22,7 @@
 ## 各模板如何生成
 
 - **宝丽来拍立得**使用 8 张照片。首次出图由 [iPhone 渲染](photo-wall-app/modules/local-photo-curation/ios/FirstDisplayRenderer.swift)，常规生成复用[云端模板](backend/template_packages.py)。两端使用相同的布局、字体和背景。
-- **五宠拼贴**由 [App 分批补传](photo-wall-app/src/display/albumPublish.ts)，手动入口以 5 张候选为目标，最多补传 6 批。[云端选片](backend/five_pet_selector.py)后，iPhone 通过 Vision 抠图并[原生合成](photo-wall-app/modules/echoo-engine/Sources/EchooApple/FivePetRenderer.swift)。候选数不等于最终入画数。0.3.0 把同一只宠物作为偏好，仍会检查入选资格和摆放条件。
+- **宠物公园**沿用五宠拼贴 0.3.0。优先选择 Apple Vision 标记的宠物照片，每批最多 8 张新候选。iPhone 抠图后由[云端对照透明图四边](backend/five_pet_job.py)，交给[模板联合排位](backend/five_pet_selector.py)。保留能入画的照片，满 5 张或候选用尽后由 [iPhone 原生合成](photo-wall-app/modules/echoo-engine/Sources/EchooApple/FivePetRenderer.swift)。
 - **色彩漫步**由 iPhone 完成 Vision 预检，云端[选片并合成 PNG](backend/daily_color_worker.py)。App 投屏无需 Mac。随包的 Mac 脚本保留作原始交付参考。
 - **6767**由云端[选片并生成 SVG](backend/daily_abstract.py)，iPhone 处理指定前景并[渲染成图](photo-wall-app/modules/local-photo-curation/ios/DailyTemplateRunner.swift)。本分支包含修正顶部留白和底部裁切的 iOS 代码，仅更新素材包不会带入这项修复。
 - **镭射贴纸**使用 [iPhone 原生处理与渲染](photo-wall-app/modules/local-photo-curation/ios/StickerTemplate.swift)和[云端联合选片](backend/daily_native.py)。最多使用 5 张不同照片，缺图时逐个位置使用原稿素材。0.2.5 已换成 [A 款整条红封面](docs/sticker-0.2.5-20261221.md)。
@@ -56,6 +56,7 @@
 | --- | --- |
 | 拍立得 | 首次准备、画面生成、发布、设备刷新和显示回执均有记录。 |
 | 五宠拼贴 | 原生合成后完成预览下载和发布，19:33:13 收到对应显示回执。允许按实际可用照片数生成兜底布局。 |
+| [宠物公园](docs/pet-park-0.3.0-20261223.md) | 2026-12-23 手动重试后，36 张候选中检查了 32 张，第四批补足 5 张。17:43:52 手机收到 E590 对应显示回执。 |
 | 色彩漫步 0.8.1 | 2026-12-18 原任务超时后续传，完成 125 张候选分析，选出 10 张，16:37:57 收到回执并确认实屏显示。 |
 | 色彩漫步 0.8.3 | 2026-12-21 17:05:35 从卡片新建投屏。从 125 张候选中排除 2 张高光细节不足的照片，选出 10 张不同原图。17:11:30 收到对应显示回执，手机与云端成图一致，现场确认正常。 |
 | 6767 | 使用修复后的 App 重新生成，17:32:01 收到对应回执。缓存图为 1800 × 2400，全部像素不透明，四边校验通过，底部小图完整。 |

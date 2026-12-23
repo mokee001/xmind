@@ -1,6 +1,11 @@
 import * as FileSystem from 'expo-file-system/legacy';
 
-export type TimingDetails = { templateId?: string; durationMs?: number; revision?: string; outcome?: 'ok' | 'error'; preparationId?: string; cacheHit?: boolean; selectionMs?: number; renderMs?: number; totalMs?: number };
+export type TimingDetails = {
+  templateId?: string; durationMs?: number; revision?: string; outcome?: 'ok' | 'error';
+  preparationId?: string; cacheHit?: boolean; selectionMs?: number; renderMs?: number; totalMs?: number;
+  petCandidateCount?: number; selectedCount?: number;
+  petReason?: 'no_eligible' | 'pending' | 'analysis_failed' | 'invalid_plan';
+};
 export const timingNow = () => globalThis.performance?.now?.() ?? Date.now();
 export const newTimingId = () => `echo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 let writes: Promise<void> = Promise.resolve();

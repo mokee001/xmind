@@ -22,3 +22,14 @@ class PoolTests(unittest.TestCase):
         self.assertEqual(record_pet_usage({},['x','x'],1)['x']['count'],1)
 
 if __name__=='__main__': unittest.main()
+
+class VisionPriorityTests(unittest.TestCase):
+    def test_prioritize_vision_then_cat_dog_then_generic_before_history(self):
+        rows = [
+            dict(sha256="a", tags=["pet"], quality=1),
+            dict(sha256="b", tags=["dog"], quality=0.9),
+            dict(sha256="c", tags=["local_pets"], quality=0.1),
+            dict(sha256="d", tags=["cat", "local_pets"], quality=0.2),
+        ]
+        order = select_pet_candidates(rows + rows, {"c": {"count": 3}}, seed="abc", limit=100)
+        self.assertEqual([r["sha256"] for r in order], ["d","c","b","a"])

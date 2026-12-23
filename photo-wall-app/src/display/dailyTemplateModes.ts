@@ -37,8 +37,8 @@ export function dailyTemplateSystemMessage(template: DailyTemplateId, os: string
 }
 
 export function generationBudgetMs(mode: string) {
-  // Full-ID daily modes get 30 minutes. Legacy color/abstract and other flows keep 10.
-  return dailyTemplateForMode(mode) === mode ? 1_800_000 : 600_000;
+  // Manual Pet Park can review several batches. Auto matching keeps its original budget.
+  return mode === 'pet' || dailyTemplateForMode(mode) === mode ? 1_800_000 : 600_000;
 }
 
 export const goThemeNames = { title: '超赞', english: 'gogo' } as const;

@@ -1,6 +1,8 @@
 """Account-scoped staging entry point for the native five-pet pipeline."""
 
 import base64
+from collections import deque
+import hashlib
 import json
 import logging
 import os
@@ -17,7 +19,7 @@ from echoo_gateway.providers import ProviderError, QwenProvider
 from fastapi import Header, HTTPException, Request, Response
 from PIL import Image, ImageOps
 
-from .pet_candidate_pool import select_pet_candidates, record_pet_usage
+from .pet_candidate_pool import pet_tier, select_pet_candidates, record_pet_usage
 from .five_pet_job import RENDERER_CAPABILITY, FivePetJob
 
 TEMPLATE = "pets.five_pet_collage"
@@ -54,7 +56,16 @@ class Trial:
     token_scope: str
     job: FivePetJob
     photos: dict
-    created: float = field(default_factory=time.monotonic)
+    remaining: deque
+    total: int
+    batch: int = 0
+    pending_before: int = 0
+    touched: float = field(default_factory=time.monotonic)
+
+    def label(self, key):
+        # Use run-specific aliases. Do not log the photo, person, account or full ID.
+        return hashlib.sha256((self.id + key).encode()).hexdigest()[:12]
+
     lock: Lock = field(default_factory=Lock)
     wall: dict | None = None
 
@@ -128,17 +139,111 @@ def _model(provider, prompt, images):
 def _job_state(trial):
     plan = trial.job.plan()
     next_photos = trial.job.next_photos()
+    pending = trial.pending_before + len(plan.get("pending_ids", ()))
     result = {
         "job_id": trial.id,
         "config_version": plan["config_version"],
         "state": plan["state"],
         "reason": plan.get("reason", ""),
+        "total_candidates": trial.total,
+        "scanned_count": trial.total - len(trial.remaining),
+        "batch": trial.batch,
+        "retained_ids": sorted(trial.job.reviewed),
     }
     if next_photos:
         result.update(state="processing", next=next_photos[0])
-    elif plan["state"] in ("standard", "fallback", "background"):
+    elif trial.remaining and len(plan["assignments"]) < 5:
+        result.update(state="more", reason="unseen_candidates")
+    elif plan["state"] in ("standard", "fallback"):
         result["assignments"] = trial.job.finalized_plan()["assignments"]
+    elif pending:
+        result.update(state="pending", reason="unknown_hard_evidence")
+    logger.info(
+        "five_pet plan policy=vision-batches-v1 run=%s batch=%d scanned=%d total=%d "
+        "pending=%d reviewed=%d selected=%d state=%s",
+        trial.label("run"), trial.batch, result["scanned_count"], trial.total, pending,
+        len(trial.job.reviewed), len(plan["assignments"]), result["state"],
+    )
     return result
+
+
+def _analyze(provider, photos):
+    previews = []
+    aliases = {f"p{i}": key for i, key in enumerate(photos, start=1)}
+    for alias, key in aliases.items():
+        with Image.open(BytesIO(photos[key][0])) as image:
+            image.thumbnail((768, 768))
+            previews.append((alias, _jpeg(image)))
+    facts = _model(provider, ORIGINAL_PROMPT, previews)
+    try:
+        rows = facts["photos"]
+        if (not isinstance(rows, list) or len(rows) != len(photos)
+                or {row["image_id"] for row in rows} != aliases.keys()):
+            raise ValueError()
+        for row in rows:
+            key = aliases[row["image_id"]]
+            row.pop("media", None)
+            row.pop("processing_status", None)
+            row.update(image_id=key, source_asset_id=key, preview_size=photos[key][1])
+        pairs = facts.get("identity_pairs", [])
+        if not isinstance(pairs, list):
+            raise ValueError()
+        for pair in pairs:
+            pair.update(a=aliases[pair["a"]], b=aliases[pair["b"]])
+        return {"photos": rows, "identity_pairs": pairs}
+    except (KeyError, ValueError, TypeError, AttributeError):
+        raise HTTPException(503, "选片证据不完整") from None
+
+
+def _advance(trial, provider):
+    """At most one paid analysis per request. Commit the cursor only after validation."""
+    from itertools import islice
+
+    if not trial.remaining:
+        return _job_state(trial)
+    previous = trial.job.plan()
+    carry = trial.job.retained_facts()["photos"]
+    capacity = trial.job.config["selection"]["max_candidates"] - len(carry)
+    batch = list(islice(trial.remaining, min(8, capacity)))
+    try:
+        photos = {key: _bounded_photo(path) for key, path, _ in batch}
+        facts = _analyze(provider, photos)
+        job = trial.job.extend(facts)
+        plan = job.plan()
+    except (OSError, KeyError, ValueError, TypeError, ZeroDivisionError, OverflowError):
+        raise HTTPException(503, "选片证据无法核验") from None
+
+    trial.pending_before += len(previous.get("pending_ids", ()))
+    trial.job = job
+    trial.photos = photos  # retained originals have already been reviewed on the phone
+    trial.batch += 1
+    for _ in batch:
+        trial.remaining.popleft()
+    trial.touched = time.monotonic()
+    evidence = {r["image_id"]: r for r in facts["photos"]}
+    for index, (key, _, tier) in enumerate(batch, 1):
+        row = evidence[key]
+        reason = ("excluded" if row.get("admission") == "exclude" else
+                  "incomplete_face" if row.get("face_complete") is False else
+                  "pending" if key in plan.get("pending_ids", ()) else
+                  "initial_plan" if any(a["photo_id"] == key for a in plan["assignments"].values())
+                  else "not_in_initial_plan")
+        edges = row.get("cut_edges")
+        edge_count = sum(v is True for v in edges.values()) if isinstance(edges, dict) else -1
+        logger.info("five_pet candidate run=%s batch=%d index=%d ref=%s tier=%s initial=%s edges=%d",
+                    trial.label("run"), trial.batch, index, trial.label(key),
+                    ("vision", "cat_dog", "generic")[tier], reason, edge_count)
+    return _job_state(trial)
+
+
+def _reviewed(trial, photo_id, png, status):
+    cuts = trial.job.accept_cutout(photo_id, png, status)
+    trial.touched = time.monotonic()
+    logger.info("five_pet review run=%s batch=%d ref=%s mask=%s review=%s mask_edges=%s",
+                trial.label("run"), trial.batch, trial.label(photo_id),
+                "present" if png else "missing", status if png else "not_requested",
+                (",".join(cuts) or "none") if cuts is not None else "unchecked")
+    return _job_state(trial)
 
 
 async def _bounded_body(request, limit):
@@ -179,7 +284,7 @@ def register(gateway):
         if (
             trial is None
             or trial.token_scope != account
-            or time.monotonic() - trial.created > 900
+            or time.monotonic() - trial.touched > 900
         ):
             raise HTTPException(404, "五宠拼贴任务已失效")
         return trial
@@ -205,7 +310,6 @@ def register(gateway):
                 raise HTTPException(409, "候选照片还在整理") from None
             excluded = set(req.exclude_filters)
             people = {tag for tag in req.filters if tag.startswith("person_")}
-            candidates = {}
             candidate_rows = []
             for row in snapshot["photos"]:
                 photo_id = row.get("sha256")
@@ -214,59 +318,22 @@ def register(gateway):
                     isinstance(photo_id, str)
                     and re.fullmatch(r"[0-9a-f]{64}", photo_id)
                     and row.get("quality", 0) > 0
-                    and tags.intersection({"pet", "cat", "dog"})
+                    and tags.intersection({"local_pets", "pet", "cat", "dog"})
                     and not excluded.intersection(tags)
                     and (not people or people.intersection(tags))
                 ):
-                    candidates[photo_id] = row["path"]
                     candidate_rows.append(row)
             trial_id = str(uuid.uuid4())
             with usage_lock:
                 usage = existing.store.load(existing._scoped_store_name('pet_usage', account), {}) or {}
-            selected = select_pet_candidates(candidate_rows, usage, trial_id)
-            photos = {row['sha256']: _bounded_photo(row['path']) for row in selected}
-            facts = {"upstream_state": "ok", "photos": []}
-            if photos:
-                previews = []
-                aliases = {f"p{i}": key for i, key in enumerate(photos, start=1)}
-                for alias, key in aliases.items():
-                    jpeg, _ = photos[key]
-                    with Image.open(BytesIO(jpeg)) as image:
-                        image.thumbnail((768, 768))
-                        previews.append((alias, _jpeg(image)))
-                facts = _model(provider, ORIGINAL_PROMPT, previews)
-                try:
-                    rows = facts["photos"]
-                    if (
-                        len(rows) != len(photos)
-                        or {row["image_id"] for row in rows} != aliases.keys()
-                    ):
-                        raise ValueError()
-                    for row in rows:
-                        key = aliases[row["image_id"]]
-                        row.pop("media", None)
-                        row.pop("processing_status", None)
-                        row.update(
-                            image_id=key,
-                            source_asset_id=key,
-                            preview_size=photos[key][1],
-                        )
-                    for pair in facts.get("identity_pairs", []):
-                        pair.update(a=aliases[pair["a"]], b=aliases[pair["b"]])
-                    facts.pop("identity_confirmation", None)
-                    facts["upstream_state"] = "ok"
-                except (KeyError, ValueError, TypeError):
-                    raise HTTPException(503, "选片证据不完整") from None
-            # Render only the proven same-pet subset; unknown candidates are never admitted.
-            facts["allow_confirmed_subset"] = True
-            trial = Trial(trial_id, account, FivePetJob(facts), photos)
-            try:
-                state = _job_state(trial)
-            except (KeyError, ValueError, TypeError, ZeroDivisionError):
-                raise HTTPException(503, "选片证据无法核验") from None
+            ordered = select_pet_candidates(candidate_rows, usage, trial_id, limit=len(candidate_rows))
+            queue = deque((r["sha256"], r["path"], pet_tier(r)) for r in ordered)
+            job = FivePetJob(dict(upstream_state="ok", allow_confirmed_subset=True, photos=[]))
+            trial = Trial(trial_id, account, job, {}, queue, len(queue))
+            state = _advance(trial, provider)
             with jobs_lock:
                 for key in list(jobs):
-                    if time.monotonic() - jobs[key].created > 900:
+                    if time.monotonic() - jobs[key].touched > 900 and not jobs[key].lock.locked():
                         del jobs[key]
                 if len(jobs) >= 16:
                     raise HTTPException(409, "测试任务繁忙")
@@ -274,6 +341,18 @@ def register(gateway):
             return state
         finally:
             start_lock.release()
+
+    @app.post(ROUTE + "/{job_id}/advance/{batch}")
+    def advance(job_id: str, batch: int, x_account_token: str = Header(default="")):
+        trial = load(job_id, x_account_token)
+        with trial.lock:
+            # A repeated POST must not spend a second model call or skip a batch.
+            if trial.batch == batch + 1 and batch >= 1:
+                return _job_state(trial)
+            if (trial.batch != batch or trial.wall or not trial.remaining
+                    or trial.job.next_photos() or trial.job.plan()["state"] == "standard"):
+                raise HTTPException(409, "照片不在当前抠图计划")
+            return _advance(trial, provider)
 
     @app.get(ROUTE + "/{job_id}/photo/{photo_id}")
     def original(job_id: str, photo_id: str, x_account_token: str = Header(default="")):
@@ -306,8 +385,7 @@ def register(gateway):
                 if not next_photos or photo_id != next_photos[0]["photo_id"]:
                     raise HTTPException(409, "照片不在当前抠图计划")
                 if not png:
-                    trial.job.accept_cutout(photo_id, b"", "fail")
-                    return _job_state(trial)
+                    return _reviewed(trial, photo_id, b"", "fail")
                 jpeg, size = trial.photos[photo_id]
                 try:
                     with (
@@ -335,10 +413,11 @@ def register(gateway):
                     + json.dumps(next_photos[0]["target_bbox"])
                 )
                 result = _model(provider, prompt, [(photo_id, _jpeg(sample))])
-                status = result.get("status", "unknown")
+                status = result.get("status")
+                if status not in ("pass", "fail", "unknown"):
+                    status = "unknown"
                 try:
-                    trial.job.accept_cutout(photo_id, png, status)
-                    return _job_state(trial)
+                    return _reviewed(trial, photo_id, png, status)
                 except (ValueError, KeyError, TypeError):
                     raise HTTPException(422, "抠图复核未通过") from None
 
@@ -359,6 +438,8 @@ def register(gateway):
                     return trial.wall
                 try:
                     plan = trial.job.finalized_plan()
+                    if trial.remaining and len(plan["assignments"]) < 5:
+                        raise ValueError("unfinished pool")
                     with Image.open(BytesIO(png)) as image:
                         if image.format != "PNG" or image.size != (1800, 2400):
                             raise ValueError()
@@ -384,6 +465,9 @@ def register(gateway):
                     "elements": ["pet"],
                     "stickers": 0,
                 }
+                logger.info("five_pet artwork run=%s slots=%s", trial.label("run"),
+                            ",".join(f"{slot}={trial.label(a['photo_id'])}"
+                                     for slot, a in plan["assignments"].items()))
                 existing.store.save(
                     existing._scoped_store_name("last_wall", trial.token_scope), wall
                 )
@@ -392,6 +476,12 @@ def register(gateway):
                     usage = existing.store.load(usage_key, {}) or {}
                     existing.store.save(usage_key, record_pet_usage(usage, wall['photoIDs'], time.time()))
                 trial.wall = wall
+                logger.info(
+                    "five_pet artwork policy=vision-batches-v1 run=%s scanned=%d total=%d "
+                    "selected=%d refs=%s sha256=%s", trial.label("run"),
+                    trial.total - len(trial.remaining), trial.total, len(wall["photoIDs"]),
+                    ",".join(trial.label(k) for k in wall["photoIDs"]), hashlib.sha256(png).hexdigest(),
+                )
                 return wall
 
         return await run_in_threadpool(persist)

@@ -22,7 +22,7 @@ function harness(shared, overrides = {}){
  '../device/deviceCheck':moduleFrom('src/device/deviceCheck.ts'),
  './displayRecovery':recovery, '../permissions/readAccess':{readAccess:async()=>({network:networkState})},
  'expo-media-library':{getPermissionsAsync:async()=>({granted:permissionGranted,accessPrivileges:permissionGranted?'all':'none'})},
- './displayFeedback':moduleFrom('src/display/displayFeedback.ts'),
+ './displayFeedback':moduleFrom('src/display/displayFeedback.ts',{'./displayRecovery':recovery}),
  './albumMaintenance':{maintainAlbum:async()=>{},pauseAlbumMaintenance:async()=>{},isAlbumMaintenanceRunning:()=>false},
  '../photoReview.cjs':require('../src/photoReview.cjs'),
  './petPreparation':{preparePetPool:async()=>{}},
@@ -696,6 +696,21 @@ const dailyIds={
  traveljournal_model_1:'traveljournal_model_1', calendar_model_1:'calendar_model_1', dailylife_model_1:'dailylife_model_1',
 };
 const themeIds={...dailyIds,template:'template_1',pet:'pets.five_pet_collage'};
+test('only manual Pet Park gets the extended album generation deadline',async()=>{
+ for (const mode of ['auto','manual','template','abstract','color']) {
+  assert.equal(dailyTemplateModes.generationBudgetMs(mode),600000);
+ }
+ const h=harness(undefined,{'./albumPublish':{prepareAlbumWall:async(_binding,_signal,_progress,onPhase,_prefs,_phone,_first,_timing,choice)=>{
+  const task=JSON.parse(h.files['/d/automation.json']).task;
+  assert.equal(choice.requireFivePet,true);
+  assert.equal(choice.deadlineAt,task.deadlineAt);
+  assert.equal(task.deadlineAt-task.startedAt,1800000);
+  onPhase('generating');
+  return {wallId:'pet',uri:'/pet.jpg',title:'pet',templateId:themeIds.pet};
+ }}});
+ await h.automation.syncAlbum('1','pet');
+ assert.equal(h.sends,1);
+});
 for (const [mode, id] of Object.entries(dailyIds)) {
  test(mode+' preserves the generation budget, pending template and exact device ACK across restart',async()=>{
   let preparation;
@@ -760,6 +775,28 @@ for (const [first,second] of [
   assert.equal(h.sends,1);
  });
 }
+for (const [code,hint] of [
+ ['pet_no_eligible','没有适合拼贴的宠物照片，请补充清晰的宠物照'],
+ ['pet_analysis','宠物照片分析未完成，请重试'],
+]) test('five-pet '+code+' stops before publication and waits for an explicit retry',async()=>{
+ let attempts=0;
+ const h=harness(undefined,{'./albumPublish':{prepareAlbumWall:async(_binding,_signal,_progress,onPhase,_prefs,_phone,_first,_timing,choice)=>{
+  assert.equal(choice.requireFivePet,true);
+  onPhase('generating');
+  if(++attempts===1) throw Object.assign(new Error('model timeout detail'),{code});
+  return {wallId:'pet',uri:'/pet.jpg',title:'pet',templateId:themeIds.pet};
+ }}});
+ await assert.rejects(h.automation.syncAlbum('1','pet'),{code});
+ const task=JSON.parse(h.files['/d/automation.json']).task;
+ assert.equal(task.state,'failed'); assert.equal(task.issue,code);
+ assert.equal(task.autoResume,false); assert.equal(task.retryAt,undefined);
+ assert.equal(task.detail,hint); assert.equal(h.displayStatus.displayWaitInfo({task}).hint,hint);
+ assert.equal(h.displayStatus.displayButtonLabel({task}),'重试投屏');
+ await h.automation.syncAlbum('1','auto');
+ assert.equal(attempts,1); assert.equal(h.sends,0);
+ await h.automation.syncAlbum('1','pet');
+ assert.equal(attempts,2); assert.equal(h.sends,1);
+});
 function themeHarness() {
  const wall=templateId=>({wallId:'wall-'+templateId,uri:'/wall.jpg',title:'selected',templateId});
  return harness(undefined,{

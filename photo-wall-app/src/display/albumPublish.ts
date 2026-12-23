@@ -11,6 +11,7 @@ import { api, headers, imageUrl } from './displayApi';
 
 const petDropCandidateTarget = 5;
 const petDropBatchLimit = 6;
+const petScanVersion = 'complete-v1';
 
 export function selectAlbumTemplate(catalog: any): string {
   if (!Array.isArray(catalog?.templates)) throw new Error('服务没有返回可用模板，请稍后重试');
@@ -29,7 +30,13 @@ export async function prepareAlbumWall(binding: Binding, signal: AbortSignal, pr
   const collectionIds = preferredCollectionIds(effectivePreferences);
   const payload = { template: firstDisplay || selection.requestedTemplate ? 'template_1' : 'auto', title: '我的一天', device_id: binding.deviceId, ...preferenceFilters(effectivePreferences), exclude_filters: [], selection_contract: selectionContract, selection_sources: preferenceSources(effectivePreferences) };
   const requestHeaders = { ...headers(binding), 'Content-Type': 'application/json', 'X-Selection-Contract': selectionContract, 'X-Echo-Native-Renderer': 'five-pet-0.3.0', ...(selection.requireFivePet ? { 'X-Echo-Requested-Template': 'pets.five_pet_collage' } : {}), ...(timing ? { 'X-Echo-Trace-Id': timing.id } : {}) };
-  const readiness = () => api(binding.apiBase, '/api/selection/readiness', { method: 'POST', headers: requestHeaders, body: JSON.stringify(payload), signal });
+  // A recent-only check or reaching the upload budget cannot confirm exhaustion.
+  let scanComplete = false;
+  const readiness = () => api(binding.apiBase, '/api/selection/readiness', {
+    method: 'POST', body: JSON.stringify(payload), signal,
+    headers: selection.requireFivePet && scanComplete
+      ? { ...requestHeaders, 'X-Echo-Pet-Scan': petScanVersion } : requestHeaders,
+  });
   if (!collectionIds.length || albumIds.length) {
     const permission = await MediaLibrary.getPermissionsAsync(false, ['photo']);
     if (!permission.granted && permission.accessPrivileges !== 'limited') throw new Error('请先开启照片访问权限');
@@ -61,16 +68,21 @@ export async function prepareAlbumWall(binding: Binding, signal: AbortSignal, pr
     const count = ready?.contract === selectionContract ? ready.match?.petCount : undefined;
     return Number.isSafeInteger(count) && count >= 0 ? count as number : undefined;
   };
-  const hasEnoughPetCandidates = () => ready?.ready === true && ready.template === 'pets.five_pet_collage'
-    && ready.renderer === 'native-five-pet' && (petCandidateCount() ?? -1) >= petDropCandidateTarget;
-  let scanComplete = false;
+  const hasEnoughPetCandidates = () => {
+    if (ready?.ready !== true || ready.template !== 'pets.five_pet_collage' || ready.renderer !== 'native-five-pet') return false;
+    const count = petCandidateCount();
+    if (count === undefined || count === 0) return false;
+    return count >= petDropCandidateTarget || (scanComplete && ready.currentRevisionComplete === true
+      && ready.stage === 'ready' && ready.code === 'pet_candidates_exhausted'
+      && ready.petScanVersion === petScanVersion && ready.action === 'generate');
+  };
   if (selection.requireFivePet && !hasEnoughPetCandidates()) {
     onPhase('syncing');
     for (let batch = 0; batch < petDropBatchLimit && !hasEnoughPetCandidates(); batch++) {
       const count = petCandidateCount();
       progress(count === undefined ? '正在同步并识别宠物照片…' : `已找到 ${count} 张宠物候选，正在补传照片…`);
       scanComplete = await measure('album_sync', () => syncRecognizedAlbum(phone, binding, signal, progress, false, false,
-        { albumIds, collectionIds, maxPages: 1, maxUploads: 12, pageSize: 24 }));
+        { albumIds, collectionIds, maxPages: 1, maxUploads: 12, pageSize: 24, requireConfirmedScan: true }));
       ready = await readiness();
       if (scanComplete) break;
     }
@@ -110,11 +122,26 @@ export async function prepareAlbumWall(binding: Binding, signal: AbortSignal, pr
   if (!firstDisplay && !selection.requestedTemplate && ready.matchingVersion !== 'photo-fit-v1') throw new Error('云端自动模板匹配尚未更新，请稍后重试');
   if (selection.requestedTemplate) ready = { ...ready, template: 'template_1', renderer: 'cloud' };
   if (!firstDisplay && ready.template === 'pets.five_pet_collage' && ready.renderer === 'native-five-pet') {
-    await timing?.mark('template_matched', { templateId: ready.template });
+    await timing?.mark('template_matched', { templateId: ready.template, petCandidateCount: petCandidateCount() });
     onPhase('generating');
-    const generated = await measure('pet_generation', () => generateFivePetTrial(
-      binding.apiBase, binding.accountToken, progress, { ...payload, deadlineAt: selection.deadlineAt },
-    ));
+    const generated = await measure('pet_generation', async () => {
+      const result = await generateFivePetTrial(
+        binding.apiBase, binding.accountToken, progress, { ...payload, deadlineAt: selection.deadlineAt },
+      );
+      const failure = result?.petFailure;
+      if (failure || !result?.wallId || !result.imagePath || result.selectedCount === '0') {
+        const petReason = failure === 'no_eligible' || failure === 'pending' || failure === 'analysis_failed'
+          ? failure : 'invalid_plan';
+        await timing?.mark('pet_selection_failed', { templateId: ready.template, petReason });
+        const code = petReason === 'no_eligible' ? 'pet_no_eligible' : 'pet_analysis';
+        throw Object.assign(new Error(code), { code });
+      }
+      const selectedCount = Number(result.selectedCount);
+      if (Number.isInteger(selectedCount) && selectedCount >= 1 && selectedCount <= 5) {
+        await timing?.mark('pet_selection_confirmed', { templateId: ready.template, selectedCount });
+      }
+      return result;
+    });
     if (signal.aborted) throw new Error('投屏准备已暂停');
     return { wallId: generated.wallId, uri: imageUrl(binding, generated.imagePath),
       title: generated.title, templateId: generated.templateId };

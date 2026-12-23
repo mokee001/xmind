@@ -18,6 +18,11 @@ const groups = {
     ['那年今日老黄历', 'calendar_model_1', 6, 'On This Day'],
     ['我的日常', 'dailylife_model_1', 4, 'Daily life'],
   ],
+  '宠物&儿童 Pets & Kids': [
+    ['宠物盯', 'petshare_model_1', 9, 'Pet Stare'],
+    ['宠物公园', 'dogs', 5, 'Pet Park'],
+  ],
+  '拍立得 Polaroid': [['宝丽来拍立得', 'polaroid', 8, 'Polaroid']],
 };
 const home = path.resolve(__dirname, '../src/home');
 const assetPath = name => require.resolve(path.resolve(home, name));
@@ -30,12 +35,15 @@ function compile(fileName) {
 const code = compile('MoreThemes.tsx');
 const modes = { exports: {} };
 vm.runInNewContext(compile('../display/dailyTemplateModes.ts'), modes);
+const classic = { exports: {} };
+vm.runInNewContext(compile('classicThemes.ts'), classic);
 const assets = { exports: {}, require: assetPath };
 vm.runInNewContext(compile('assets.ts'), assets);
 
 // Render the real tabs, covers and buttons with host controls replaced by plain nodes.
 function fixture() {
   const hooks = [], drops = [];
+  let pageText;
   let cursor;
   const deps = {
     react: { useState(initial) {
@@ -50,6 +58,7 @@ function fixture() {
     'expo-linear-gradient': { LinearGradient: 'LinearGradient' },
     '../components/BrandLoading': { BrandLoading: 'BrandLoading' },
     '../display/dailyTemplateModes': modes.exports,
+    './classicThemes': classic.exports,
     './assets': assets.exports,
   };
   const box = { exports: {}, require(name) {
@@ -79,10 +88,10 @@ function fixture() {
       if (node.type === 'Pressable') buttons.push(item);
       return item.text;
     }
-    walk(box.exports.MoreThemes({ onDrop: id => drops.push(id), ...props }));
+    pageText = walk(box.exports.MoreThemes({ onDrop: id => drops.push(id), ...props }));
     return buttons;
   }
-  return { render, drops };
+  return { render, drops, get pageText() { return pageText; } };
 }
 
 for (const [category, themes] of Object.entries(groups)) {
@@ -195,12 +204,12 @@ test('Color CAPTCHA and Holo Stickers render their own bundled artwork', () => {
   }
 });
 
-test('Pet Stare stays distinct from the five-photo collage and the unreleased cat card', () => {
+test('Pet Park keeps the five-photo collage artwork and Drop distinct from Pet Stare', () => {
   const { render, drops } = fixture();
   for (const tab of ['全部 All', '宠物&儿童 Pets & Kids']) {
     render().find(b => b.text === tab).onPress();
     const cards = render().filter(b => b.accessibilityLabel);
-    if (tab !== '全部 All') assert.equal(cards.length, 3);
+    if (tab !== '全部 All') assert.equal(cards.length, 2);
     const stare = cards.filter(b => b.accessibilityLabel === '使用宠物盯主题');
     assert.equal(stare.length, 1);
     const card = stare[0].parent.parent;
@@ -211,17 +220,13 @@ test('Pet Stare stays distinct from the five-photo collage and the unreleased ca
     assert.equal(stare[0].parent.text, '9 picsDrop');
     assert.equal(stare[0].disabled, false);
 
-    // Both legacy cards have the same label. Identify the artwork independently of availability.
-    const legacy = cards.filter(b => b.accessibilityLabel === '使用宠物&儿童主题');
-    assert.equal(legacy.length, 2);
-    const dogs = legacy.find(b => b.parent.parent.images.includes('462cf.png'));
-    const cats = legacy.find(b => b.parent.parent.images.includes('6c8aa.png'));
-    assert.equal(dogs.parent.text, '5 picsDrop');
+    const park = cards.filter(b => b.accessibilityLabel === '使用宠物公园主题');
+    assert.equal(park.length, 1);
+    const [dogs] = park;
+    assert.ok(dogs.parent.parent.images.includes('462cf.png'));
+    assert.deepEqual(dogs.parent.parent.textNodes, ['宠物公园', 'Pet Park', '5 pics', 'Drop']);
     assert.equal(dogs.disabled, false);
-    assert.equal(cats.parent.text, '5 pics即将上线');
-    assert.equal(cats.disabled, true);
     stare[0].onPress();
-    cats.onPress?.();
     dogs.onPress();
     assert.deepEqual(drops.splice(0), ['petshare_model_1', 'dogs']);
   }
@@ -229,7 +234,7 @@ test('Pet Stare stays distinct from the five-photo collage and the unreleased ca
 
 test('only the active card shows progress while all Drop buttons are locked', () => {
   const { render } = fixture();
-  const themes = [...Object.values(groups).flat(), ['宠物盯', 'petshare_model_1'], ['宠物&儿童', 'dogs']];
+  const themes = Object.values(groups).flat();
   for (const [title, activeTheme] of themes) {
     const cards = render({ activeTheme, busy: true, progressLabel: '42%' }).filter(b => b.accessibilityLabel);
     assert.ok(cards.every(b => b.disabled && b.accessibilityState.disabled));
@@ -241,14 +246,18 @@ test('only the active card shows progress while all Drop buttons are locked', ()
   }
 });
 
-test('unreleased cards stay disabled and do not dispatch a Drop', () => {
-  const { render, drops } = fixture();
-  const unavailable = render().filter(b => b.text === '即将上线');
-  assert.deepEqual(unavailable.map(b => b.accessibilityLabel).sort(),
-    ['使用宠物&儿童主题', '使用好友聚会主题'].sort());
-  for (const button of unavailable) {
-    assert.ok(button.disabled && button.accessibilityState.disabled);
-    button.onPress?.();
+test('All shows exactly the twelve live cards and no empty Party tab or unreleased placeholders', () => {
+  const page = fixture();
+  for (const preview of [false, true]) {
+    const buttons = page.render({ preview });
+    assert.deepEqual(buttons.filter(b => !b.accessibilityLabel).map(b => b.text), [
+      '全部 All', '日常 Daily', '颜色 Color', '抽象 Abstract', '圣诞 Christmas', '宠物&儿童 Pets & Kids', '拍立得 Polaroid',
+    ]);
+    const cards = buttons.filter(b => b.accessibilityLabel);
+    assert.equal(cards.length, 12);
+    assert.deepEqual(cards.map(b => b.accessibilityLabel).sort(),
+      Object.values(groups).flat().map(([title]) => '使用' + title + '主题').sort());
+    assert.ok(cards.every(b => !b.disabled && b.text === 'Drop'));
+    assert.doesNotMatch(page.pageText, /牛仔拼布|Denim Patchwork|好友聚会|Party with Friend|即将上线/);
   }
-  assert.deepEqual(drops, []);
 });

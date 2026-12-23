@@ -54,12 +54,23 @@ def line_inside(a, b, W, H):
     return lo <= hi
 
 
+def valid_box(box):
+    if not isinstance(box, (list, tuple)) or len(box) != 4:
+        return False
+    if not all(type(v) in (float, int) and 0 <= v <= 1 for v in box):
+        return False
+    x, y, width, height = box
+    return width > 0 and height > 0 and x + width <= 1 and y + height <= 1
+
+
 def known_hard(p):
     return (
         p.get("admission") in ("pass", "exclude")
-        and p.get("face_complete") in (True, False)
-        and all(p.get("cut_edges", {}).get(e) in (True, False) for e in EDGES)
-        and p.get("face_bbox") is not None
+        and isinstance(p.get("face_complete"), bool)
+        and isinstance(p.get("cut_edges"), dict)
+        and all(isinstance(p["cut_edges"].get(e), bool) for e in EDGES)
+        and valid_box(p.get("face_bbox"))
+        and valid_box(p.get("target_bbox"))
     )
 
 
@@ -105,7 +116,7 @@ def placement(p, s, canvas):
 
 def quality(p, weights):
     values = {
-        k: float(v) for k, v in p["scores"].items() if k in weights and v is not None
+        k: float(v) for k, v in (p.get("scores") or {}).items() if k in weights and v is not None
     }
     if any(not math.isfinite(v) or not 0 <= v <= 5 for v in values.values()):
         raise ValueError("invalid_score")
@@ -141,8 +152,10 @@ def solve(cfg, facts, seed=None):
     rules = cfg["selection"]
     if len(photos) > rules["max_candidates"]:
         raise ValueError("prototype_candidate_limit")
+    subset = facts.get("allow_confirmed_subset") is True
+    empty_state = "no_eligible" if subset else "background"
     if not photos:
-        return dict(base, state="background", reason="known_empty_input")
+        return dict(base, state=empty_state, reason="known_empty_input")
     slots = {s["name"]: s for s in cfg["layers"] if s["kind"] == "photo"}
     pref = rules["slot_preferences"]
     order = rules["comparison_order"]
@@ -164,7 +177,8 @@ def solve(cfg, facts, seed=None):
     pending = []
     eligible = {}
     for i, p in photos.items():
-        if p.get("admission") == "exclude" or p.get("processing_status") == "failed":
+        if (p.get("admission") == "exclude" or p.get("processing_status") == "failed"
+                or p.get("face_complete") is False):
             for s in slots:
                 eligible[i, s] = False
             continue
@@ -215,7 +229,7 @@ def solve(cfg, facts, seed=None):
                 {
                     photos[i]["pose"]
                     for i in ids
-                    if photos[i]["pose"] not in ["unknown", None]
+                    if photos[i].get("pose") not in ["unknown", None]
                 }
             ),
             "same_pet_group_size": same_group(frozenset(ids)),
@@ -254,12 +268,13 @@ def solve(cfg, facts, seed=None):
     if solution is None:
         return dict(
             base,
-            state="pending" if pending else "background",
+            state="pending" if pending else empty_state,
             reason="unknown_hard_evidence" if pending else "no_eligible_photos",
             pending_ids=pending,
         )
     ss, (vector, ids), ties = solution
-    if len(ss) < 5 and pending:
+    # Opt in only at the service boundary. Uncertain photos never enter active.
+    if len(ss) < 5 and pending and not subset:
         return dict(
             base,
             state="pending",
@@ -281,6 +296,7 @@ def solve(cfg, facts, seed=None):
     return dict(
         base,
         state=state,
+        pending_ids=pending,
         assignments=assignments,
         comparison_vector=vector,
         comparison_metrics=dict(zip(order, vector)),

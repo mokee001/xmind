@@ -5,6 +5,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { goThemeNames, type DailyTemplateId } from '../display/dailyTemplateModes';
 import { homeArt } from './assets';
+import { visibleClassicThemes, type ClassicThemeId } from './classicThemes';
 
 const art = {
   leather: require('../../assets/themes/cd4be.png'), cat: require('../../assets/themes/6c8aa.png'),
@@ -34,7 +35,7 @@ const art = {
   top: require('../../assets/themes/998bd.svg'),
 };
 export type DropTheme = DailyTemplateId | 'polaroid' | 'dogs';
-type ThemeId = DropTheme | 'cats' | 'party';
+type ThemeId = DropTheme | ClassicThemeId;
 type Theme = { id: ThemeId; title: string; english?: string; category: string; count: number; background: string; darkText?: boolean };
 export const dailyThemes = {
   colorwalk_model_1: { title: '色彩漫步', english: 'ColorWalk', category: 'color', count: 10, background: '#f6f6c9', darkText: true },
@@ -50,15 +51,12 @@ export const dailyThemes = {
 } satisfies Record<DailyTemplateId, Omit<Theme, 'id'>>;
 const themes: Theme[] = [
   ...(Object.keys(dailyThemes) as DailyTemplateId[]).map(id => ({ id, ...dailyThemes[id] })),
-  { id: 'cats', title: '宠物&儿童', english: 'Pets & Kids', category: 'pets', count: 5, background: '#c9daf6', darkText: true },
-  { id: 'polaroid', title: '宝丽来拍立得', english: 'Polariod', category: 'polaroid', count: 8, background: '#1a1a1a' },
-  { id: 'party', title: '好友聚会', english: 'Party with Friend', category: 'party', count: 12, background: '#1a1a1a' },
-  { id: 'dogs', title: '宠物&儿童', english: 'Pets & Kids', category: 'pets', count: 5, background: '#b8da5a', darkText: true },
+  ...visibleClassicThemes,
 ];
 const categories = [
   ['all', '全部 All'], ['daily', '日常 Daily'], ['color', '颜色 Color'], ['abstract', '抽象 Abstract'], ['christmas', '圣诞 Christmas'],
-  ['pets', '宠物&儿童 Pets & Kids'], ['party', '聚会 Party'], ['polaroid', '拍立得 Polaroid'],
-];
+  ['pets', '宠物&儿童 Pets & Kids'], ['polaroid', '拍立得 Polaroid'],
+].filter(([id]) => id === 'all' || themes.some(theme => theme.category === id));
 const colorBlocks = [
   ['#f9c8b8', 0, 47.82, 48, 90], ['#f97494', -1, -0.18, 120, 48],
   ['#c0a1e7', 118.42, 0, 64.271, 218.158], ['#d8edb6', 47, 77.4, 96.406, 121.3],

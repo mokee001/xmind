@@ -1,6 +1,6 @@
 import type { DisplayTask } from './displayStatus';
 
-export type DisplayIssue = 'phone_offline' | 'photo_permission' | 'device_network' | 'device_unreachable' | 'response_timeout' | 'timeout' | 'service' | 'photos' | 'failed';
+export type DisplayIssue = 'phone_offline' | 'photo_permission' | 'device_network' | 'device_unreachable' | 'response_timeout' | 'timeout' | 'service' | 'photos' | 'pet_no_eligible' | 'pet_analysis' | 'failed';
 export type DisplayAction = 'publish' | 'network' | 'permission' | 'device' | 'device_network' | 'retry';
 export const RECOVERY_WINDOW_MS = 45000;
 export const RECEIPT_WINDOW_MS = 180000;
@@ -13,8 +13,16 @@ export const issueCopy: Record<DisplayIssue, { label: string; hint: string; acti
   timeout: { label: '重试投屏', hint: '这次等待较久，请重试', action: 'retry' },
   service: { label: '重试投屏', hint: '连接暂未恢复，请重试', action: 'retry' },
   photos: { label: '重试投屏', hint: '可用照片不足，请补充照片', action: 'retry' },
+  pet_no_eligible: { label: '重试投屏', hint: '没有适合拼贴的宠物照片，请补充清晰的宠物照', action: 'retry' },
+  pet_analysis: { label: '重试投屏', hint: '宠物照片分析未完成，请重试', action: 'retry' },
   failed: { label: '重试投屏', hint: '这次未完成，请重试', action: 'retry' },
 };
+
+export function petSelectionIssue(code: string, message: string) {
+  if (code === 'pet_no_eligible') return 'pet_no_eligible';
+  // Older native builds report validation errors as wrapped text.
+  if (code === 'pet_analysis' || /选片证据不完整|选片证据无法核验|五宠拼贴分析暂未完成|当前照片的选片条件或抠图结果尚无法确认|宠物模板返回了未完成的选片方案/.test(message)) return 'pet_analysis';
+}
 
 export function displayIssue(error: unknown): DisplayIssue {
   const value = error as { code?: string | number; message?: string; status?: number };
@@ -25,6 +33,8 @@ export function displayIssue(error: unknown): DisplayIssue {
   if (code === 'device_wifi_disconnected') return 'device_network';
   // Only explicit device evidence can report a device connection problem.
   if (code === 'device_offline') return 'device_unreachable';
+  const petIssue = petSelectionIssue(code, message);
+  if (petIssue) return petIssue;
   if (/照片不足|候选.*需要至少|没有.*照片|可用照片.*不足/.test(message)) return 'photos';
   if (/timeout|timed.?out|超时|abort|暂停|取消/i.test(message)) return 'timeout';
   if (/network|connection|connect.*lost|offline|internet|failed to fetch|网络|服务暂时|请求失败（5/i.test(message) || (value?.status || 0) >= 500 || code === 'display_task_busy') return 'service';

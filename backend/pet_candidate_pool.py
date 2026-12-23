@@ -1,12 +1,21 @@
 """Choose a bounded analysis window from the entire eligible, account-scoped pool."""
 import hashlib
 from datetime import datetime
+from heapq import heapify, heappop
+
+
+def pet_tier(row):
+    """Vision upload evidence first, then explicit cats/dogs, then generic pets."""
+    tags = set(row.get('tags', ()))
+    if 'local_pets' in tags:
+        return 0
+    return 1 if tags.intersection({'cat', 'dog'}) else 2
 
 
 def select_pet_candidates(rows, history=None, seed='', limit=8):
     history = history or {}
     unique = {row['sha256']: row for row in rows}
-    remaining = list(unique.values())
+    remaining = set(unique)
     result = []
 
     def usage(row):
@@ -34,11 +43,17 @@ def select_pet_candidates(rows, history=None, seed='', limit=8):
         lambda r: (usage(r), -captured(r), tie(r)),
         lambda r: (usage(r), tie(r)),
     ]
+    # Freeze one order per Drop. Rotating heaps keep the full scan O(n log n).
+    queues = [[(pet_tier(r), rank(r), key) for key, r in unique.items()] for rank in ranks]
+    for queue in queues:
+        heapify(queue)
     while remaining and len(result) < limit:
-        rank = ranks[len(result) % len(ranks)]
-        chosen = min(remaining, key=rank)
-        result.append(chosen)
-        remaining.remove(chosen)
+        queue = queues[len(result) % len(queues)]
+        while queue[0][-1] not in remaining:
+            heappop(queue)
+        key = heappop(queue)[-1]
+        result.append(unique[key])
+        remaining.remove(key)
     return result
 
 

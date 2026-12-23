@@ -10,7 +10,7 @@ class ConfirmedSubsetTests(unittest.TestCase):
     def photo(self, name, admission='pass'):
         return dict(image_id=name, source_asset_id=name, admission=admission,
                     face_complete=True, cut_edges=dict.fromkeys(['top','bottom','left','right'],False),
-                    face_bbox=[0,0,1,1], scores={}, pose='unknown')
+                    face_bbox=[0,0,1,1], target_bbox=[0,0,1,1], scores={}, pose='unknown')
     def test_identity_is_a_preference_in_version_030(self):
         self.assertEqual(self.config['version'], '0.3.0')
         for pairs, expected in [([], 1), ([dict(a='a', b='b', same_individual='same')], 2)]:
