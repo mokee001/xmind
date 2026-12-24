@@ -20,6 +20,7 @@ const groups = {
   ],
   '宠物&儿童 Pets & Kids': [
     ['宠物盯', 'petshare_model_1', 9, 'Pet Stare'],
+    ['宠物星球', 'petplanet_model_1', 1, 'Pet Planet'],
     ['宠物公园', 'dogs', 5, 'Pet Park'],
   ],
   '拍立得 Polaroid': [['宝丽来拍立得', 'polaroid', 8, 'Polaroid']],
@@ -204,12 +205,12 @@ test('Color CAPTCHA and Holo Stickers render their own bundled artwork', () => {
   }
 });
 
-test('Pet Park keeps the five-photo collage artwork and Drop distinct from Pet Stare', () => {
+test('Pet Planet, Pet Stare and Pet Park keep separate covers and Drop actions in All and Pets', () => {
   const { render, drops } = fixture();
   for (const tab of ['全部 All', '宠物&儿童 Pets & Kids']) {
     render().find(b => b.text === tab).onPress();
     const cards = render().filter(b => b.accessibilityLabel);
-    if (tab !== '全部 All') assert.equal(cards.length, 2);
+    if (tab !== '全部 All') assert.equal(cards.length, 3);
     const stare = cards.filter(b => b.accessibilityLabel === '使用宠物盯主题');
     assert.equal(stare.length, 1);
     const card = stare[0].parent.parent;
@@ -220,6 +221,12 @@ test('Pet Park keeps the five-photo collage artwork and Drop distinct from Pet S
     assert.equal(stare[0].parent.text, '9 picsDrop');
     assert.equal(stare[0].disabled, false);
 
+    const planet = cards.filter(b => b.accessibilityLabel === '使用宠物星球主题');
+    assert.equal(planet.length, 1);
+    assert.deepEqual(planet[0].parent.parent.images, ['pet-planet.svg']);
+    assert.deepEqual(planet[0].parent.parent.textNodes, ['宠物星球', 'Pet Planet', '1 pic', 'Drop']);
+    assert.ok(!cards.some(b => b.accessibilityLabel.includes('petplanet_model_1')));
+
     const park = cards.filter(b => b.accessibilityLabel === '使用宠物公园主题');
     assert.equal(park.length, 1);
     const [dogs] = park;
@@ -227,8 +234,9 @@ test('Pet Park keeps the five-photo collage artwork and Drop distinct from Pet S
     assert.deepEqual(dogs.parent.parent.textNodes, ['宠物公园', 'Pet Park', '5 pics', 'Drop']);
     assert.equal(dogs.disabled, false);
     stare[0].onPress();
+    planet[0].onPress();
     dogs.onPress();
-    assert.deepEqual(drops.splice(0), ['petshare_model_1', 'dogs']);
+    assert.deepEqual(drops.splice(0), ['petshare_model_1', 'petplanet_model_1', 'dogs']);
   }
 });
 
@@ -246,7 +254,7 @@ test('only the active card shows progress while all Drop buttons are locked', ()
   }
 });
 
-test('All shows exactly the twelve live cards and no empty Party tab or unreleased placeholders', () => {
+test('All shows exactly thirteen live cards and no empty Party tab or unreleased placeholders', () => {
   const page = fixture();
   for (const preview of [false, true]) {
     const buttons = page.render({ preview });
@@ -254,7 +262,7 @@ test('All shows exactly the twelve live cards and no empty Party tab or unreleas
       '全部 All', '日常 Daily', '颜色 Color', '抽象 Abstract', '圣诞 Christmas', '宠物&儿童 Pets & Kids', '拍立得 Polaroid',
     ]);
     const cards = buttons.filter(b => b.accessibilityLabel);
-    assert.equal(cards.length, 12);
+    assert.equal(cards.length, 13);
     assert.deepEqual(cards.map(b => b.accessibilityLabel).sort(),
       Object.values(groups).flat().map(([title]) => '使用' + title + '主题').sort());
     assert.ok(cards.every(b => !b.disabled && b.text === 'Drop'));

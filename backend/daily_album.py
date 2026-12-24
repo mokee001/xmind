@@ -8,7 +8,9 @@ import re
 from fastapi import HTTPException
 from . import dailylife
 
-TRAVEL, CALENDAR, LIFE, GO = IDS = ("traveljournal_model_1", "calendar_model_1", "dailylife_model_1", "go_model_1")
+TRAVEL, CALENDAR, LIFE, GO, PETPLANET = IDS = (
+    "traveljournal_model_1", "calendar_model_1", "dailylife_model_1", "go_model_1", "petplanet_model_1")
+ASSET_COUNTS = {TRAVEL: 5, CALENDAR: 7, LIFE: 25, GO: 8, PETPLANET: 1}
 ROOT = Path(__file__).resolve().parents[1] / "assets/templates"
 HASH = re.compile("[a-f0-9]{64}")
 HIDE = [9, 10, 7, 6, 3, 5, 4, 8, 1, 2]
@@ -25,8 +27,11 @@ def manifest(template):
     data = (root / "package/manifest.json").read_bytes()
     files = json.loads(data)
     require(info["id"] == template and hashlib.sha256(data).hexdigest() == info["assetManifestSHA256"])
-    require(len(files) == (5, 7, 25, 8)[IDS.index(template)] and
+    require(len(files) == ASSET_COUNTS[template] and
             all(key == Path(key).name and HASH.fullmatch(value) for key, value in files.items()))
+    if template == PETPLANET:
+        require(info["packageVersion"] == "1.2.0" and info["renderer"] == "ios-pet-planet")
+        require(files == {"layout.json": "e3702ee1b747862fa10f927ae5e824c6e1aa3155342fd7569620207212318c71"})
     if template == LIFE:
         dailylife._visibility()
     return files
@@ -89,9 +94,26 @@ def go_report(report, count, selected):
     return {k: report[k] for k in (*numeric, "status", "slots")}
 
 
+def petplanet_report(report, count, selected):
+    # Count distinct originals in the displayed poster only. C01 needs a pet,
+    # a support and scenery, with optional inset, nine details and one accessory.
+    limits = {"C01": (3, 14), "C02": (2, 2), "C03": (2, 2), "C04": (1, 1), "C05": (0, 0)}
+    status = report["status"]
+    require(status in limits)
+    lower, upper = limits[status]
+    require(lower <= selected <= upper and selected <= count)
+    numeric = ("candidateCount", "selectedCount", "pending")
+    require(all(type(report[k]) is int for k in numeric))
+    require(report["candidateCount"] == count and report["selectedCount"] == selected and report["pending"] == 0)
+    require(report["slots"] == list(range(1, selected + 1)) and all(type(i) is int for i in report["slots"]))
+    return {k: report[k] for k in (*numeric, "status", "slots")}
+
+
 def validate_report(template, report, count, selected):
     if template == GO:
         return go_report(report, count, selected)
+    if template == PETPLANET:
+        return petplanet_report(report, count, selected)
     travel = template == TRAVEL
     capacity = 10 if travel else 6
     numeric = ["candidateCount", "selectedCount"]
@@ -153,6 +175,10 @@ def accept(job, directory, body):
     if job["state"] == "render":
         if token != job["mapped"] or (job["template"] != LIFE and payload["ids"] != job["chosen"]):
             raise HTTPException(409, "照片处理结果与已提交内容不一致")
+        if job["template"] == PETPLANET:
+            report = petplanet_report(payload["report"], len(reverse), len(job["chosen"]))
+            if report["status"] != job["album_report"]["status"]:
+                raise HTTPException(409, "照片处理结果与已提交内容不一致")
         return job["plan"]
     if job["template"] == LIFE:
         key, previous = history(directory, job)

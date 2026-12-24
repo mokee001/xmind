@@ -52,7 +52,10 @@ class InstallerTests(unittest.TestCase):
         (self.bundle / "backend").mkdir()
         for module in deploy.MODULES:
             (self.bundle / module).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(self.source / module, self.bundle / module)
+            if module == deploy.native.ROUTES:
+                (self.bundle / module).write_bytes(fixtures.go_source(module))
+            else:
+                shutil.copyfile(self.source / module, self.bundle / module)
         self.manifest = self.bundle / "daily-template-files.json"
         self.refresh_manifest()
         self.service = self.mock(deploy.subprocess, "run")
@@ -88,13 +91,15 @@ class InstallerTests(unittest.TestCase):
         stream.geturl = lambda: url
         return stream
 
-    def test_ten_matching_versions_are_only_catalog_ready(self):
+    def test_eleven_matching_versions_are_only_catalog_ready(self):
         self.assertEqual(set(self.expected), {"colorwalk_model_1", "cool_model_1",
                                               "sticker_model_1", "colorwalk_model_2", "petshare_model_1",
                                               "christmas_model_1", "calendar_model_1", "traveljournal_model_1",
-                                              "dailylife_model_1", "go_model_1"})
+                                              "dailylife_model_1", "go_model_1", "petplanet_model_1"})
         self.assertEqual(self.expected[deploy.native.GRID]["packageVersion"], "0.4.0")
         self.assertEqual(self.expected[deploy.native.GRID]["title"], "颜色验证码")
+        self.assertEqual(self.expected[deploy.planet.ID]["title"], "宠物星球")
+        self.assertEqual(self.expected[deploy.planet.ID]["packageVersion"], "1.2.0")
         backup = deploy.install(self.bundle, self.app)
         for name, digest in json.loads(self.manifest.read_bytes()).items():
             self.assertEqual(hashlib.sha256((self.app / name).read_bytes()).hexdigest(), digest, name)
@@ -159,8 +164,8 @@ class InstallerTests(unittest.TestCase):
                 reason = "wrong_christmas_descriptor"
             if template in deploy.daily.TEMPLATES:
                 reason = "wrong_daily_descriptor"
-            if template == deploy.go.ID:
-                reason = "unexpected_release_content:assets/templates/go_model_1/template.json"
+            if template in (deploy.go.ID, deploy.planet.ID):
+                reason = f"unexpected_release_content:assets/templates/{template}/template.json"
             with self.assertRaisesRegex(ValueError, reason):
                 deploy.install(self.bundle, self.app)
             path.write_bytes(original)
@@ -170,6 +175,8 @@ class InstallerTests(unittest.TestCase):
 
     def test_native_source_tampering_cannot_be_hidden_by_rebuilding_the_release_manifest(self):
         cases = (
+            (deploy.planet.ID, "manifest.json", "unexpected_release_content"),
+            (deploy.go.ID, "manifest.json", "unexpected_release_content"),
             *((template, "manifest.json", "wrong_daily_inventory") for template in deploy.daily.TEMPLATES),
             ("sticker_model_1", "交付清单.json", "wrong_sticker_inventory"),
             ("sticker_model_1", "交付校验.json", "wrong_handoff_manifest"),
@@ -225,6 +232,39 @@ class InstallerTests(unittest.TestCase):
         self.refresh_manifest()
         with self.assertRaisesRegex(ValueError, "grid_source_mismatch"):
             deploy.install(self.bundle, self.app)
+        self.service.assert_not_called()
+        self.http.assert_not_called()
+
+    def test_go_and_planet_require_exact_titles_and_app_asset_manifests(self):
+        for template in (deploy.go.ID, deploy.planet.ID):
+            for field in ("title", "assetManifestSHA256"):
+                invalid = deepcopy(self.catalog)
+                row = next(r for r in invalid["templates"] if r["id"] == template)
+                row[field] = "changed"
+                with self.assertRaisesRegex(ValueError, "catalog_package_mismatch"):
+                    deploy.check_catalog(invalid, self.expected)
+            (self.bundle / f"assets/templates/{template}/package/extra.txt").write_bytes(b"extra")
+            self.refresh_manifest()
+            with self.assertRaisesRegex(ValueError, "unexpected_release_files"):
+                deploy.install(self.bundle, self.app)
+            (self.bundle / f"assets/templates/{template}/package/extra.txt").unlink()
+        self.service.assert_not_called()
+
+    def test_full_release_rejects_pre_planet_album_even_with_rebuilt_checksums(self):
+        (self.bundle / deploy.planet.ALBUM).write_bytes(fixtures.go_source(deploy.planet.ALBUM))
+        self.refresh_manifest()
+        with self.assertRaisesRegex(ValueError, "unexpected_release_content:backend/daily_album.py"):
+            deploy.install(self.bundle, self.app)
+        self.service.assert_not_called()
+        self.http.assert_not_called()
+
+    def test_full_release_does_not_remove_installed_scheduling_support(self):
+        route = self.app / deploy.native.ROUTES
+        route.write_bytes(b"# scheduled route")
+        with patch.object(deploy.planet, "SCHEDULED_ROUTE", deploy.planet.digest(route.read_bytes())):
+            with self.assertRaisesRegex(ValueError, "scheduled_host_requires_incremental_release"):
+                deploy.install(self.bundle, self.app)
+        self.assertEqual(route.read_bytes(), b"# scheduled route")
         self.service.assert_not_called()
         self.http.assert_not_called()
 

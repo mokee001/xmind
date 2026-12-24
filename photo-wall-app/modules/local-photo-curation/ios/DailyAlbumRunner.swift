@@ -22,7 +22,7 @@ struct DailyAlbumResult: Sendable {
 // The coordinate and source bytes of a local original stay in this process.
 @available(iOS 17, *)
 enum DailyAlbumRunner {
-  static let templates = ["traveljournal_model_1", "calendar_model_1", "dailylife_model_1", "go_model_1"]
+  static let templates = ["traveljournal_model_1", "calendar_model_1", "dailylife_model_1", "go_model_1", "petplanet_model_1"]
   typealias Fetch = (String, Data?, String) async throws -> Data
 
   private struct Source: Decodable {
@@ -155,10 +155,10 @@ enum DailyAlbumRunner {
     for (n, source) in info.sources.enumerated() {
       try Task.checkCancellation()
       guard source.id.count == 64, source.id.allSatisfy(\.isHexDigit), mapping[source.id] == nil else { throw Invalid() }
-      progress.yield("正在读取日常照片（\(n + 1)/\(info.sources.count)）…")
+      progress.yield(template == "petplanet_model_1" ? "正在读取照片（\(n + 1)/\(info.sources.count)）…" : "正在读取日常照片（\(n + 1)/\(info.sources.count)）…")
       trace.mark("read", n + 1)
       let local = try autoreleasepool {
-        try localPhoto(source, lookup, travel: template == "traveljournal_model_1", go: template == "go_model_1")
+        try localPhoto(source, lookup, travel: template == "traveljournal_model_1", go: template == "go_model_1" || template == "petplanet_model_1")
       }
       let bytes: Data
       if let local { bytes = local.data; originals += 1 }
@@ -199,7 +199,34 @@ enum DailyAlbumRunner {
       artwork = try DailyLifeTemplate.render(photos: photos, assets: assets, plan: response)
     } else {
       let result: DailyAlbumResult
-      if template == "go_model_1" {
+      if template == "petplanet_model_1" {
+        guard let layout = assets["layout.json"] else { throw Invalid() }
+        let config = root.appendingPathComponent("layout.json")
+        try layout.write(to: config, options: [.atomic, .completeFileProtection])
+        let work = root.appendingPathComponent("planet", isDirectory: true)
+        try FileManager.default.createDirectory(at: work, withIntermediateDirectories: false)
+        let rendered: (png: Data, state: String, used: [String])
+        do {
+          rendered = try PetPlanetTemplate.render(photos: photos.map { (id: $0.id, url: $0.url) },
+                                                 work: work, configURL: config) { index, count in
+            if index < count { report("正在识别猫狗照片（\(index)/\(count)）…") }
+            else { report("正在合成宠物星球画面…") }
+          }
+        } catch is CancellationError {
+          throw CancellationError()
+        } catch {
+          throw Invalid()
+        }
+        try Task.checkCancellation()
+        let ids = rendered.used
+        guard ["C01", "C02", "C03", "C04", "C05"].contains(rendered.state),
+              Set(ids).count == ids.count, Set(ids).isSubset(of: seen) else { throw Invalid() }
+        let summary: [String: Any] = [
+          "status": rendered.state, "candidateCount": photos.count, "selectedCount": ids.count,
+          "slots": ids.indices.map { $0 + 1 }, "pending": 0
+        ]
+        result = DailyAlbumResult(png: rendered.png, ids: ids, report: try JSONSerialization.data(withJSONObject: summary))
+      } else if template == "go_model_1" {
         do {
           result = try GoTemplate.render(photos: photos, assets: assets, progress: report)
         } catch is GoError {

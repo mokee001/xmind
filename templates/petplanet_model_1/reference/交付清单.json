@@ -1,0 +1,124 @@
+{
+  "format": "echoo-creator-handoff-v1",
+  "template": {
+    "id": "petplanet_model_1",
+    "name": "宠物星球",
+    "theme": "pets",
+    "author": "未署名",
+    "version": "1.2.0"
+  },
+  "files": [
+    {
+      "path": "模板说明.md",
+      "role": "documentation"
+    },
+    {
+      "path": "设计来源.md",
+      "role": "documentation"
+    },
+    {
+      "path": "运行材料/接入说明.md",
+      "role": "documentation"
+    },
+    {
+      "path": "运行材料/运行说明.md",
+      "role": "documentation"
+    },
+    {
+      "path": "run.command",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/Build.sh",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/Choose.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/ImageKit.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/LocalLayout.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/LocalScenes.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/Publish.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/StoryItems.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/StoryLayout.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/StoryLook.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/StoryObjects.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/VisionAudit.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/WalkAlbum.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/WalkCompose.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/WalkFallback.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/WalkPets.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/WalkRender.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/WalkRun.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/WalkScan.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/WalkSelect.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/WalkTrace.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/WalkWorkers.swift",
+      "role": "runtime"
+    },
+    {
+      "path": "运行材料/设计快照/layout.json",
+      "role": "design"
+    },
+    {
+      "path": "测试结果/测试记录.md",
+      "role": "test"
+    }
+  ]
+}

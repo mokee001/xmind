@@ -25,11 +25,11 @@ def digest(path):
 class ReleaseCatalogTests(unittest.TestCase):
     def test_catalog_matches_version_and_canvas(self):
         items = load(ROOT / "catalog.json")["templates"]
-        self.assertEqual(len(items), 12)
+        self.assertEqual(len(items), 13)
         self.assertEqual({t["id"] for t in items}, {
             "template_1", "pets.five_pet_collage", "colorwalk_model_1", "cool_model_1",
             "sticker_model_1", "colorwalk_model_2", "petshare_model_1", "christmas_model_1",
-            "traveljournal_model_1", "calendar_model_1", "dailylife_model_1", "go_model_1",
+            "traveljournal_model_1", "calendar_model_1", "dailylife_model_1", "go_model_1", "petplanet_model_1",
         })
         self.assertEqual({(ROOT / t["descriptor"]).parent for t in items},
                          {p for p in ASSETS.iterdir() if p.is_dir()})
@@ -85,6 +85,7 @@ class ReleaseCatalogTests(unittest.TestCase):
         for key, title, category in (("sticker_model_1", "镭射贴纸", "abstract"),
                                      ("colorwalk_model_2", "颜色验证码", "color"),
                                      ("petshare_model_1", "宠物盯", "pets"),
+                                     ("petplanet_model_1", "宠物星球", "pets"),
                                      ("christmas_model_1", "圣诞限定", "christmas"),
                                      ("traveljournal_model_1", "旅行日记", "daily"),
                                      ("calendar_model_1", "那年今日老黄历", "daily"),
@@ -122,6 +123,33 @@ class ReleaseCatalogTests(unittest.TestCase):
                     self.assertEqual(proof["record"], "docs/go-1.0.2-20261223.md")
                     self.assertIn(service_title, summary)
                     self.assertIn(proof["route"], summary)
+
+    def test_petplanet_delivery_matches_ios_and_verified_release(self):
+        key = "petplanet_model_1"
+        root = ROOT / "templates" / key / "reference"
+        check = load(root / "交付校验.json")
+        self.assertEqual(digest(root / "交付清单.json").hex(), check["inventorySha256"])
+        for entry in check["files"]:
+            with self.subTest(file=entry["path"]):
+                self.assertEqual(digest(root / entry["path"]).hex(), entry["sha256"])
+        spec = load(ASSETS / key / "template.json")
+        manifest = ASSETS / key / "package/manifest.json"
+        self.assertEqual(digest(manifest).hex(), spec["assetManifestSHA256"])
+        ios = APP / "modules/local-photo-curation/ios"
+        layout = ios / "Resources" / (key + "--layout.json")
+        self.assertEqual(digest(layout).hex(), load(manifest)["layout.json"])
+        self.assertEqual(digest(layout), digest(root / "运行材料/设计快照/layout.json"))
+        self.assertEqual(load(layout)["version"], spec["packageVersion"])
+        self.assertEqual(load(layout)["detailLimit"], 9)
+        self.assertTrue((ios / "PetPlanet/PetPlanetTemplate.swift").is_file())
+        self.assertTrue((APP / "assets/themes/pet-planet.svg").is_file())
+        item = next(t for t in load(ROOT / "catalog.json")["templates"] if t["id"] == key)
+        proof = item["validation"]
+        self.assertEqual(proof["version"], "1.2.0")
+        self.assertEqual(proof["startedAt"], "2026-12-24T17:10:47.873+08:00")
+        self.assertEqual(proof["displayAckAt"], "2026-12-24T17:26:25.837+08:00")
+        self.assertIn("C01", proof["scope"])
+        self.assertIn("C02 至 C05 仅做离线回放", proof["scope"])
 
     def test_christmas_delivery_and_implementation(self):
         root = ROOT / "templates/christmas_model_1/reference"
@@ -175,7 +203,8 @@ class ReleaseCatalogTests(unittest.TestCase):
         sources, templates = read_bundle(ROOT, ROOT)
         self.assertEqual(set(templates), {"colorwalk_model_1", "cool_model_1",
                                          "sticker_model_1", "colorwalk_model_2", "petshare_model_1",
-                                         "christmas_model_1", "traveljournal_model_1", "calendar_model_1", "dailylife_model_1", "go_model_1"})
+                                         "christmas_model_1", "traveljournal_model_1", "calendar_model_1", "dailylife_model_1", "go_model_1",
+                                         "petplanet_model_1"})
         for key in templates:
             for asset in (ASSETS / key).rglob("*"):
                 if asset.is_file() and "__pycache__" not in asset.parts and asset.name != ".DS_Store":

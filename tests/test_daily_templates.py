@@ -73,7 +73,8 @@ class DailyTemplateTests(unittest.TestCase):
                           "colorwalk_model_2": ("daily", "color"), "sticker_model_1": ("daily", "abstract"),
                           "petshare_model_1": ("pets", "pets"), "christmas_model_1": ("daily", "christmas"),
                           "traveljournal_model_1": ("daily", "daily"), "calendar_model_1": ("daily", "daily"),
-                          "dailylife_model_1": ("daily", "daily"), "go_model_1": ("daily", "abstract")})
+                          "dailylife_model_1": ("daily", "daily"), "go_model_1": ("daily", "abstract"),
+                          "petplanet_model_1": ("pets", "pets")})
         result = self.client.post(routes.ROUTE, json=dict(device_id="test-device", selection_contract="contract",
             daily_template="cool_model_1", task_id="task-2"))
         self.assertEqual(result.status_code, 403)

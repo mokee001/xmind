@@ -4,6 +4,17 @@
 
 从同一部手机、同一账号的 `Documents/echo-display-*` 目录导出 `display-timings.json`、`history.json` 和每个待验收模板最新记录的 `image.uri` 对应的原名 PNG。建议同时导出同目录的 `automation.json`，以便识别当前任务是否已结束。不要混用旧导出或改动原文件。验收文件包含个人照片，仅在本地核对。
 
+## 单独验收宠物星球 1.2.0
+
+在「更多主题 → 宠物&儿童 → 宠物星球」手动点一次 Drop。使用本次安装后的起点和当前设备 ID 核对同一笔新任务。
+
+```sh
+python3 deploy/verify_daily_displays.py /private/tmp/echo-display-1234-abc \
+  --device-id "$DEVICE_ID" --since "$STARTED_AFTER" --template-id petplanet_model_1
+```
+
+核对 1800 × 2400 PNG 与云端文件的摘要、发布版本和 E590 显示回执，并单独记录用户的实屏反馈。设备连接中断时先追踪原发布，避免重复投屏。后端的 `album_report` 只统计不同原片。C01 要求 3 至 14 张，C02 至 C05 依次要求 2、2、1、0 张，待处理须为零。测试构建的 `visibleDecorCount` 统计可见实物抠图，`secondaryLayers` 另含球体，`derivedCharms` 仅计景片贴纸。目视核对画面丰富度、宠物与承托接触、主体清晰度、遮挡和裁切。记录未评价的部分。详见[本次验收范围](../docs/petplanet-1.2.0-20261224.md)。
+
 ## 按模板单独验收
 
 从项目根目录运行对应命令。把示例目录、设备 ID 和带时区的验收起点换成本次实际值。时间也可传 13 位毫秒时间戳。

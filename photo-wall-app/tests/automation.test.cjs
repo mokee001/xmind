@@ -692,7 +692,8 @@ function staleOpeningBlock(h) {
 }
 const dailyIds={
  color:'colorwalk_model_1', abstract:'cool_model_1', colorwalk_model_2:'colorwalk_model_2',
- sticker_model_1:'sticker_model_1', go_model_1:'go_model_1', petshare_model_1:'petshare_model_1', christmas_model_1:'christmas_model_1',
+ sticker_model_1:'sticker_model_1', go_model_1:'go_model_1', petshare_model_1:'petshare_model_1',
+ petplanet_model_1:'petplanet_model_1', christmas_model_1:'christmas_model_1',
  traveljournal_model_1:'traveljournal_model_1', calendar_model_1:'calendar_model_1', dailylife_model_1:'dailylife_model_1',
 };
 const themeIds={...dailyIds,template:'template_1',pet:'pets.five_pet_collage'};
@@ -758,6 +759,8 @@ for (const [mode, id] of Object.entries(dailyIds)) {
 }
 for (const [first,second] of [
  ['color','colorwalk_model_2'],['abstract','sticker_model_1'],['pet','petshare_model_1'],['petshare_model_1','pet'],
+ ['pet','petplanet_model_1'],['petplanet_model_1','pet'],
+ ['petshare_model_1','petplanet_model_1'],['petplanet_model_1','petshare_model_1'],
  ['abstract','go_model_1'],['go_model_1','abstract'],['sticker_model_1','go_model_1'],['go_model_1','sticker_model_1'],
  ['christmas_model_1','traveljournal_model_1'],['traveljournal_model_1','calendar_model_1'],
  ['calendar_model_1','dailylife_model_1'],['dailylife_model_1','christmas_model_1'],

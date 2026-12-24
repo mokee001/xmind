@@ -28,7 +28,8 @@ enum DailyTemplateRunner {
   private static let nativeVersions = ["sticker_model_1": "0.2.5", "colorwalk_model_2": "0.4.0",
                                        "petshare_model_1": "0.3.0", "christmas_model_1": "1.0.0",
                                        "traveljournal_model_1": "1.0.0", "calendar_model_1": "1.0.0",
-                                       "dailylife_model_1": "0.5.15", "go_model_1": "1.0.2"]
+                                       "dailylife_model_1": "0.5.15", "go_model_1": "1.0.2",
+                                       "petplanet_model_1": "1.2.0"]
 
   private static func digest(_ data: Data) -> String {
     SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
@@ -174,7 +175,12 @@ enum DailyTemplateRunner {
     // Profile text is only used by the local renderer. Do not add it to a cloud job.
     let nickname = payload.removeValue(forKey: "christmasNickname") as? String ?? ""
     var layers = [String: Data]()
-    progress.yield(christmas ? "正在为圣诞限定准备照片…" : (petshare ? "正在为宠物盯准备照片…" : "正在为日常模板准备照片…"))
+    switch template {
+    case "christmas_model_1": progress.yield("正在为圣诞限定准备照片…")
+    case "petshare_model_1": progress.yield("正在为宠物盯准备照片…")
+    case "petplanet_model_1": progress.yield("正在为宠物星球准备照片…")
+    default: progress.yield("正在为日常模板准备照片…")
+    }
     let requestData = try JSONSerialization.data(withJSONObject: payload)
     var job = try decode(await request(route, body: requestData))
     guard let jobID = job["job_id"] as? String, jobID.count == 64, jobID.allSatisfy(\.isHexDigit)

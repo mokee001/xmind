@@ -17,6 +17,7 @@ EXPECTED = {
     "cool_model_1": ("abstract", "6767"),
 }
 DAILY = {
+    "petplanet_model_1": ("petplanet_model_1", "宠物星球"),
     "go_model_1": ("go_model_1", "超赞"),
     "traveljournal_model_1": ("traveljournal_model_1", "旅行日记"),
     "calendar_model_1": ("calendar_model_1", "那年今日老黄历"),

@@ -104,7 +104,7 @@
   "assets/templates/christmas_model_1/package/运行材料/设计快照/year-2026.png": "f0ad4845ea460cb1200fc28f5dd99147cfc35a194f34a9b0fee4dc6207712964",
   "assets/templates/christmas_model_1/template.json": "ca0b43891f61778522046856630e9113736cdb5d9796f63506b9d7ebb6e89a4b",
   "backend/christmas.py": "1467b73d21017fb81562c2a83b633683924499d2b614c5517ab9146134940948",
-  "backend/daily_album.py": "8344db6902db00e7e904f19b10d35cbd4cf00b6021c8a951f2fa8f2a2efd35fd",
+  "backend/daily_album.py": "8ec6fc3a7f6cfffaa71e8c6998a9c68224f7eeec03335d3b253eb9a67e5fc24e",
   "backend/dailylife/__init__.py": "d7cb0001bea2bb66752ea4706ad336e07b6b3f8695096a8a492a95402a7f4460",
   "backend/dailylife/history.py": "98100cb03f56096cfb599b63e7224a3efc2208a94cec6fe5a2545f7032063b27",
   "backend/dailylife/near_duplicates.py": "c95c4f4e2c53e8f15f0212b0f6515b6264a4a7e9693858a8e683f50e958361f8",
@@ -120,5 +120,7 @@
   "assets/templates/colorwalk_model_2/package/runtime/test_colorwalk.py": "12f2ce9a184fae42d8fe20b4d11e4ac8fc0fbf01c415bf9f22c550a4b2c6d2fb",
   "assets/templates/colorwalk_model_2/package/runtime/test_protocol.py": "99935e1f22ae16b35aa1997ac14d59b90cb35f97f73150820a4d7221cab6a41f",
   "assets/templates/go_model_1/package/manifest.json": "b241ac8362e58d4b7250dfc7146eaa2f6192ca4b2af142c2db07d61933433b4d",
-  "assets/templates/go_model_1/template.json": "a276e31d0f8063408bacf0ebf205e126cc01d2b8f7062fc95966c2a1b2b36372"
+  "assets/templates/go_model_1/template.json": "a276e31d0f8063408bacf0ebf205e126cc01d2b8f7062fc95966c2a1b2b36372",
+  "assets/templates/petplanet_model_1/package/manifest.json": "96bacc29879edb3d8c4486c82c03805741be013e04afa7202b3628b435d8b05c",
+  "assets/templates/petplanet_model_1/template.json": "cdad924f368a3ee625975c18d7801e8cda66cdc5396c3aa62487693a3ebfe365"
 }

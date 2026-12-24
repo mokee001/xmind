@@ -7,6 +7,7 @@ export const dailyModeByTemplate = {
   sticker_model_1: 'sticker_model_1',
   go_model_1: 'go_model_1',
   petshare_model_1: 'petshare_model_1',
+  petplanet_model_1: 'petplanet_model_1',
   christmas_model_1: 'christmas_model_1',
   traveljournal_model_1: 'traveljournal_model_1',
   calendar_model_1: 'calendar_model_1',

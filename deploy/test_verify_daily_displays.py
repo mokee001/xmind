@@ -160,6 +160,9 @@ class DisplayProofTests(unittest.TestCase):
     def test_go_display(self):
         self.daily_proof("go_model_1", "超赞")
 
+    def test_petplanet_requires_its_own_fresh_display(self):
+        self.daily_proof("petplanet_model_1", "宠物星球")
+
     def test_christmas_requires_its_own_task_and_hardware_ack(self):
         template = "christmas_model_1"
         record = self.single(template, "圣诞限定")

@@ -1,0 +1,175 @@
+{
+  "format": "echoo-creator-handoff-v1",
+  "scope": "packaging-only",
+  "inventorySha256": "b81d40713b6be5ddc8b8bdd4933118fe3a3f878a6fa3f7de0a3951457f72bbba",
+  "files": [
+    {
+      "path": "run.command",
+      "role": "runtime",
+      "bytes": 3098,
+      "sha256": "58c10c35c2c9b94181ef85839c72f6828f58bcab8311ab848b0ed3d86eb4619e"
+    },
+    {
+      "path": "模板说明.md",
+      "role": "documentation",
+      "bytes": 5660,
+      "sha256": "6dcdcb375865c3c69d1ffb8d26098bbe212807a316d98cf87a7dece8f8fd19b9"
+    },
+    {
+      "path": "测试结果/测试记录.md",
+      "role": "test",
+      "bytes": 1295,
+      "sha256": "be00bf37a48935f0f6222d8d176242822fb3b4dc06d9cd052246c3d7302b0a41"
+    },
+    {
+      "path": "设计来源.md",
+      "role": "documentation",
+      "bytes": 920,
+      "sha256": "624414988c4b82c488ad7ecc34b92145d36f8e0beab6fd2827e4338340ce0d9b"
+    },
+    {
+      "path": "运行材料/Build.sh",
+      "role": "runtime",
+      "bytes": 1625,
+      "sha256": "5329501f5e294bc34fbaad1b4adf7035398b8304bfa9cc30453f60d1cc6ca5f3"
+    },
+    {
+      "path": "运行材料/Choose.swift",
+      "role": "runtime",
+      "bytes": 484,
+      "sha256": "5fc1bc0bb70d87a9c055d23eeb70e55c579438e95d2e3aab6e55e1bb184814ae"
+    },
+    {
+      "path": "运行材料/ImageKit.swift",
+      "role": "runtime",
+      "bytes": 7881,
+      "sha256": "16e91181f86eb0e87c8794e6fbcf4ea3ebf3c29851aa1ab8f1d6e814fb589b6b"
+    },
+    {
+      "path": "运行材料/LocalLayout.swift",
+      "role": "runtime",
+      "bytes": 9996,
+      "sha256": "80ee9de3c0902c799536be01750d0d98377f1f4164c37226db8c3486948ac73d"
+    },
+    {
+      "path": "运行材料/LocalScenes.swift",
+      "role": "runtime",
+      "bytes": 8129,
+      "sha256": "37495cb65d4fe6bc31e7ac72a285b4c9d06acfe698a38c22646d634736e7c199"
+    },
+    {
+      "path": "运行材料/Publish.swift",
+      "role": "runtime",
+      "bytes": 8352,
+      "sha256": "1f94e0fa2f00b437eea58ed82a06b98bd4d67c48b7064e1498d16e61c21ca217"
+    },
+    {
+      "path": "运行材料/StoryItems.swift",
+      "role": "runtime",
+      "bytes": 21984,
+      "sha256": "24b21ed9237c70e7223b13d398d2644bbfc72597a40de7e468bda8e29df5a1c8"
+    },
+    {
+      "path": "运行材料/StoryLayout.swift",
+      "role": "runtime",
+      "bytes": 2965,
+      "sha256": "c9900edfb11046be138dc4fa206c21874dfdab710672dca0ff10c2319ad7d743"
+    },
+    {
+      "path": "运行材料/StoryLook.swift",
+      "role": "runtime",
+      "bytes": 18273,
+      "sha256": "a5d52c33e8abe10f307bf584f825400f4c004a2b4d1e5cfe8fd3f7ea4cd877fe"
+    },
+    {
+      "path": "运行材料/StoryObjects.swift",
+      "role": "runtime",
+      "bytes": 15789,
+      "sha256": "62ab342d52932f9aea88d3d861a8a79c69126f2ac3215fdbd9b19187281ed4a6"
+    },
+    {
+      "path": "运行材料/VisionAudit.swift",
+      "role": "runtime",
+      "bytes": 2996,
+      "sha256": "3e600bd11acf1871361ecd03735bb8f2ac11141344b87c054aa0498471f570a8"
+    },
+    {
+      "path": "运行材料/WalkAlbum.swift",
+      "role": "runtime",
+      "bytes": 9285,
+      "sha256": "ec83e0830e2560051ced05c8414d3845143866f0c275a28b3e011fccf3969e1d"
+    },
+    {
+      "path": "运行材料/WalkCompose.swift",
+      "role": "runtime",
+      "bytes": 24525,
+      "sha256": "40796382ac5a249101811f4634bae0604a7e22c847da56c89d09564b7b54e916"
+    },
+    {
+      "path": "运行材料/WalkFallback.swift",
+      "role": "runtime",
+      "bytes": 7531,
+      "sha256": "bc2448dbaae4f69621010269fe396eeaaf97a2b2268ebd035406dc5014b39e98"
+    },
+    {
+      "path": "运行材料/WalkPets.swift",
+      "role": "runtime",
+      "bytes": 53942,
+      "sha256": "faaccc589554418e972567b55eecf91ac98d302624a28d0c3dc7613006423aa4"
+    },
+    {
+      "path": "运行材料/WalkRender.swift",
+      "role": "runtime",
+      "bytes": 27573,
+      "sha256": "72b66e9477a25ae2572af0a1f11ce09d52310cb23fa44d01bd71ed92c17aef03"
+    },
+    {
+      "path": "运行材料/WalkRun.swift",
+      "role": "runtime",
+      "bytes": 7483,
+      "sha256": "cf05d518040a56802cc064f5719c587563fa61843b9f331f8f334133fb182fe8"
+    },
+    {
+      "path": "运行材料/WalkScan.swift",
+      "role": "runtime",
+      "bytes": 13672,
+      "sha256": "0a08c54fe2fca11fbc9eb55d23c1926b642055333c279386760b7a79c3c84a80"
+    },
+    {
+      "path": "运行材料/WalkSelect.swift",
+      "role": "runtime",
+      "bytes": 13367,
+      "sha256": "335212145c3261d21063de1e9a712c5291ace5657b03a9e10ca19c3a0d4e95c6"
+    },
+    {
+      "path": "运行材料/WalkTrace.swift",
+      "role": "runtime",
+      "bytes": 7781,
+      "sha256": "ae6760f783b7afd6907461aaf2b65b52a72e79368366cb9c0539952f3e20cfc0"
+    },
+    {
+      "path": "运行材料/WalkWorkers.swift",
+      "role": "runtime",
+      "bytes": 2026,
+      "sha256": "4f81045b213313026aa9cdb174c1be0b4b0605732958d44fb15f0ed9c62c58ca"
+    },
+    {
+      "path": "运行材料/接入说明.md",
+      "role": "documentation",
+      "bytes": 1831,
+      "sha256": "0b5223bb47ca5b0eb516874f620e4ad3db95f46e2f6ca82a4ce89aba337816e4"
+    },
+    {
+      "path": "运行材料/设计快照/layout.json",
+      "role": "design",
+      "bytes": 431,
+      "sha256": "e3702ee1b747862fa10f927ae5e824c6e1aa3155342fd7569620207212318c71"
+    },
+    {
+      "path": "运行材料/运行说明.md",
+      "role": "documentation",
+      "bytes": 2542,
+      "sha256": "678cf98a5dcc130cc7f072d5810f922256924940175f3e8c0173e3ee1d1b4d62"
+    }
+  ]
+}

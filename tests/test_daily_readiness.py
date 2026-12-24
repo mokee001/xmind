@@ -69,11 +69,14 @@ class ReadinessTests(unittest.TestCase):
         for error in ("qwen_http_401", "qwen_http_429", "qwen_unavailable", None):
             self.check.return_value = error
             catalog = self.catalog()
-            self.assertEqual(set(catalog), {COLOR, ABSTRACT, "colorwalk_model_2", "sticker_model_1", "petshare_model_1", "christmas_model_1", "traveljournal_model_1", "calendar_model_1", "dailylife_model_1", "go_model_1"})
+            self.assertEqual(set(catalog), {COLOR, ABSTRACT, "colorwalk_model_2", "sticker_model_1",
+                                             "petshare_model_1", "christmas_model_1", "traveljournal_model_1",
+                                             "calendar_model_1", "dailylife_model_1", "go_model_1", "petplanet_model_1"})
             for key, ready in ((COLOR, True), (ABSTRACT, error is None),
                                ("colorwalk_model_2", True), ("sticker_model_1", True),
                                ("petshare_model_1", True), ("christmas_model_1", True),
-                               ("traveljournal_model_1", True), ("calendar_model_1", True), ("dailylife_model_1", True), ("go_model_1", True)):
+                               ("traveljournal_model_1", True), ("calendar_model_1", True), ("dailylife_model_1", True),
+                               ("go_model_1", True), ("petplanet_model_1", True)):
                 self.assertIs(catalog[key]["available"], ready)
                 self.assertIs(catalog[key]["qualified"], ready)
                 self.assertEqual(catalog[key]["readiness"], "ready" if ready else "unavailable")

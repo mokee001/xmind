@@ -1,0 +1,13 @@
+{
+  "template":"petplanet_model_1",
+  "version":"1.2.0",
+  "canvas":[1800,2400],
+  "seriesLimit":4,
+  "roundLimit":3,
+  "detailLimit":9,
+  "detailCandidates":26,
+  "frames":[[583,459,912,598,-17],[502,466,858,640,-11],[512,491,895,692,10],[476,505,940,666,-13]],
+  "palettes":["sky","blush","lagoon","night"],
+  "titles":["晴空漫游","粉霞派对","花园奇旅","午夜巡演"],
+  "fallbackStyles":{"C03":2,"C04":1,"C05":3}
+}

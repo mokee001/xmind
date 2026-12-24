@@ -14,6 +14,7 @@ const art = {
   dog: require('../../assets/themes/462cf.png'), dogTwo: require('../../assets/themes/7239c.png'), bubble: require('../../assets/themes/2c15a.png'),
   paper: require('../../assets/themes/f6468.png'), portrait: require('../../assets/themes/1e04f.png'), portraitTwo: require('../../assets/themes/9b4d8.png'),
   sixSeven: require('../../assets/themes/six-seven.png'),
+  petPlanet: require('../../assets/themes/pet-planet.svg'),
   portraits: require('../../assets/onboarding/2c540.png'),
   pets: require('../../assets/onboarding/c41e3.png'),
   check: require('../../assets/preferences/selected.svg'),
@@ -44,6 +45,7 @@ export const dailyThemes = {
   sticker_model_1: { title: '镭射贴纸', english: 'Holo Stickers', category: 'abstract', count: 5, background: '#dcd4ff', darkText: true },
   go_model_1: { ...goThemeNames, category: 'abstract', count: 1, background: '#ffffff', darkText: true },
   petshare_model_1: { title: '宠物盯', english: 'Pet Stare', category: 'pets', count: 9, background: '#f2ef8b', darkText: true },
+  petplanet_model_1: { title: '宠物星球', english: 'Pet Planet', category: 'pets', count: 1, background: '#21104f' },
   christmas_model_1: { title: '圣诞限定', english: 'Christmas', category: 'christmas', count: 9, background: '#000000' },
   traveljournal_model_1: { title: '旅行日记', english: 'Travel Diary', category: 'daily', count: 10, background: '#1b2633' },
   calendar_model_1: { title: '那年今日老黄历', english: 'On This Day', category: 'daily', count: 6, background: '#fff6e4', darkText: true },
@@ -167,6 +169,7 @@ function Cover({ id }: { id: ThemeId }) {
   if (id === 'calendar_model_1') return <AlmanacCover />;
   if (id === 'dailylife_model_1') return <DailyLifeCover />;
   if (id === 'petshare_model_1') return <PetStareCover />;
+  if (id === 'petplanet_model_1') return <Image source={art.petPlanet} accessible={false} contentFit="cover" style={StyleSheet.absoluteFillObject} />;
   if (id === 'colorwalk_model_2') return <ColorCaptchaCover />;
   if (id === 'sticker_model_1') return <StickerCover />;
   if (id === 'colorwalk_model_1') return <>{colorBlocks.map(([backgroundColor, left, top, width, height]) =>

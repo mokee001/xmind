@@ -45,7 +45,8 @@ export async function prepareDailyTemplate(binding: Binding, signal: AbortSignal
   if (template === 'christmas_model_1') {
     const profile = await loadProfile(phone).catch(() => null);
     renderInputs.christmasNickname = typeof profile?.nickname === 'string' ? profile.nickname.trim() : '';
-  } else if (template === 'go_model_1' || template === 'traveljournal_model_1' || template === 'calendar_model_1' || template === 'dailylife_model_1') {
+  } else if (template === 'petplanet_model_1' || template === 'go_model_1' || template === 'traveljournal_model_1'
+      || template === 'calendar_model_1' || template === 'dailylife_model_1') {
     renderInputs.album_source_client = await albumSourceClientId();
   }
   if (signal.aborted) throw new Error('本次投屏已暂停，可稍后继续');

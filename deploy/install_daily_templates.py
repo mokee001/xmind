@@ -16,14 +16,15 @@ import urllib.request
 from zoneinfo import ZoneInfo
 
 if __package__:
-    from . import install_daily_extension as native, install_daily_three as daily, install_go_102 as go
+    from . import install_daily_extension as native, install_daily_three as daily, install_go_102 as go, install_petplanet as planet
 else:
-    import install_daily_extension as native, install_daily_three as daily, install_go_102 as go
+    import install_daily_extension as native, install_daily_three as daily, install_go_102 as go, install_petplanet as planet
 
 
 COLOR = "colorwalk_model_1"
 ABSTRACT = "cool_model_1"
-TEMPLATES = {**native.OLD, **native.EXTENSIONS, **daily.TEMPLATES, go.ID: ("abstract", "ios-go")}
+TEMPLATES = {**native.OLD, **native.EXTENSIONS, **daily.TEMPLATES,
+             go.ID: ("abstract", "ios-go"), planet.ID: ("pets", "ios-pet-planet")}
 CONTRACT = native.CONTRACT
 MODULES = {"backend/daily_abstract.py", "backend/daily_color_worker.py",
            "backend/daily_model.py", *native.MODULES, *daily.MODULES}
@@ -179,7 +180,15 @@ def read_bundle(bundle, app):
     files = {path.relative_to(app).as_posix(): data for path, data in sources.items()}
     expected.update(daily.validate({k: v for k, v in files.items()
                                     if k in daily.MODULES or k.startswith(prefixes)}))
-    expected[go.ID] = go.validate({k: v for k, v in files.items() if k == go.ALBUM or k.startswith(go.BASE)})
+    # GO retains both pinned assets. The shared album module now belongs to
+    # the newest release and must never be replaced with the GO-era module.
+    go_assets = {k: v for k, v in files.items() if k.startswith(go.BASE)}
+    require(set(go_assets) == {go.DESCRIPTOR, go.MANIFEST}, "unexpected_release_files")
+    for name, data in go_assets.items():
+        require(go.digest(data) == go.PINS[name], "unexpected_release_content:" + name)
+    expected[go.ID] = json.loads(go_assets[go.DESCRIPTOR])
+    expected[planet.ID] = planet.validate({k: v for k, v in files.items()
+                                          if k == planet.ALBUM or k.startswith(planet.BASE)})
     return sources, expected
 
 
@@ -194,7 +203,10 @@ def check_catalog(catalog, expected):
         seen.add(template)
         require(row.get("qualified") is True and row.get("readiness") == "ready"
                 and row.get("available", True) is True, "template_not_ready: " + template)
-        require((template not in (native.CHRISTMAS, native.GRID, go.ID, *daily.TEMPLATES) or row.get("title") == expected[template]["title"])
+        require((template not in (native.CHRISTMAS, native.GRID, go.ID, planet.ID, *daily.TEMPLATES)
+                 or row.get("title") == expected[template]["title"])
+                and (template not in (go.ID, planet.ID)
+                     or row.get("assetManifestSHA256") == expected[template]["assetManifestSHA256"])
                 and all(row.get(k) == expected[template][k] for k in
                     ("packageVersion", "sha256", "contract", "theme", "category", "renderer", "canvas"))
                 and [row.get("width"), row.get("height")] == expected[template]["canvas"],
@@ -301,6 +313,11 @@ def replace_file(path, data, metadata=None):
 def install(bundle, app=Path("/opt/photowall/app")):
     app = Path(app).resolve()
     sources, expected = read_bundle(bundle, app)
+    # This archive has the standalone route. On a scheduled host the
+    # incremental release leaves the live scheduling hooks untouched.
+    route = checked_path(app, native.ROUTES)
+    require(not route.is_file() or planet.digest(route.read_bytes()) != planet.SCHEDULED_ROUTE,
+            "scheduled_host_requires_incremental_release")
     check_dependencies()
     gateway = checked_path(app, "backend/selection_gateway.py")
     original = gateway.read_bytes()

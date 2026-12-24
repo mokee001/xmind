@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const ts = require('typescript');
 
-const localSourceReleases = {go_model_1: '1.0.2', traveljournal_model_1: '1.0.0',
+const localSourceReleases = {go_model_1: '1.0.2', petplanet_model_1: '1.2.0', traveljournal_model_1: '1.0.0',
   calendar_model_1: '1.0.0', dailylife_model_1: '0.5.15'};
 const modes = {colorwalk_model_1: 'color', cool_model_1: 'abstract',
   colorwalk_model_2: 'colorwalk_model_2', sticker_model_1: 'sticker_model_1', petshare_model_1: 'petshare_model_1',
@@ -27,7 +27,7 @@ function fixture(response = catalog, wrongId = false, sync = async () => true, l
       calls.push(body);
       if (generationError) throw generationError;
       return { wallId: 'wall', imagePath: '/output/image.png', templateId: wrongId ? 'template_1' : body.daily_template,
-        title: body.daily_template === 'go_model_1' ? 'gogo' : '原有主题名' };
+        title: body.daily_template === 'go_model_1' ? 'gogo' : body.daily_template === 'petplanet_model_1' ? '宠物星球' : '原有主题名' };
     } },
     './displayApi': {
       api: async (_base, path) => {
@@ -78,7 +78,7 @@ for (const id of ids) {
     assert.equal(f.calls[2].device_id, 'device');
     assert.equal(f.calls[2].deadlineAt, 1234);
     assert.equal(result.templateId, id);
-    assert.equal(result.title, id === 'go_model_1' ? '超赞' : '原有主题名');
+    assert.equal(result.title, id === 'go_model_1' ? '超赞' : id === 'petplanet_model_1' ? '宠物星球' : '原有主题名');
   });
   test(id + ' rejects missing and unqualified entries before photo access', async () => {
     for (const response of [
@@ -189,8 +189,7 @@ test('Color grid distinguishes pending sync from a completed scan and stops on f
   assert.deepEqual(failed.calls, ['sync']);
 });
 
-test('GO propagates sync, missing-original and analysis failures without substituting a decoration-only result', async () => {
-  const id = 'go_model_1';
+for (const id of ['go_model_1', 'petplanet_model_1']) test(id + ' propagates sync, missing-original and analysis failures without substituting a decoration-only result', async () => {
   const failed = fixture(catalog, false, async () => { throw new Error('sync failed'); });
   await assert.rejects(failed.drop(id), /sync failed/);
   assert.deepEqual(failed.calls, ['sync']);
@@ -203,6 +202,27 @@ test('GO propagates sync, missing-original and analysis failures without substit
     assert.equal(f.calls.length, 3);
     assert.equal(f.calls[2].daily_template, id);
   }
+});
+
+test('Pet Planet requires its own live catalog entry and uses the authorized installation for a manual Drop', async () => {
+  const id = 'petplanet_model_1';
+  const legacy = fixture({...catalog, templates:catalog.templates.filter(item => item.id !== id)});
+  assert.equal(await legacy.available('petshare_model_1'), true);
+  assert.equal(await legacy.available('go_model_1'), true);
+  await assert.rejects(legacy.drop(id), /此日常模板暂不可用/);
+  assert.deepEqual(legacy.calls, []);
+  assert.equal(legacy.clientReads, 0);
+  const f = fixture({ contract:catalog.contract, templates:[{id, version:localSourceReleases[id], qualified:true}] });
+  const wall = await f.drop(id);
+  const request = f.calls.at(-1);
+  assert.equal(wall.templateId, id);
+  assert.equal(wall.title, '宠物星球');
+  assert.equal(request.template, 'auto');
+  assert.equal(request.daily_template, id);
+  assert.equal(request.album_source_client, 'photos-test-install');
+  assert.equal(request.task_id, 'task');
+  assert.equal(request.requireFivePet, undefined);
+  assert.equal(request.preference_revision_id, undefined);
 });
 
 test('Pet Stare delegates photo count to generation and never treats a failed sync as an empty album', async () => {

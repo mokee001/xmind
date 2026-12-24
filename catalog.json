@@ -1,5 +1,5 @@
 {
-  "verifiedThrough": "2026-12-23",
+  "verifiedThrough": "2026-12-24",
   "device": "E590",
   "appRevision": "f36b1a5a7c58a60d1b5158674501c88e407ec701",
   "templates": [
@@ -267,6 +267,28 @@
         "deviceDisplayedAt": "2026-12-23T12:54:13.248+08:00",
         "record": "docs/go-1.0.2-20261223.md",
         "route": "publish-last-wall"
+      }
+    },
+    {
+      "id": "petplanet_model_1",
+      "name": "宠物星球",
+      "english": "Pet Planet",
+      "entry": "petplanet_model_1",
+      "version": "1.2.0",
+      "canvas": [
+        1800,
+        2400
+      ],
+      "descriptor": "assets/templates/petplanet_model_1/template.json",
+      "displayAckDate": "2026-12-24",
+      "validation": {
+        "status": "device_verified",
+        "date": "2026-12-24",
+        "version": "1.2.0",
+        "scope": "iPhone 15 Pro 手动 Drop。124 张本机候选中 113 张进入分析，C01 采用 12 张不同原片，含 9 件相册小物、26 枚景片贴纸和 1 个球体。手机与云端成图一致。相框取图连接一度中断，未重试，随后 E590 显示回执与本次发布版本匹配。用户确认上屏和画面丰富度。遮挡、裁切未单独评价，C02 至 C05 仅做离线回放。",
+        "startedAt": "2026-12-24T17:10:47.873+08:00",
+        "displayAckAt": "2026-12-24T17:26:25.837+08:00",
+        "record": "docs/petplanet-1.2.0-20261224.md"
       }
     }
   ]

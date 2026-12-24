@@ -40,12 +40,15 @@ class GoUpgrade(unittest.TestCase):
         cls.addClassCleanup(temp.cleanup)
         cls.base = Path(temp.name).resolve()
         cls.bundle = cls.base / "go.tar.gz"
-        cls.sha = release.pack(fixtures.ROOT, cls.bundle)
+        cls.source = cls.base / "go-source"
+        for name in (*release.FILES, *release.BASELINE, *(f"assets/templates/{key}/template.json" for key in PREVIOUS)):
+            put(cls.source, name, fixtures.go_source(name))
+        cls.sha = release.pack(cls.source, cls.bundle)
         cls.files, _ = release.read_bundle(cls.bundle)
         cls.before = {release.ALBUM: fixtures.frozen("album-nine-040.py.gz"),
                       "backend/selection_gateway.py": b"# unrelated test file\n"}
         for name in (svc.NATIVE, svc.ROUTES, *(f"assets/templates/{key}/template.json" for key in PREVIOUS)):
-            cls.before[name] = (fixtures.ROOT / name).read_bytes()
+            cls.before[name] = (cls.source / name).read_bytes()
 
     def setUp(self):
         stack = ExitStack()
@@ -94,7 +97,7 @@ class GoUpgrade(unittest.TestCase):
 
     def test_pack_is_reproducible_and_only_go_is_added(self):
         self.assertEqual(release.ID, "go_model_1")
-        self.assertEqual(self.sha, release.pack(fixtures.ROOT, self.root / "again.tar.gz"))
+        self.assertEqual(self.sha, release.pack(self.source, self.root / "again.tar.gz"))
         self.assertEqual(set(self.files), {GO + "template.json", GO + "package/manifest.json", release.ALBUM})
         self.assertEqual(set(self.files) & self.before.keys(), {release.ALBUM})
         row = json.loads(self.files[GO + "template.json"])

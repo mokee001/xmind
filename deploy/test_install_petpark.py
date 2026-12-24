@@ -9,12 +9,12 @@ import unittest
 from unittest.mock import patch
 
 if __package__:
-    from . import install_petpark as release
+    from . import install_petpark as release, release_fixtures as fixtures
 else:
     import install_petpark as release
+    import release_fixtures as fixtures
 
 svc, go = release.service, release.go
-ROOT = Path(__file__).resolve().parents[1]
 SELECTOR, JOB, POOL, READINESS, ROUTES = release.FILES
 
 
@@ -36,7 +36,8 @@ class PetParkUpgrade(unittest.TestCase):
         self.jobs = self.root / "data/daily-template-jobs"
         self.jobs.mkdir(parents=True)
         (self.app.parent / "state/publish-tasks").mkdir(parents=True)
-        self.before = {n: (ROOT / n).read_bytes() for n in (
+        # This deployment predates Pet Planet and validates the ten-template service.
+        self.before = {n: fixtures.go_source(n) for n in (
             *go.FILES, *go.BASELINE, *(f"assets/templates/{k}/template.json" for k in go.PREVIOUS))}
         for name in release.FILES:
             self.before[name] = ("# base " + name + "\n").encode()
